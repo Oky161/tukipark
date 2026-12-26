@@ -101,6 +101,7 @@ export function botones(c: Cuadro, suaves: Suaves): void {
     const pie = b.techo ? b.y : b.y + 4, alto = suaves.ir(`boton${i}`, altoDeTapa(b.hay, b.pide, b.activo));
     im.pieza(`tapa-${b.activo}${b.suma ? '-suma' : ''}`, b.w - 4, TAPA, () => pintarTapa(b.activo, !!b.suma), b.x + 2, pie).setOrigin(0, b.techo ? 0 : 1).setScale(1, alto / TAPA).setFlipY(b.techo);
     im.pieza(`base-${b.activo}-${b.fijo && !b.suma}`, b.w + 2, 8, () => pintarBase(b.activo, b.fijo && !b.suma), b.x - 1, b.techo ? b.y : b.y - 4).setFlipY(b.techo);
+    if (b.espera) im.numero(b.x + b.w / 2, b.techo ? b.y + 20 : b.y - 20, b.queda, 'ocre', 1.5);
     if (b.activo) return;
     if (b.pide > 1) flotando(c, b.x + b.w / 2, b.techo ? b.y + 28 : b.y - 25, b.pide, llenan(c, { x: b.x, y: b.y, w: b.w, h: 4 }, b.pide, b.techo ? -1 : 1, 4), b.techo);
   });

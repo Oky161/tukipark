@@ -12,6 +12,7 @@ export type Cantidad = number | 'todos' | 'mitad' | 'doble' | 'resto' | 'cuarto'
 
 type Pieza =
   | { tipo: 'boton'; canal: string; requiere: Cantidad; modo: 'mantener' | 'fijo' | 'tiempo'; segundos?: number;
+    /** Con `tiempo`: segundos que cuenta antes de activarse. */ demora?: number;
     /** Con `parejas`: la primera vez que se activa cambia quiénes juegan. */ cambia?: boolean;
     /** Con pocos no ocupa toda su zona: se queda de este lado. Si falta, a la izquierda. `todo`, si es la repisa entera; `centro`, chico y en el medio de su zona, para poner varios cerca sin que una caja o alguien pise dos. */ lado?: 'der' | 'todo' | 'centro' }
   /** El mismo botón, sin canal: se pisa una vez, queda apretado y suma `segundos` al reloj del nivel. `cuantos`: los que hay, repartidos en la zona y nunca más de uno por casilla, para que midan todos lo mismo; si no se pone, uno por casilla. */
@@ -186,6 +187,10 @@ export interface Reglas {
   camara?: 'grupo' | 'propia' | 'sala' | { avance: number; parejo?: boolean };
   /** Casillas a las que se puede atraer a un compañero con la tecla Acción; otra vez la tecla lo lanza. */
   mano?: number;
+  /** Acción dispara: a quien toca el tiro lo guarda, y el tiro que sigue lo deja donde choca. */
+  pistola?: boolean;
+  /** Casillas a las que llega la aspiradora: manteniendo Acción trae a un compañero o una caja de 1 y lo sostiene en el aire. */
+  aspira?: number;
   /** Segundos de movimiento por jugador, en una barra de todo el equipo. */
   energia?: number;
   /** Con `energia`: los segundos que tarda en llenarse con todos quietos. La barra pasa a ser una sola para todos y baja por cada uno que se mueve; los que van uno arriba de otro cuentan como uno. */
@@ -402,6 +407,7 @@ export interface Boton extends Caja {
   /** Todavía le falta cambiar quiénes juegan. */ cambia?: boolean;
   /** Segundos que agrega al reloj del nivel la primera vez que se lo aprieta; 0 en los que activan algo. */
   suma: number;
+  /** Pasos que cuenta antes de activarse, y los que faltan. */ demora?: number; espera?: number;
 }
 /** `vy`: a cuánto despide. `cambia`: todavía le falta cambiar quiénes juegan, y `usado`: ya despidió a alguien. */
 export interface Resorte extends Caja { s: number; vy: number; cambia?: boolean; usado?: boolean }
@@ -435,6 +441,10 @@ export interface Tiro extends Caja { id: number; dir: number; vel: number }
 export interface Bicho extends Caja { id: number; dir: number; clase: number;
   /** Viene por el aire, soltado por el jefe. */
   vuelo?: Viaje }
+/** Un tiro de la regla `pistola`. */
+export interface Disparo extends Caja { de: number; dir: number }
+/** Lo que trae cada uno que está aspirando; `null` si nada. `rx` y `ry`: la fracción de píxel que falta mover. */
+export interface Aspirado { j: Jugador; m: Jugador | Bloque | null; rx: number; ry: number }
 /** Lo que sale a agarrar a un compañero. `trae`: a quién; `rojo`: se lanzó con el semáforo en rojo. */
 export interface Brote { de: number; dir: number; largo: number; trae: number; vuelve: boolean; rojo: boolean }
 /** Un salto de un lugar a otro, en arco. `t`: pasos que van. */
@@ -548,7 +558,7 @@ export interface Foto {
   ascensores: { x: number; y: number; w: number; h: number; pide: number; hay: number; traba: boolean; trabado: boolean;
     /** Solo si tiene cartel: qué muestra. */ figura?: number; /** Y cuánto le queda al saltito, si la golpearon. */ pum?: number }[];
   botones: { x: number; y: number; w: number; pide: number; hay: number; activo: boolean; queda: number; fijo: boolean; techo: boolean;
-    /** Segundos que suma, si es de esos. */ suma?: number }[];
+    /** Segundos que suma, si es de esos. */ suma?: number; /** Está contando para activarse. */ espera?: boolean }[];
   compuertas: { x: number; y: number; w: number; h: number; abierta: boolean; queda: number }[];
   /** `e`: 0 firme, 1 por romperse, de 2 a 3 roto y volviendo. */
   pisos: { x: number; y: number; e: number }[];
@@ -567,6 +577,10 @@ export interface Foto {
   bichos: { id: number; x: number; y: number; dir: number; clase: number }[];
   /** Con la regla `mano`: cuánto se estiró cada brote y a quién trae; 0 si a nadie. */
   brotes: { de: number; dir: number; largo: number; trae: number }[] | null;
+  /** Solo con la regla `pistola`. `lleva`: adentro va alguien. */
+  disparos?: { de: number; x: number; y: number; dir: number; lleva: boolean }[];
+  /** Solo con la regla `aspira`: los que están aspirando, hasta dónde llega el aire y si trae algo. */
+  soplos?: { de: number; largo: number; trae: boolean }[];
   /** `quieto`: alguien lo está mirando. */
   fantasmas: { x: number; y: number; quieto: boolean }[];
   /** `queda`: cuánto le falta para apagarse, de 8 a 1, si lo prende un botón con tiempo que ya soltaron. */

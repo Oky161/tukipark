@@ -24,7 +24,7 @@ export function escalar(c: Cantidad, n: number): number {
 /** ¿Van uno después del otro? La campaña, los pilotos y cada colección son grupos aparte. */
 export const delMismoGrupo = (a: Nivel, b?: Nivel): boolean => !!b && !a.piloto === !b.piloto && a.coleccion === b.coleccion;
 /** ¿La tecla Acción hace algo en este nivel? */
-export const usaAccion = (r?: Reglas): boolean => !!r?.mano || !!r?.girar;
+export const usaAccion = (r?: Reglas): boolean => !!r?.mano || !!r?.girar || !!r?.pistola || !!r?.aspira;
 
 /** Reparte las teclas de un personaje o un vehículo para todos: parejo, y distinto con cada `azar`. Si sobran jugadores, se repiten. */
 export function repartirTeclas(ids: number[], reglas: Reglas, vehiculo: boolean, azar: number): Map<number, number> {
@@ -139,9 +139,11 @@ export function luzDe(s: NonNullable<Reglas['semaforo']>, tick: number): { rojo:
 }
 
 /** Lo que muestra el tallo: la habilidad que da el nivel a todos. */
-export type Tallo = 'nada' | 'mano' | 'girar' | 'mano-girar' | 'vuelo';
+export type Tallo = 'nada' | 'mano' | 'girar' | 'mano-girar' | 'vuelo' | 'pistola' | 'aspira';
 export function talloDe(r?: Reglas): Tallo {
   if (r?.vuelo) return 'vuelo';
+  if (r?.pistola) return 'pistola';
+  if (r?.aspira) return 'aspira';
   if (r?.mano) return r.girar ? 'mano-girar' : 'mano';
   return r?.girar ? 'girar' : 'nada';
 }

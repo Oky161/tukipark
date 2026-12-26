@@ -117,6 +117,8 @@ export function leerPaquete(p: unknown, niveles: number): Paquete | null {
     && (f.plantas === undefined || lista(f.plantas, 20, (o) => num(o.x, o.y, o.w, o.h, o.sale)))
     && (f.rojas === undefined || lista(f.rojas, 40, (o) => num(o.x, o.y, o.w, o.h)))
     && (f.cubos === undefined || lista(f.cubos, 300, (o) => num(o.x, o.y, o.e)))
+    && (f.disparos === undefined || lista(f.disparos, MAX, (o) => num(o.de, o.x, o.y, o.dir)))
+    && (f.soplos === undefined || lista(f.soplos, MAX, (o) => num(o.de, o.largo)))
     && (f.lanzas === undefined || lista(f.lanzas, 20, (o) => num(o.x, o.y, o.dir)))
     && (f.bolas === undefined || lista(f.bolas, 100, (o) => num(o.id, o.x, o.y, o.toques)))
     && (f.jarron === undefined || num(f.jarron?.x, f.jarron?.y, f.jarron?.w, f.jarron?.h, f.jarron?.golpes, f.jarron?.entero))

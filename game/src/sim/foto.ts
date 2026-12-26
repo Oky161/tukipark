@@ -6,6 +6,7 @@ import { Fino, fraccion, posado, quieta } from './sistemas/dibujo';
 import { medidaFina } from './sistemas/medidas';
 import { enJuego } from './sistemas/choques';
 import { alcanceDe } from './sistemas/escudos';
+import { soplos } from './sistemas/aspiradora';
 import { campana } from './sistemas/farol';
 import { quedan } from './sistemas/mecanismos';
 import { fotoCubo } from './sistemas/cubos';
@@ -45,8 +46,8 @@ export function sacarFoto(m: Mundo): Foto {
       const { x, y, w, h, pide, hay, traba, trabado } = a;
       return { x, y: y + corre(a).y, w, h, pide, hay, traba, trabado, ...(a.cartel ? { figura: a.cartel.figura, ...(a.cartel.pum ? { pum: a.cartel.pum } : {}) } : {}) };
     }),
-    botones: m.botones.map(({ x, y, w, pide, hay, activo, fijo, queda, techo, suma }) =>
-      ({ x, y, w, pide, hay, activo, fijo, techo, queda: Math.ceil(queda / 60), ...(suma ? { suma } : {}) })),
+    botones: m.botones.map(({ x, y, w, pide, hay, activo, fijo, queda, techo, suma, espera }) =>
+      ({ x, y, w, pide, hay, activo, fijo, techo, queda: Math.ceil((espera || queda) / 60), ...(espera ? { espera: true } : {}), ...(suma ? { suma } : {}) })),
     compuertas: m.compuertas.map(({ x, y, w, h, abierta, canal }) => ({ x, y, w, h, abierta, queda: quedan(m, canal, PARTES) })),
     pisos: m.pisos.map(({ x, y, t }) => ({ x, y, e: t === 0 ? 0 : t < PISO_AVISO ? 1 : 2 + Math.min(1, (t - PISO_AVISO) / PISO_AUSENTE) })),
     puentes: m.puentes.map(({ x, y, w, h, firme, canal, huecos, sale, largo, prendido }) => ({ x, y, w, h, firme, queda: quedan(m, canal, PARTES), huecos: huecos.length ? [...huecos] : null, ...(sale ? { sale, largo } : {}), ...(prendido ? { solo: true } : {}) })),
@@ -55,6 +56,8 @@ export function sacarFoto(m: Mundo): Foto {
     tiros: m.tiros.map(({ id, x, y }) => ({ id, x, y })),
     bichos: m.bichos.map((b) => ({ id: b.id, x: b.x + corre(b).x, y: b.y, dir: b.dir, clase: b.clase })),
     brotes: m.reglas.mano ? m.brotes.map(({ de, dir, largo, trae }) => ({ de, dir, largo, trae })) : null,
+    ...(m.reglas.pistola ? { disparos: m.disparos.map(({ de, x, y, dir }) => ({ de, x, y, dir, lleva: m.jugadores.some((q) => q.en === de) })) } : {}),
+    ...(m.reglas.aspira ? { soplos: soplos(m) } : {}),
     fantasmas: m.fantasmas.map(({ x, y, quieto }) => ({ x, y, quieto })),
     vientos: m.vientos.map(({ x, y, w, h, dir, activo, canal, sobre }) => ({ x, y: y + (sobre ? corre(sobre).y : 0), w, h, dir, activo, queda: quedan(m, canal, 8) || null })),
     gravedades: m.gravedades.map(({ x, y, w, h, fuerza, activo }) => ({ x, y, w, h, fuerza, activo })),

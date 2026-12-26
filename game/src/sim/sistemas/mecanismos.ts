@@ -67,7 +67,11 @@ function apretar(w: Mundo, b: Boton): void {
   b.hay = b.canal === w.reglas.campana ? [...pesan].filter((m) => m.tipo === 'jugador').length : [...pesan].reduce((t, m) => t + peso(m), 0);
   const lleno = b.hay >= b.pide;
   // El tiempo corre desde que se aprieta. Mientras corre no se estira, ni quedándose encima ni volviendo a pisar: hay que esperar a que termine.
-  b.queda = lleno && !b.lleno && !b.queda ? b.dura : Math.max(0, b.queda - 1);
+  const toque = lleno && !b.lleno && !b.queda && !b.espera;
+  // Con demora, primero cuenta: recién al terminar se activa.
+  const sale = b.demora ? b.espera === 1 : toque;
+  if (b.demora) b.espera = toque ? b.demora : Math.max(0, (b.espera ?? 0) - 1);
+  b.queda = sale ? b.dura : Math.max(0, b.queda - 1);
   b.lleno = lleno;
   // El que suma tiempo lo hace una sola vez: después queda apretado.
   if (b.suma && lleno && !b.activo) w.extra += b.suma;

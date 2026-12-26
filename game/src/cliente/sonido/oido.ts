@@ -51,6 +51,10 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
   });
   if (cada(8) && b.js.some((j) => j.resbala && visible(j.x))) s.add('resbala');
   if (b.brotes?.some((q) => !a.brotes?.some((p) => p.de === q.de))) s.add('brota');
+  if (b.disparos?.some((q) => !a.disparos?.some((p) => p.de === q.de))) s.add('brota');
+  if (b.soplos?.some((q) => q.trae && !a.soplos?.some((p) => p.de === q.de && p.trae))) s.add('atrae');
+  // El botón que cuenta antes de activarse.
+  if (b.botones.some((q, i) => q.espera && a.botones[i]?.queda !== q.queda)) s.add('tic');
   if (b.farol.de !== a.farol.de && b.farol.de > 0) s.add(a.farol.de > 0 ? 'pase' : 'lampara');
   if (b.abierto && !a.abierto) s.add('portal');
   if (b.semillas.length < a.semillas.length || (b.semillas.length > 0 && b.marcador.some((m, i) => m.p > (a.marcador[i]?.p ?? 0)))) s.add('semilla');

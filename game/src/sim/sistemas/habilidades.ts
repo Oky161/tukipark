@@ -5,6 +5,7 @@ import { alAlcance, brotar, broteDe } from './brote';
 import { afuera, apoya, cosas, ocupado, paredEn } from './choques';
 import { puesto } from './escudos';
 import { fuerza } from './gravedad';
+import { disparar } from './pistola';
 import type { Mundo } from '../mundo';
 import type { Caja, Jugador, Tamano } from '../tipos';
 
@@ -81,6 +82,7 @@ export function agrandar(w: Mundo, j: Jugador, a: Tamano): void {
 
 /** La tecla Acción, según las reglas y la situación: lanza a quien lleva, saca el brote o gira. */
 export function accionar(w: Mundo, j: Jugador, cargado: boolean): void {
+  if (w.reglas.pistola) { disparar(w, j); return; }
   const { mano, girar: gira } = w.reglas, lleva = mano ? w.jugadores.find((q) => q.en === j.id) : undefined;
   if (broteDe(w, j)) return;
   // Si también puede girar, el brote sale solo cuando tiene a quién agarrar.

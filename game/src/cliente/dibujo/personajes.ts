@@ -10,6 +10,7 @@ import { lugarDelPortal, postasDe } from './objetos';
 import type { Gestos } from './gestos';
 import { barra, parados, ROJO, VERDE } from './marcas';
 import { colorNombre, subir, TONOS } from './sprites';
+import { hondo, manos } from './manos';
 import { Brillo, brillar, brotar, esAire } from './vueltas';
 import { pintarNave } from './piezas/vehiculo';
 
@@ -116,7 +117,7 @@ export class Personajes {
       if (va >= 1 || j.muerto) this.llegadas.delete(j.id);
       const y = ll && va < 1 ? real - ll.alto * (1 - va) : real, asoma = ll && !ll.alto && va < 1 ? va : 1;
       s.setScale(k, (j.en ? k : mide.h / ALTO) * asoma).setAlpha(j.activo ? 1 : 0.75)
-        .setPosition(j.en ? x + 2 : x, j.en ? y - 12 : j.s > 0 ? y - 3 * mide.h / ALTO : y);
+        .setPosition(j.en ? x + 2 : x, j.en ? y - 12 - 9 * (c.nivel.reglas?.pistola ? hondo(c, j.id) - 1 : 0) : j.s > 0 ? y - 3 * mide.h / ALTO : y);
       if (!v && !j.en) { this.crecer(c, j, s, x, y); this.llegar(c, j, s); }
       if (j.w > ANCHO && !j.en && !v) this.aplastar(c, j, p.piso, s, x);
       if (v) traer(s, v); else if (j.en && j.id === c.yo) this.avisar(x + ANCHO / 2, y - 27, lejos);
@@ -134,6 +135,7 @@ export class Personajes {
       // Los saltos que quedan, arriba del nombre.
       if (f.relevo && !j.dentro && !j.muerto) c.im.numero(x + j.w / 2, y - 18, f.relevo.quedan, f.relevo.quedan ? 'ocre' : 'rojo', 1);
     });
+    manos(c);
     this.caidas.forEach((q, id) => {
       caer(c, q, color(id), cuerpo(id));
       const j = f.js.find((p) => p.id === id);

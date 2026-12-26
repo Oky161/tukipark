@@ -14,13 +14,15 @@ const FIJOS: Record<string, string> = {
   a: '#7cc6ff', A: '#3f7fc0', g: '#9fb0c8', G: '#5a6b8c', p: '#a56be0', P: '#6b3fa0', q: '#3a1f63',
 };
 
-/** El tallo muestra la habilidad que da el nivel: cerrado si no hay, dos hojas en pinza, una para cada lado o una hélice. `v` y `V` son las hojas. */
+/** El tallo muestra la habilidad que da el nivel: cerrado si no hay, dos hojas en pinza, una para cada lado, una hélice, un caño o una bocina. `v` y `V` son las hojas. */
 const TALLOS: Record<Tallo | 'vuelo-gira', string[]> = {
   nada: ['.....vv.....', '.....vV.....', '.....V......'],
   mano: ['..vvv..vvv..', '..vv....vv..', '...vVVVVv...'],
   girar: ['.......vvv..', '..VV.vvv....', '..VVVv......'],
   'mano-girar': ['..vvv..VVV..', '..vv....VV..', '...vvVVVV...'],
   vuelo: ['.vvvv..vvvv.', '.....VV.....', '.....VV.....'],
+  pistola: ['...vvvvvvv..', '...vVVVVvv..', '....VV......'],
+  aspira: ['.......vvv..', '..VVvvvvvv..', '..VV...vvv..'],
   'vuelo-gira': ['....vVVv....', '.....VV.....', '.....VV.....'],
 };
 // Tuki: gelatina de un solo ojo con un brote. 12x17 (el brote sobresale de la caja de choque).

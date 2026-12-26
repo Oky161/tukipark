@@ -12,7 +12,9 @@ import { empujarBloques } from './sistemas/bloques';
 import { balancear } from './sistemas/balanza';
 import { aflojar, avanzarCamara } from './sistemas/camara';
 import { enJuego } from './sistemas/choques';
+import { aspirar } from './sistemas/aspiradora';
 import { moverBrotes } from './sistemas/brote';
+import { moverDisparos } from './sistemas/pistola';
 import { arrastrar } from './sistemas/cintas';
 import { tironear } from './sistemas/cuerda';
 import { orientar } from './sistemas/gravedad';
@@ -34,7 +36,7 @@ import { encastrar, niebla, prohibidoApretado, repartir, senal, terminar } from 
 import { revivir } from './sistemas/reaparecer';
 import { manejar } from './sistemas/vehiculo';
 import type {
-  Ascensor, Bicho, Bloque, Bola, Boton, Brote, Caja, Canon, Compuerta, Cronometro, Cubo, Da, Diana, Dormido, Escudo, Estallido, Fantasma, Fase, Foto, Impulsor, Jarron, Jefe, Jugador, Ladrillo, Lanza, Medida, Nivel, Pelota, Piso, Planta,
+  Ascensor, Aspirado, Bicho, Bloque, Bola, Boton, Brote, Caja, Canon, Compuerta, Cronometro, Cubo, Da, Diana, Disparo, Dormido, Escudo, Estallido, Fantasma, Fase, Foto, Impulsor, Jarron, Jefe, Jugador, Ladrillo, Lanza, Medida, Nivel, Pelota, Piso, Planta,
   Plataforma, Poder, Puente, Rampa, Rayo, Reglas, Resorte, Roca, Roja, Tamano, Tiro, Vehiculo, Vidrio, Viento, Zona,
 } from './tipos';
 
@@ -196,6 +198,10 @@ export class Mundo {
   /** Dónde estaba cada uno al empezar el paso, si en rojo cuenta cualquier movimiento. */
   antes = new Map<number, { x: number; y: number }>();
   brotes: Brote[] = [];
+  disparos: Disparo[] = [];
+  aspirados: Aspirado[] = [];
+  /** Lo que ahora no cae porque alguien lo aspira. */
+  sostenidos = new Set<Jugador | Bloque>();
   /** Pasos de movimiento gastados por el equipo. */
   gasto = 0;
   /** Segundos que sumaron los relojes. */
@@ -294,6 +300,7 @@ export class Mundo {
     arrastrar(this);
     orientar(this);
     peligros(this);
+    aspirar(this);
     const firmes = empujarBloques(this);
     moverJefe(this);
     manejar(this);
@@ -301,6 +308,7 @@ export class Mundo {
     tironear(this);
     if (!moverJugadores(this, firmes)) return;
     moverBrotes(this);
+    moverDisparos(this);
     contarPisadas(this);
     if (prohibidoApretado(this)) { this.fase = 'derrota'; return; }
     pasarFarol(this);

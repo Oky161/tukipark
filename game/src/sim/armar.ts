@@ -165,7 +165,7 @@ function ponerObjeto(w: Mundo, o: Objeto, z: Caja, letra: string, ids: number[])
       // Con la cantidad justa para la escalera no sobra nadie: el botón no está, y la campana tampoco.
       if (!escalar(o.requiere, n)) break;
       const pide = escalar(o.requiere, n), ancho = o.lado === 'centro' ? CHICO : o.lado === 'todo' ? z.w : Math.min(z.w, anchoDeBoton(pide));
-      w.botones.push({ x: z.x + (o.lado === 'centro' ? (z.w - ancho) / 2 : o.lado === 'der' || junto(w, o.canal, z) ? z.w - ancho : 0), y: techo ? z.y : z.y + z.h - 4, w: ancho, h: 4, techo, canal: o.canal, pide, hay: 0, lleno: false, fijo: o.modo === 'fijo', activo: false, dura: o.modo === 'tiempo' ? segundos(o.segundos ?? 3) : 0, queda: 0, suma: 0, ...(o.cambia ? { cambia: true } : {}) });
+      w.botones.push({ x: z.x + (o.lado === 'centro' ? (z.w - ancho) / 2 : o.lado === 'der' || junto(w, o.canal, z) ? z.w - ancho : 0), y: techo ? z.y : z.y + z.h - 4, w: ancho, h: 4, techo, canal: o.canal, pide, hay: 0, lleno: false, fijo: o.modo === 'fijo', activo: false, dura: o.modo === 'tiempo' ? segundos(o.segundos ?? 3) : 0, queda: 0, suma: 0, ...(o.cambia ? { cambia: true } : {}), ...(o.demora ? { demora: segundos(o.demora) } : {}) });
       break;
     }
     case 'compuerta': w.compuertas.push({ ...z, canal: o.canal, abierta: !!o.alReves, alReves: !!o.alReves }); break;

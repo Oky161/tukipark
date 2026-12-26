@@ -57,6 +57,10 @@ export const RELOJ_SUMA = 15;
 export const DISPARO = 4;
 /** Cuánto sube quien va lanzado, por cada píxel que avanza. */
 export const COMBA = 0.1;
+/** El tiro de la regla `pistola`: su tamaño y los píxeles que avanza por paso. */
+export const PISTOLA = { lado: 4, vel: 2 };
+/** Con la regla `aspira`: píxeles por paso a los que viene, cuánto tienen que coincidir en altura para agarrarlo, y cuánto se puede desacomodar antes de soltarse. */
+export const ASPIRA = { vel: 1.6, roza: 2, suelta: 40 };
 /** El brote que agarra, en píxeles por paso: al salir y al volver. */
 export const BROTE = { sale: 8, vuelve: 12 };
 /** Pelota: caída, rebote, patada subiendo (alta) y bajando (rasante), cabezazo, y a cuánto va cuando se la lleva caminando. */

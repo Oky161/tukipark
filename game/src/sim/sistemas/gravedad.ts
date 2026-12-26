@@ -1,6 +1,7 @@
 // Hacia dónde y con cuánta fuerza cae cada cosa.
 import { CAIDA_MAX, GRAVEDAD, PLANEO } from '../constantes';
 import { cx, cy, toca } from '../geometria';
+import { enElAire } from './aspiradora';
 import { apoya, libre, paredEn } from './choques';
 import { hamaca } from './cuerda';
 import { encima, moverY, pila } from './movimiento';
@@ -32,6 +33,7 @@ const pisaFirme = (w: Mundo, j: Jugador): boolean =>
 
 export function caer(w: Mundo, m: Jugador | Bloque): void {
   // Mientras lo están subiendo con la cuerda, no se resbala entre un tirón y otro.
+  if (enElAire(w, m)) { m.vy = 0; m.restoY = 0; return; }
   if (m.tipo === 'jugador' && m.izado && w.tick - m.izado < 4 && m.vy >= -1) { m.vy = 0; return; }
   const j = m.tipo === 'jugador' ? m : null, tope = j?.planea ? PLANEO : CAIDA_MAX;
   m.vy = m.s * Math.min(m.s * m.vy + GRAVEDAD * (w.reglas.gravedad ?? 1) * Math.abs(fuerza(w, m)), tope);

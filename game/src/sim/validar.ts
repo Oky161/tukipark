@@ -12,8 +12,8 @@ import type { Caja, Nivel, Objeto } from './tipos';
 const FIJOS = `${SOLIDOS}.PLG^S~*%!$&?)(@_=-+`;
 const REGLAS = ['relevo', 'cuerda', 'tiempo', 'relojes', 'semaforo', 'oscuro', 'gravedad', 'niebla', 'compartido', 'reaparecer', 'camara', 'mano', 'energia',
   'turnos', 'escondido', 'vuelo', 'oleada', 'duelo', 'pelotas', 'encastre', 'girar', 'campana', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa',
-  'sinLampara', 'naves', 'escudos', 'cronometros', 'fronton', 'frena', 'empujaEnAire', 'recarga', 'ladron', 'chocan', 'jarron', 'parejas', 'ocultas'];
-const SI_O_NO = ['compartido', 'reaparecer', 'escondido', 'vuelo', 'duelo', 'pelotas', 'girar', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa', 'sinLampara', 'naves', 'frena', 'empujaEnAire', 'ladron', 'chocan', 'parejas', 'ocultas'];
+  'sinLampara', 'naves', 'escudos', 'cronometros', 'fronton', 'frena', 'empujaEnAire', 'recarga', 'ladron', 'chocan', 'jarron', 'parejas', 'ocultas', 'pistola', 'aspira'];
+const SI_O_NO = ['compartido', 'reaparecer', 'escondido', 'vuelo', 'duelo', 'pelotas', 'girar', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa', 'sinLampara', 'naves', 'frena', 'empujaEnAire', 'ladron', 'chocan', 'parejas', 'ocultas', 'pistola'];
 const CANTIDADES = ['todos', 'mitad', 'doble', 'resto', 'cuarto', 'otros', 'sobran', 'todos-2', 'todos+1'];
 /** Lo más ancho que se ve bien entero, en casillas. */
 const SALA = 50;
@@ -137,7 +137,7 @@ function revisarPieza({ n, rampas }: Revision, o: Objeto, z: Caja, columnas: num
       ? [...si(z.h !== 1, 'tiene que ir en una sola fila'), ...si(!(o.segundos > 0), 'necesita segundos mayor que 0'),
         ...si(o.cuantos !== undefined && !(esCantidad(o.cuantos) && [2, 8].every((k) => escalar(o.cuantos!, k) <= z.w)), 'necesita cuantos, hasta uno por casilla'),
         ...si(!n.reglas?.tiempo, 'suma segundos, pero falta la regla tiempo')]
-      : [];
+      : si(o.demora !== undefined && !(o.modo === 'tiempo' && o.demora > 0), 'la demora es mayor que 0 y va con el modo tiempo');
     case 'puente': if (enCiclo(o)) return [...si(z.h !== 1, 'tiene que ir en una sola fila'), ...si(!(o.prendido > 0 && o.apagado > 0), 'necesita canal, o prendido y apagado mayores que 0')];
       return [...si(z.h !== 1, 'tiene que ir en una sola fila'), ...si(o.falta !== undefined && (!o.extiende || !(o.falta > 0 && o.falta <= z.w)), 'necesita extiende, y falta mayor que 0 y no más que su ancho')];
     case 'bloque': return [...si(!!o.mide && (!!o.entera || !o.mide.every((v) => Number.isInteger(v) && v >= 6 && v <= 4 * T)), `necesita mide de 6 a ${4 * T} píxeles, y no va con entera`),
@@ -237,6 +237,8 @@ function revisarReglas({ n, e }: Revision): void {
   }
   const { naves, cronometros } = n.reglas ?? {}, no = ['vuelo', 'cuerda', 'compartido', 'girar', 'gravedad'].filter((r) => r in (n.reglas ?? {}));
   if (naves && (no.length || Object.values(n.objetos).some((o) => o.tipo === 'vehiculo'))) e.push(`las naves no se combinan con ${no.join(', ') || 'vehículo'}`);
+  const manos = ['mano', 'girar', 'pistola', 'aspira', 'vuelo', 'naves', 'gravedad'].filter((r) => r in (n.reglas ?? {}));
+  if (manos.length > 1 && (n.reglas?.pistola || n.reglas?.aspira)) e.push(`no se combinan: ${manos.join(', ')}`);
   const { semaforo: s, recarga, energia, ladron } = n.reglas ?? {};
   if (s && (s.primero! > s.verde || s.aviso! >= Math.min(s.verde, s.rojo))) e.push('en el semáforo, primero no pasa de verde, y aviso es más corto que las dos luces');
   if (recarga && !energia) e.push('recarga necesita energia');

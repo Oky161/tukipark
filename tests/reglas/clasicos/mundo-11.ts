@@ -43,6 +43,17 @@ prueba('pistola: fuera de cámara no suelta a nadie, y se entra al portal con lo
   correr(m, 5, nada); correr(m, 2, (_, j) => (j.id === 1 ? SALTAR : 0));
   assert(m.jugadores.every((j) => j.dentro), 'entran los tres');
 });
+prueba('pistola: el tiro que roza un hueco de media casilla entra, y el que pasa lejos no', () => {
+  const n = mini(['......#....LG', '......#......', 'P.....=......', '#############'], {}, { pistola: true });
+  for (const [y, pasa] of [[36, true], [31, false]] as [number, boolean][]) {
+    const m = new Mundo(n, [1, 2]);
+    pie(m, 0, 3, 3); pie(m, 1, 9, 3); m.jugadores[0].dir = 1;
+    toca(m, 1, 1);
+    m.disparos[0].y = y;
+    correr(m, 60, nada);
+    assert.strictEqual(m.jugadores[1].en === 1, pasa, `a la altura ${y}`);
+  }
+});
 prueba('aspiradora: trae, sostiene en el aire mientras se aprieta y suelta', () => {
   const n = mini(['...........LG', '.............', 'P............', '####....#####', '####....#####', '####....#####', '#############'], {}, { aspira: 4 });
   assert.deepStrictEqual(validar(n), []);
@@ -90,4 +101,4 @@ prueba('el botón con demora cuenta y recién después se activa', () => {
   correr(m, 130, nada); assert(!m.botones[0].activo, 'quedarse encima no lo repite');
 });
 
-deciden(MUNDO_11, () => ({ bots: [1], intentos: 1 }));
+deciden(MUNDO_11, () => ({ bots: [1, 2, 3, 5, 7], intentos: 2 }));

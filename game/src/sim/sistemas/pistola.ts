@@ -43,10 +43,18 @@ function aparecer(w: Mundo, d: Disparo, q: Jugador): void {
   }
 }
 
+/** Si roza el borde de un hueco de media casilla, entra igual: embocarlo justo, saltando, pedía una puntería de dos cuadros. */
+function encajar(w: Mundo, d: Disparo): void {
+  const pared = (y: number) => paredEn(w, { x: d.x, y, w: d.w, h: d.h });
+  if (!pared(d.y)) return;
+  for (let k = 1; k <= PISTOLA.encaja; k++) for (const y of [d.y - k, d.y + k]) if (!pared(y) && pared(y - 8) && pared(y + 8)) { d.y = y; return; }
+}
+
 /** Avanza un píxel. Devuelve si sigue volando. */
 function avanzar(w: Mundo, d: Disparo, j: Jugador): boolean {
   d.x += d.dir;
   if (!seVe(w, d)) return false;
+  encajar(w, d);
   const lleva = guardado(w, j), q = w.presentes().find((p) => p !== j && toca(d, p));
   if (!q && !paredEn(w, d) && !cosas(w).some((c) => toca(d, c))) return true;
   d.x -= d.dir;

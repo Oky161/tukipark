@@ -220,6 +220,7 @@ export interface Reglas {
    */
   fronton?: { vel: number;
     /** Solo se le pega con el casco: si toca otra parte del cuerpo, revienta. */ casco?: boolean;
+    /** Va siempre a `vel`, sin sumar el envión de quien le pega. */ constante?: boolean;
     /** Los ladrillos solo tapan el paso: la lámpara está a la vista, y sin pelotas se pierde nada más que si no quedó por dónde pasar. Tampoco se sigue si nadie llega a las que quedan. */ camino?: boolean };
   /** La lámpara está adentro de un jarrón, que se rompe con tantas pelotas del lanzapelotas. */
   jarron?: { golpes: number };

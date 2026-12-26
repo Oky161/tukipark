@@ -16,7 +16,9 @@ export function pintadas({ f, im, nivel, color }: Cuadro): void {
 
 export function dianas(c: Cuadro): void {
   for (const d of c.f.dianas) {
-    c.im.figura('diana', d.x, d.y).setScale(d.w / 10, d.h / 10).setAlpha(d.activo ? 0.35 : 1);
+    // Siempre redonda: del lado más corto, en el medio.
+    const lado = Math.min(d.w, d.h);
+    c.im.figura('diana', d.x + (d.w - lado) / 2, d.y + (d.h - lado) / 2).setScale(lado / 10).setAlpha(d.activo ? 0.35 : 1);
     if (d.faltan > 1) flotando(c, d.x + d.w / 2, d.y - 4, d.faltan);
   }
 }

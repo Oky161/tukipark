@@ -17,6 +17,6 @@
     "########################"
   ],
   "objetos": {
-    "J": {"tipo": "lanza", "dir": "izq", "cada": 3, "vel": 5}
+    "J": {"tipo": "lanza", "dir": "izq", "cada": 2.6, "vel": 5.8}
   }
 }

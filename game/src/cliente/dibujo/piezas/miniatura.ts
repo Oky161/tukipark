@@ -138,7 +138,7 @@ export function pintarMiniatura(g: G, entero: Nivel, w: number, h: number): void
     if (e.bocas) en(pintarPozo, e.x, e.y, e.w * LADO, e.h * LADO); else en(pintarTablero, e.x - 4, e.y, e.w * LADO + 8, e.h * LADO + 4);
     [...e.fijas].forEach((c, i) => { if (c !== '0') en(pintarCelda(Number(c) - 1), e.x + (i % e.w) * LADO, e.y + Math.floor(i / e.w) * LADO, LADO, LADO); });
   }
-  for (const q of f.dianas) { g.save(); g.translate(q.x, q.y); g.scale(q.w / 10, q.h / 10); suelto('diana', 0, 0); g.restore(); }
+  for (const q of f.dianas) { const l = Math.min(q.w, q.h); g.save(); g.translate(q.x + (q.w - l) / 2, q.y + (q.h - l) / 2); g.scale(l / 10, l / 10); suelto('diana', 0, 0); g.restore(); }
   for (const q of f.impulsores) en(pintarImpulsor, q.x, q.techo ? q.y : q.y - 5, q.w, 10, q.dir < 0, q.techo);
   for (const q of f.semillas) if (q.de) pintarEn(g, SUELTOS['semilla-propia'], q.x, q.y, tinte(q.de - 1)); else suelto('semilla', q.x, q.y);
   for (const q of f.relojes) suelto('reloj', q.x, q.y);

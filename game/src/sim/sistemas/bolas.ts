@@ -18,10 +18,11 @@ export function estallar(w: Mundo, c: Caja, piso: boolean): void {
   w.estallidos.push({ id: w.estallaron++, x: cx(c), y: piso ? c.y + c.h : cy(c), piso, t: 0 });
 }
 
-/** De costado tira cada tanto; hacia abajo suelta una sola, y la próxima cuando esa se perdió. */
+/** De costado tira cada tanto, hasta que se rompe el jarrón. Hacia abajo, o en arco, hay una sola a la vez: la próxima sale cuando esa se perdió. */
 function lanzar(w: Mundo, l: Lanza): void {
   const abajo = !l.dir;
-  if (abajo && (w.bolas.length || w.dianas.every((d) => d.activo))) return;
+  if ((abajo || l.arco) && w.bolas.length) return;
+  if (abajo ? w.dianas.every((d) => d.activo) : !w.jarron?.golpes) return;
   if (--l.espera > 0) return;
   l.espera = l.cada;
   const lado = BOLA.lado, x = abajo ? cx(l) - lado / 2 : l.dir > 0 ? l.x + l.w : l.x - lado;
@@ -41,7 +42,11 @@ function mover(w: Mundo, b: Bola): boolean {
     if (j && !b.cae) { estallar(w, b, false); return false; }
     if (j && !b.espera) {
       const e = w.teclas(j), s = (e & DER ? 1 : 0) - (e & IZQ ? 1 : 0);
-      if (cy(b) < j.y + BOLA.cabeza) { b.vy = -PELOTA.cabeza; b.vx = s * PELOTA.guia + (cx(b) - cx(j)) * 0.053; b.espera = 18; b.toques++; }
+      if (cy(b) < j.y + BOLA.cabeza) {
+        // El envión lo da el salto: quien no está subiendo apenas la levanta.
+        const k = Math.max(0, Math.min(1, -j.vy / BOLA.impulso)), sube = BOLA.parado + (PELOTA.cabeza - BOLA.parado) * k;
+        b.vy = -sube; b.vx = (s * PELOTA.guia + (cx(b) - cx(j)) * 0.053) * sube / PELOTA.cabeza; b.espera = 18; b.toques++;
+      }
       // Con el cuerpo no se la levanta: rebota de costado y sigue cayendo.
       else b.vx = (Math.sign(cx(b) - cx(j)) || 1) * BOLA.cuerpo;
     }

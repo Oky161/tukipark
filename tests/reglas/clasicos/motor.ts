@@ -620,6 +620,8 @@ prueba('la pelota del cañón rompe el jarrón a los golpes pedidos y recién ah
   for (let t = 0; t < 600 && m.jarron!.golpes; t++) { quietos(); correr(m, 1, nada); if (visto[visto.length - 1] !== m.jarron!.golpes) visto.push(m.jarron!.golpes); }
   assert.deepStrictEqual(visto, [2, 1, 0]);
   assert.strictEqual(m.farol.de, -1);
+  m.bolas.length = 0;
+  for (let t = 0; t < 200; t++) { quietos(); correr(m, 1, nada); assert(!m.bolas.length, 'con el jarrón roto no tira más'); }
   Object.assign(m.jugadores[0], { x: m.farol.x, y: 5 * T + 2 });
   correr(m, 5, nada);
   assert.strictEqual(m.farol.de, 1);
@@ -646,6 +648,25 @@ prueba('la pelota con arco se levanta con la cabeza y revienta en el piso', () =
   for (let t = 0; t < 60 && m.bolas.includes(b); t++) correr(m, 1, nada);
   assert(!m.bolas.includes(b) && m.estallidos.some((e) => e.piso) && m.fase === 'jugando');
 });
+prueba('con arco, quien salta la levanta mucho más que quien espera parado, y no sale otra hasta que revienta', () => {
+  const alto = (salta: boolean) => {
+    const m = new Mundo(conCanon({ arco: true, vel: 3, cada: 0.5 }), [1, 2]), j = m.jugadores[0];
+    m.jugadores[1].x = 2 * T;
+    for (let t = 0; t < 100 && !m.bolas.length; t++) correr(m, 1, nada);
+    const b = m.bolas[0];
+    Object.assign(j, { x: 7 * T, y: 5 * T + 2, vy: salta ? -2.5 : 0 });
+    Object.assign(b, { x: j.x + 1, y: j.y - 13, vx: 0, vy: 2 });
+    for (let t = 0; t < 20 && !b.toques; t++) correr(m, 1, nada);
+    assert.strictEqual(b.toques, 1);
+    const sube = -b.vy;
+    for (let t = 0; t < 300 && m.bolas.includes(b); t++) { assert.strictEqual(m.bolas.length, 1, 'una sola a la vez'); correr(m, 1, nada); }
+    for (let t = 0; t < 60 && !m.bolas.length; t++) correr(m, 1, nada);
+    assert.strictEqual(m.bolas.length, 1, 'al reventar sale otra');
+    return sube;
+  };
+  const parado = alto(false), saltando = alto(true);
+  assert(parado > 0 && parado < 1.5 && saltando > 2.5, `${parado} y ${saltando}`);
+});
 prueba('la balanza se inclina según la diferencia, para el lado que pesa más, y vuelve sola', () => {
   const n = enOrden().find((q) => q.id === 'clasico-9-2')!;
   const con = (cuantos: number, izq: number, der: number) => {
@@ -671,9 +692,26 @@ prueba('con casco se le pega solo con la cabeza: en el cuerpo, la pelota revient
   correr(m, 8, nada);
   assert(m.pelotas.includes(p) && p.vy < 0, 'con el casco vuelve');
   m.jugadores[1].x = j.x + 8 * T;
-  Object.assign(p, { x: j.x + j.w + 3, y: j.y + 3, vx: -1, vy: 0, espera: 0 });
+  Object.assign(p, { x: j.x + j.w + 3, y: j.y + 2, vx: -1, vy: 0, espera: 0 });
   correr(m, 8, nada);
-  assert(!m.pelotas.includes(p), 'en el cuerpo revienta');
+  assert(m.pelotas.includes(p) && p.vx > 0, 'en la mitad de arriba también vuelve');
+  Object.assign(p, { x: j.x + j.w + 3, y: j.y + 4, vx: -1, vy: 0, espera: 0 });
+  correr(m, 8, nada);
+  assert(!m.pelotas.includes(p), 'de la mitad para abajo revienta');
+});
+prueba('con velocidad constante la pelota sale igual parado, caminando o saltando, y el salto no se la mete en el cuerpo', () => {
+  const n = enOrden().find((q) => q.id === 'clasico-9-3')!, va = n.reglas!.fronton!.vel * T / 60;
+  for (const teclas of [0, DER, SALTAR, DER | SALTAR]) {
+    const m = new Mundo(n, [1, 2]), [p] = m.pelotas, j = m.jugadores[0];
+    m.jugadores[1].x = j.x + 8 * T;
+    Object.assign(p, { x: j.x + 1, y: j.y - 14, vx: 0, vy: 1 });
+    for (let t = 0; t < 25; t++) {
+      correr(m, 1, (_, q) => (q === j ? teclas : 0));
+      assert(m.pelotas.includes(p), `reventó con ${teclas}`);
+      if (p.toques) assert(Math.abs(Math.hypot(p.vx, p.vy) - va) < 0.01, `va a ${Math.hypot(p.vx, p.vy)}`);
+    }
+    assert(p.toques > 0);
+  }
 });
 prueba('con camino, los ladrillos no se rompen todos y sin pelotas se reinicia solo si no quedó por dónde pasar', () => {
   const n = enOrden().find((q) => q.id === 'clasico-9-3')!, cerrado = new Mundo(n, [1, 2]);

@@ -9,7 +9,7 @@ import type { Jugador, Mundo } from '../sim/mundo';
 import type { Caja, Pelota } from '../sim/tipos';
 
 const ALTO = 14, LEJOS = 900, APUNTES = [-9, -8, -7, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-interface Vuelo { x: number; pasos: number; /** Pasos hasta el primer ladrillo que rompe; `LEJOS` si ninguno. */ rompe: number; /** Lo mismo, con los que cierran el camino. */ abre: number }
+interface Vuelo { x: number; y: number; /** Lo que lleva avanzado del píxel que sigue. */ rx: number; ry: number; pasos: number; /** Pasos hasta el primer ladrillo que rompe; `LEJOS` si ninguno. */ rompe: number; /** Lo mismo, con los que cierran el camino. */ abre: number }
 interface Plan { clave: string; sube: boolean; vuelo: Vuelo; corrida: number; de: number }
 const planes = new WeakMap<Mundo, Map<Pelota, Plan>>();
 /** Cuántas devoluciones van desde el último ladrillo roto. */
@@ -26,8 +26,10 @@ function paso(m: Mundo): Paso {
   pasos.set(m, v = { ladrillos: m.ladrillos.length, tapa, cierran: new Set(), desde: new Map(), lejos: 0 });
   const lejos = Math.max(0, ...vivosDe(m).map((q) => Math.max(...alcanza(m, q))));
   v.lejos = lejos;
+  // Las que quedaron colgando justo antes de la pared la tapan: por abajo se pasa, pero la pelota no llega.
+  const techa = (l: Caja, c: number) => c <= lejos && c >= lejos - 1 && !tapa(Math.floor(l.y / T) + 1, c);
   // Las que quedaron de dos de alto no dejan volver a buscar las pelotas que esperan.
-  const espera = m.pelotas.some(quieta), cierra = (l: Caja) => { const c = Math.floor(l.x / T); return l.y >= m.alto - T * 5 && c === lejos + 1 || espera && c <= lejos && l.y === m.alto - T * 3; };
+  const espera = m.pelotas.some(quieta), cierra = (l: Caja) => { const c = Math.floor(l.x / T); return l.y >= m.alto - T * 5 && (c === lejos + 1 || techa(l, c)) || espera && c <= lejos && l.y === m.alto - T * 3; };
   v.cierran = new Set(m.ladrillos.filter(cierra));
   return v;
 }
@@ -82,11 +84,13 @@ function casillas(m: Mundo): Set<number> {
 }
 const cerca = (hay: Set<number>, q: Caja) => hay.has(clave(q.x, q.y)) || hay.has(clave(q.x + q.w, q.y)) || hay.has(clave(q.x, q.y + q.h)) || hay.has(clave(q.x + q.w, q.y + q.h));
 /** Sigue el vuelo hasta la altura de la cabeza de quien está parado en el piso. */
-function seguir(m: Mundo, x: number, y: number, vx: number, vy: number): Vuelo {
+function seguir(m: Mundo, x: number, y: number, vx: number, vy: number, rx = 0, ry = 0): Vuelo {
   const c: Caja = { x, y, w: 10, h: 10 }, cierran = m.reglas.fronton!.camino ? paso(m).cierran : null;
-  let quedan = m.ladrillos, rx = 0, ry = 0, rompe = LEJOS, abre = LEJOS;
+  let quedan = m.ladrillos, rompe = LEJOS, abre = LEJOS;
   const hay = casillas(m);
   const pega = (dx: number, dy: number, n: number): boolean => {
+    // Ahí todo ocupa casillas enteras: solo puede chocar al entrar en una nueva.
+    if (cierran && (dx > 0 ? c.x + c.w : dx < 0 ? c.x : dy > 0 ? c.y + c.h : c.y) % T) return false;
     const q = { ...c, x: c.x + dx, y: c.y + dy }, dan = cerca(hay, q) ? quedan.filter((l) => toca(q, l)) : [];
     if (!dan.length) return paredEn(m, q);
     const roce = (l: Caja) => (dx ? Math.min(q.y + q.h, l.y + l.h) - Math.max(q.y, l.y) : Math.min(q.x + q.w, l.x + l.w) - Math.max(q.x, l.x));
@@ -100,59 +104,80 @@ function seguir(m: Mundo, x: number, y: number, vx: number, vy: number): Vuelo {
     rx += vx; ry += vy;
     while (Math.abs(rx) >= 1) { const s = Math.sign(rx); rx -= s; if (pega(s, 0, n)) { vx *= -1; rx = 0; } else c.x += s; }
     while (Math.abs(ry) >= 1) { const s = Math.sign(ry); ry -= s; if (pega(0, s, n)) { vy *= -1; ry = 0; } else c.y += s; }
-    if (vy > 0 && c.y + c.h > piso(m, c.x + 5) - ALTO) return { x: c.x + 5, pasos: n, rompe, abre };
+    if (vy > 0 && c.y + c.h > piso(m, c.x + 5) - ALTO) return { x: c.x + 5, y: c.y, rx, ry, pasos: n, rompe, abre };
   }
-  return { x: c.x + 5, pasos: LEJOS, rompe, abre };
+  return { x: c.x + 5, y: c.y, rx: 0, ry: 0, pasos: LEJOS, rompe, abre };
 }
 
-/** Los lugares desde donde algún golpe abre camino: ahí conviene que baje. Sigue los vuelos a los saltos, por casillas: son muchos, y para elegir el lugar alcanza. */
-const conTiro = new WeakMap<Mundo, { ladrillos: number; xs: number[] }>();
-function tiros(m: Mundo): number[] {
-  const hecho = conTiro.get(m);
-  if (hecho?.ladrillos === m.ladrillos.length) return hecho.xs;
-  const { tapa, cierran, lejos } = paso(m), an = Math.ceil(m.ancho / T), al = Math.ceil(m.alto / T), xs: number[] = [];
+/** Cada cuántos píxeles se mira un lugar, y desde cuántos golpes se da por perdido. */
+const TRAMO = 8, NUNCA = 12;
+/** Cuántos golpes faltan para abrir camino si la pelota baja en cada tramo del piso. Sigue los vuelos a los saltos, por casillas: son muchos, y para elegir el lugar alcanza. */
+const golpes = new WeakMap<Mundo, { ladrillos: number; faltan: number[] }>();
+function faltan(m: Mundo): number[] {
+  const hecho = golpes.get(m);
+  if (hecho?.ladrillos === m.ladrillos.length) return hecho.faltan;
+  const { tapa, cierran, lejos } = paso(m), an = Math.ceil(m.ancho / T), al = Math.ceil(m.alto / T);
   // 0, libre; 1, tapada; 2, cierra el camino.
   const casilla = Array.from({ length: an * al }, (_, i) => Number(tapa(Math.floor(i / an), i % an)));
   for (const l of cierran) casilla[Math.floor(l.y / T) * an + Math.floor(l.x / T)] = 2;
   const en = (x: number, y: number) => casilla[Math.floor(y / T) * an + Math.floor(x / T)] ?? 1;
   const choca = (x: number, y: number) => Math.max(en(x - 5, y - 5), en(x + 5, y - 5), en(x - 5, y + 5), en(x + 5, y + 5));
-  const abre = (x: number, y: number, dx: number, dy: number, baja: number) => {
-    for (let n = 0; n < 90 && y <= baja; n++) {
+  const baja = Array.from({ length: an }, (_, c) => piso(m, c * T + 8) - ALTO - 5), PASO = 4, rapidez = m.reglas.fronton!.vel * T / 60 * m.veloz;
+  /** El tramo donde baja; -1 si no se llega a buscarla, y -2 si abre. */
+  const cae = (x: number, dx: number, dy: number): number => {
+    const x0 = x;
+    let y = baja[Math.floor(x / T)];
+    for (let n = 1; n < 150; n++) {
       const a = choca(x + dx, y);
-      if (a === 2) return true;
+      if (a === 2) return -2;
       if (a) dx *= -1; else x += dx;
       const b = choca(x, y + dy);
-      if (b === 2) return true;
+      if (b === 2) return -2;
       if (b) dy *= -1; else y += dy;
+      if (dy > 0 && y >= baja[Math.floor(x / T)]) return x > lejos * T + 12 || Math.abs(x - x0) > n * PASO / rapidez * 0.8 ? -1 : Math.floor(x / TRAMO);
     }
-    return false;
+    return -1;
   };
-  for (let x = T + 8; x < lejos * T + T; x += 8) {
-    const y = piso(m, x) - ALTO - 5;
-    if (APUNTES.some((d) => { const g = d / FRONTON.borde * FRONTON.angulo; return abre(x, y, 4 * Math.sin(g), -4 * Math.cos(g), m.alto - T - 5); })) xs.push(x);
+  const tramos = Math.ceil((lejos * T + T) / TRAMO), v: number[] = Array(Math.ceil(m.ancho / TRAMO)).fill(NUNCA), van: number[][] = [];
+  for (let k = 2; k < tramos; k++) {
+    van[k] = APUNTES.map((d) => { const g = d / FRONTON.borde * FRONTON.angulo; return cae(k * TRAMO + 4, PASO * Math.sin(g), -PASO * Math.cos(g)); });
+    if (van[k].includes(-2)) v[k] = 1;
   }
-  conTiro.set(m, { ladrillos: m.ladrillos.length, xs });
-  return xs;
+  for (let cambia = true; cambia;) {
+    cambia = false;
+    for (let k = 2; k < tramos; k++) for (const a of van[k]) if (a >= 0 && v[a] + 1 < v[k]) { v[k] = v[a] + 1; cambia = true; }
+  }
+  golpes.set(m, { ladrillos: m.ladrillos.length, faltan: v });
+  return v;
 }
+/** Los golpes que ya se probaron sin romper nada: lugar y corrida. Repetirlos daría siempre lo mismo. */
+const probados = new WeakMap<Mundo, Map<string, number>>();
+const golpe = (x: number, lejos: number) => `${Math.floor(x / TRAMO)},${lejos}`;
 /** Cuánto correrse del medio de la pelota para que vuelva hacia un ladrillo y baje cerca. Tras varias devoluciones sin romper nada, prueba otro ángulo: si no, el mismo rebote se repite para siempre. */
-function apuntar(m: Mundo, x: number, y: number, enVano: number): number {
+function apuntar(m: Mundo, vuelo: Vuelo, enVano: number): number {
+  const camino = !!m.reglas.fronton!.camino, exacto = camino && vuelo.pasos < LEJOS, x = vuelo.x, y = exacto ? vuelo.y : piso(m, x) - ALTO - 10;
   const v = m.reglas.fronton!.vel * T / 60 * m.veloz;
-  const notas = APUNTES.map((lejos) => {
+  const frente = camino ? paso(m).lejos * T + 12 : 0, quedan = camino ? faltan(m) : [], hechos = probados.get(m);
+  const tira = (lejos: number, x: number, y: number, rx: number, ry: number) => {
     const angulo = Math.sign(lejos) * Math.max(FRONTON.minimo, Math.abs(lejos) / FRONTON.borde * FRONTON.angulo);
-    const f = seguir(m, x - 5, y, v * Math.sin(angulo), -v * Math.cos(angulo));
-    if (!m.reglas.fronton!.camino) return { lejos, nota: f.rompe * 2 + Math.abs(f.x - x) * 0.5 + Math.abs(lejos) };
-    // Si de acá no se abre nada, que baje más cerca de lo que falta; nunca del otro lado ni donde no se llega a tiempo.
-    const frente = paso(m).lejos * T - 24, pierde = f.x > frente + 36 || Math.abs(f.x - x) > f.pasos * 0.8;
-    // Si ya van varias en vano, primero adonde haya tiro: del mismo lugar saldría siempre lo mismo.
-    const busca = enVano >= 6 ? Math.min(300, ...tiros(m).map((q) => Math.abs(f.x - q))) : Math.abs(f.x - frente);
-    return { lejos, nota: f.abre * 2 + busca + Math.abs(lejos) + (pierde ? 1500 : 0) };
+    return seguir(m, x - 5, y, v * Math.sin(angulo), -v * Math.cos(angulo), rx, ry);
+  };
+  const perdida = (f: Vuelo, x: number) => f.x > frente || Math.abs(f.x - x) > f.pasos * 0.8;
+  const vuelos = APUNTES.map((lejos) => ({ lejos, f: tira(lejos, x, y, exacto ? vuelo.rx : 0, exacto ? vuelo.ry : 0) }));
+  // Si ninguno abre, se mira también el golpe que sigue, con el vuelo exacto.
+  const directo = vuelos.some(({ f }) => f.abre < LEJOS && !perdida(f, x));
+  const despues = (f: Vuelo) => (directo || f.pasos >= LEJOS || perdida(f, x) ? LEJOS : Math.min(...APUNTES.map((l) => { const g = tira(l, f.x, f.y, f.rx, f.ry); return perdida(g, f.x) ? LEJOS : g.abre; })));
+  const notas = vuelos.map(({ lejos, f }) => {
+    if (!camino) return { lejos, nota: f.rompe * 2 + Math.abs(f.x - x) * 0.5 + Math.abs(lejos) };
+    // Que abra o que baje donde falten menos golpes; nunca del otro lado ni donde no se llega a tiempo.
+    const sigue = f.abre < LEJOS ? LEJOS : despues(f), van = hechos?.get(golpe(x, lejos)) ?? 0;
+    return { lejos, nota: (f.abre < LEJOS ? f.abre * 2 : sigue < LEJOS ? (f.pasos + sigue) * 2 : 600 + 300 * (quedan[Math.floor(f.x / TRAMO)] ?? NUNCA) + f.pasos * 2) + Math.abs(lejos) + van * 500 + (perdida(f, x) ? 6000 : 0) };
   }).sort((a, b) => a.nota - b.nota);
-  const sirven = m.reglas.fronton!.camino ? Math.max(1, notas.filter((n) => n.nota < 1500 || n.nota >= 1800 && n.nota < 2700).length) : 5;
-  return notas[enVano < 6 ? 0 : enVano % Math.min(5, sirven)].lejos;
+  return notas[camino || enVano < 6 ? 0 : enVano % 5].lejos;
 }
 
-/** Cuántas van juntas por el aire para abrir camino: con más, unos revientan las de otros. */
-const A_LA_VEZ = 1;
+/** Cuántas van juntas por el aire para abrir camino, y siempre una menos que los que juegan: con más, unos revientan las de otros. */
+const A_LA_VEZ = 2;
 /** Lo más que se separan mientras uno vuelve a buscar una pelota, para que entren todos en la pantalla. */
 const JUNTOS = 21 * T;
 const quieta = (p: Pelota) => !p.vx && !p.vy;
@@ -189,13 +214,19 @@ function devolver(m: Mundo, j: Jugador, r: Reparto): number {
   if (!planes.has(m)) planes.set(m, new Map());
   const hay = planes.get(m)!, vivos = m.presentes().filter((q) => !q.dentro), vuelan = m.pelotas.filter((p) => !quieta(p));
   let vana = vanas.get(m);
-  if (vana?.ladrillos !== m.ladrillos.length) vanas.set(m, vana = { ladrillos: m.ladrillos.length, van: 0 });
+  if (vana?.ladrillos !== m.ladrillos.length) { vanas.set(m, vana = { ladrillos: m.ladrillos.length, van: 0 }); probados.set(m, new Map()); }
   for (const p of vuelan) {
-    const como = `${p.vx},${p.vy},${m.ladrillos.length}`, antes = hay.get(p);
+    // Mientras alguien la lleva en el salto no vuela sola: se cuenta de nuevo al soltarla.
+    const llevada = m.reglas.fronton!.constante && m.jugadores.some((q) => q.id === p.de && q.vy < 0 && Math.abs(cx(q) - cx(p)) < 14 && q.y - p.y - p.h < 3 && q.y + q.h > p.y);
+    const como = `${p.vx},${p.vy},${m.ladrillos.length}${llevada ? 'a' : ''}`, antes = hay.get(p);
     if (antes?.clave === como) { antes.vuelo.pasos--; continue; }
-    if (p.vy < 0 && (hay.get(p)?.sube ?? true) === false) vana!.van++;
-    const vuelo = seguir(m, p.x, p.y, p.vx, p.vy);
-    hay.set(p, { clave: como, vuelo, corrida: apuntar(m, vuelo.x, piso(m, vuelo.x) - ALTO - 10, vana!.van), sube: p.vy < 0, de: antes?.de ?? 0 });
+    if (p.vy < 0 && antes?.sube === false) {
+      vana!.van++;
+      const hechos = probados.get(m)!, g = golpe(antes.vuelo.x, antes.corrida);
+      hechos.set(g, (hechos.get(g) ?? 0) + 1);
+    }
+    const camino = !!m.reglas.fronton!.camino, vuelo = camino ? seguir(m, p.x, p.y, p.vx, p.vy, p.rx, p.ry) : seguir(m, p.x, p.y, p.vx, p.vy);
+    hay.set(p, { clave: como, vuelo, corrida: apuntar(m, vuelo, vana!.van), sube: p.vy < 0, de: antes?.de ?? 0 });
   }
   // La que baja primero elige a quien la tiene más cerca. A una persona se le deja si ya va para ahí.
   if (vuelan.length || !volaba.has(m)) volaba.set(m, m.tick);
@@ -212,7 +243,8 @@ function devolver(m: Mundo, j: Jugador, r: Reparto): number {
   const mia = mias.get(j);
   if (mia) {
     const { vuelo, corrida } = hay.get(mia)!, x = vuelo.x - corrida - j.w / 2;
-    return Math.abs(j.x - x) < 1 ? 0 : andar(m, j, x);
+    // Un píxel de más ya tuerce el tiro.
+    return Math.abs(j.x - x) < 1 ? 0 : m.reglas.fronton!.camino && j.piso && Math.abs(j.x - x) < 6 ? hacia(j, x, 0.5) || andar(m, j, x) : andar(m, j, x);
   }
   if (m.reglas.fronton!.camino) {
     // El cuerpo la revienta: quien no la va a buscar se corre.
@@ -228,7 +260,7 @@ function devolver(m: Mundo, j: Jugador, r: Reparto): number {
 /** Larga otra de las que esperan, si no hay demasiadas en el aire ni una por caer. */
 function largar(m: Mundo, j: Jugador, r: Reparto, libres: Jugador[], van: number, cae: number): number {
   let esperan = m.pelotas.filter(quieta);
-  if (!esperan.length || van >= (m.reglas.fronton!.camino ? Math.min(A_LA_VEZ, m.presentes().length) : m.presentes().length) || (van && cae < 60)) return 0;
+  if (!esperan.length || van >= (m.reglas.fronton!.camino ? Math.min(A_LA_VEZ, m.presentes().length - 1) : m.presentes().length) || (van && cae < 60)) return 0;
   if (r.sala && !m.pelotas.some((p) => p.toques) && m.pelotas.length === (m.reglas.fronton!.camino ? 8 : 4)) {
     if (!arranco.has(m)) arranco.set(m, m.tick);
     if (m.tick - arranco.get(m)! < r.espera * 4) return 0;

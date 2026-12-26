@@ -102,10 +102,25 @@ function salida(p: Pelota, j: Jugador): number {
 function golpear(w: Mundo, p: Pelota, j: Jugador): boolean {
   const angulo = salida(p, j), x = Math.sin(angulo), y = -Math.cos(angulo);
   const envion = (j.andando ? j.dir * VEL : 0) * x + (j.piso ? 0 : j.vy) * y;
-  if (envion - p.vx * x - p.vy * y <= 0.01) return false;
-  const v = w.reglas.fronton!.vel * T / 60 * w.veloz + Math.max(0, envion) * FRONTON.fuerza;
-  Object.assign(p, { vx: v * x, vy: v * y, rx: 0, ry: 0, de: j.id, toques: p.toques + 1 });
+  const { vel, constante } = w.reglas.fronton!, va = vel * T / 60 * w.veloz, sale = p.vx * x + p.vy * y;
+  // A velocidad constante, quien salta va más rápido que la pelota: la lleva por delante en vez de metérsela en el cuerpo.
+  if (constante && p.de === j.id && sale > va * 0.8) { llevar(w, p, j); return false; }
+  if (envion - sale <= 0.01) return false;
+  const v = va + (constante ? 0 : Math.max(0, envion) * FRONTON.fuerza);
+  Object.assign(p, { vx: v * x, vy: v * y, de: j.id, toques: p.toques + 1 });
+  // Lenta, avanza menos de un píxel por paso: si se perdiera lo que lleva, entre alguien y la pared no se movería más.
+  if (!constante) p.rx = p.ry = 0;
   return true;
+}
+
+/** La corre hasta que no toque a quien le acaba de pegar, sin romper nada en el camino. */
+function llevar(w: Mundo, p: Pelota, j: Jugador): void {
+  const costado = Math.abs(cx(p) - cx(j)) > j.w / 2 && cy(p) > j.y, dx = costado ? Math.sign(cx(p) - cx(j)) : 0, dy = costado ? 0 : -1;
+  for (let n = 0; n < 5 && toca(j, p); n++) {
+    const c = { x: p.x + dx, y: p.y + dy, w: p.w, h: p.h };
+    if (paredEn(w, c) || w.ladrillos.some((l) => toca(c, l))) return;
+    p.x = c.x; p.y = c.y;
+  }
 }
 
 /** ¿Choca si se corre un píxel? Si es contra un ladrillo, lo gasta. */

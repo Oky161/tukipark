@@ -98,9 +98,11 @@ function cae(m: Mundo, b: Bola, y: number): Baja {
   return { x: x + b.w / 2, pasos };
 }
 const suya = new WeakMap<Bola, number>();
+/** Se le pega subiendo: a qué altura sobre la cabeza, cuántos pasos antes se salta y cuánto se avanza en ese rato, arrancando de parado. */
+const ALTURA = 12, ANTES = 5, CORRE = 3.7;
 function llevarla(m: Mundo, j: Jugador, r: Reparto): number {
   if (!m.jarron?.golpes) return buscar(m, j, r);
-  const cabeza = m.alto - T - j.h, meta = cx(m.jarron), gente = vivos(m), libres = [...gente];
+  const cabeza = m.alto - T - j.h - ALTURA, meta = cx(m.jarron), gente = vivos(m), libres = [...gente];
   const bajan = m.bolas.map((b) => ({ b, ...cae(m, b, cabeza) })).sort((a, b) => a.pasos - b.pasos);
   for (const p of bajan) {
     // Va sola al jarrón: se la deja.
@@ -113,23 +115,29 @@ function llevarla(m: Mundo, j: Jugador, r: Reparto): number {
     libres.splice(libres.indexOf(q), 1);
     if (q !== j) continue;
     // Cuánto tarda en volver a bajar, y con qué velocidad tiene que salir para caer en el jarrón o lo más cerca posible.
-    const vuelo = 2 * PELOTA.cabeza / PELOTA.cae, sale = Math.max(-1.35, Math.min(1.35, (meta - p.x) / vuelo));
+    const vuelo = 2 * PELOTA.cabeza / PELOTA.cae, justo = (meta - p.x) / vuelo;
+    // Vuela más rápido de lo que se camina: solo se la manda lejos si va al jarrón o si otro bot llega a la siguiente.
+    const proxima = p.x + Math.sign(justo) * 1.35 * vuelo;
+    const lleno = Math.abs(justo) <= 1.35 || gente.some((o) => o !== j && !r.son(o) && Math.abs(cx(o) - proxima) < p.pasos + vuelo * 0.85), tope = lleno ? 1.35 : 0.85;
+    const sale = Math.max(-tope, Math.min(tope, justo));
     const s = sale < -0.4 ? -1 : sale > 0.4 ? 1 : 0, corrida = Math.max(-7, Math.min(7, (sale - s * PELOTA.guia) / 0.053));
-    const x = p.x - corrida - j.w / 2 - s * 2;
-    if (p.pasos <= 2 && s) return s > 0 ? DER : IZQ;
+    const x = p.x - corrida - j.w / 2 - s * CORRE, lado = s > 0 ? DER : s < 0 ? IZQ : 0;
+    if (p.pasos <= ANTES || !j.piso) return Math.abs(cx(j) - p.x) < 16 ? SALTAR | lado : pasar(m, j, x);
     return Math.abs(j.x - x) < 1 ? 0 : Math.abs(j.x - x) < 16 ? hacia(j, x, 0.5) : pasar(m, j, x);
   }
   // A quien no le toca ninguna se corre de donde bajan y del jarrón, repartido en el camino.
   const cerca = bajan.find((p) => Math.abs(p.x - cx(j)) < 22 && p.pasos < 60);
   if (cerca) { const s = cx(j) < 3 * T ? 1 : cx(j) > m.ancho - 3 * T ? -1 : Math.sign(cx(j) - cerca.x) || 1; return s > 0 ? DER : IZQ; }
   const k = [...gente].sort((a, b) => a.x - b.x || a.id - b.id).indexOf(j), n = gente.length;
-  const x = n === 1 ? 11 * T : 5 * T + k * (8 * T) / (n - 1);
+  const x = n === 1 ? 15 * T : 5 * T + k * (12 * T) / (n - 1);
   return Math.abs(j.x - x) < 8 || bajan.some((p) => p.pasos < 60 && (p.x - cx(j)) * (p.x - x) < 0) ? 0 : pasar(m, j, x);
 }
 
 // ---------- 9-3: abrir camino ----------
 const paredes: Hace = (m, j, r) => {
   const sigue = (x: number) => llegaA(m, j, x);
+  // Parado sobre los ladrillos que cuelgan contra la pared del portal: baja para atrás.
+  if ((m.abierto || m.farol.de >= 0) && pies(j) <= 5 * T && j.x > m.portal.x - 5 * T) return IZQ;
   if (m.abierto || m.farol.de >= 0) return !sigue(cx(m.portal)) ? cabecear(m, j, r) : j.x < m.portal.x - 5 * T && (m.abierto || m.farol.de === j.id) ? andar(m, j, m.portal.x) : alFinal(m, j);
   const van = vivos(m).filter((q) => llegaA(m, q, m.farol.x + 5));
   const d = (q: Jugador) => Math.abs(cx(q) - m.farol.x - 5);

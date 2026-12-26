@@ -1,7 +1,7 @@
 {
   "nombre": "A cabezazos",
   "pista": "Rompan las paredes a cabezazos y abran camino. Solo con el casco: en el cuerpo o en el piso, la pelota revienta.",
-  "reglas": {"pesa":true,"fronton":{"vel":6,"casco":true,"camino":true}},
+  "reglas": {"pesa":true,"fronton":{"vel":5,"casco":true,"constante":true,"camino":true}},
   "mapa": [
     "####################################",
     "#.............bcde..........lmn#####",

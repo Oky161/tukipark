@@ -169,6 +169,8 @@ const traer = (m: Mundo, j: Jugador, x: number): number => (j.dir < 0 && m.aspir
 const PUAS2 = [5 * T, 8 * T], ESCALON = 16 * T, BOCA = 26 * T, SIGUE = 27 * T, ALTO2 = 11 * T;
 const aire: Hace = (m, j, r) => {
   const van = vivos(m).sort(orden), repisa = van.filter((q) => q.x < PUAS2[1] - 11), piso = van.filter((q) => q.x >= PUAS2[1] - 11 && pies(q) > ALTO2 && q.x < ESCALON), alto = van.filter((q) => pies(q) <= ALTO2 && q.x > ESCALON - 12 && q.x < SIGUE - 11), pasaron = van.filter((q) => q.x >= SIGUE - 11);
+  // Cayó en la cabeza de quien trae: sigue, que ahí no lo pueden aspirar.
+  if (j.x > PUAS2[1] - T && repisa.includes(j) && piso.some((q) => encimaDe(j, q))) return DER;
   if (repisa.includes(j)) return j.x >= PUAS2[0] - 4 ? 0 : hacia(j, PUAS2[0] - 3 - 13 * repisa.filter((q) => q.x > j.x).length, 1);
   if (piso.includes(j)) {
     if (repisa.length && turno(m, r, 'puas', piso, PUAS2[1] - 2) === j.id) return traer(m, j, PUAS2[1] - 2);

@@ -26,7 +26,7 @@ import { ascensores, botones, cajas, cintas, cintasDe, compuertas, pisos, plataf
 import { banderines, escudos, poderes, portal, postasDe, relojes, semillas } from './objetos';
 import { Niebla, Oscuridad } from './oscuridad';
 import { bichos, canones, dormido, fantasmas, plantas, rayos, rocas } from './peligros';
-import { dianas, pelotas, pintadas, rompibles } from './pelotas';
+import { dianas, pelotas, pintadas, rompibles, lanzadas, vigas } from './pelotas';
 import { Reventadas } from './reventadas';
 import { Personajes } from './personajes';
 import { Reloj } from './reloj';
@@ -214,6 +214,7 @@ export class Escena extends Phaser.Scene {
     vientos(c);
     rayos(c);
     tamanos(c);
+    vigas(c);
     dianas(c);
     rompibles(c);
     poderes(c);
@@ -222,6 +223,7 @@ export class Escena extends Phaser.Scene {
     dormido(c);
     fantasmas(c);
     pelotas(c);
+    lanzadas(c);
     pases(c);
     relojes(c);
     escudos(c);

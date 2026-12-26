@@ -604,3 +604,141 @@ prueba('lo que no va con las pelotas de cabeza se rechaza', () => {
   assert(validar({ ...fronton({ apura: true }), reglas: {} } as never).length > 0, 'apura pide la regla');
   assert(validar(fronton({ color: 'gris' })).length > 0);
 });
+
+// ---------- Mundo 9: casco, lanzapelotas, jarrón y balanza ----------
+const conCanon = (o: object, golpes = 2) => {
+  const n = mini(['##############', '#............#', '#............#', '#............#', '#............#', '#L...P...G..J#', '##############'], { J: { tipo: 'lanza', dir: 'izq', cada: 1, vel: 6, ...o } } as never);
+  return { ...n, reglas: { ...n.reglas, jarron: { golpes } } } as typeof n;
+};
+prueba('la pelota del cañón rompe el jarrón a los golpes pedidos y recién ahí se puede agarrar la lámpara', () => {
+  const n = conCanon({});
+  assert.deepStrictEqual(validar(n), []);
+  const m = new Mundo(n, [1, 2]);
+  m.jugadores.forEach((j, i) => Object.assign(j, { x: (4 + i) * T, y: 0 }));
+  const quietos = () => m.jugadores.forEach((j, i) => Object.assign(j, { x: (4 + i) * T, y: 2 * T, vy: 0 }));
+  const visto: number[] = [m.jarron!.golpes];
+  for (let t = 0; t < 600 && m.jarron!.golpes; t++) { quietos(); correr(m, 1, nada); if (visto[visto.length - 1] !== m.jarron!.golpes) visto.push(m.jarron!.golpes); }
+  assert.deepStrictEqual(visto, [2, 1, 0]);
+  assert.strictEqual(m.farol.de, -1);
+  m.bolas.length = 0;
+  for (let t = 0; t < 200; t++) { quietos(); correr(m, 1, nada); assert(!m.bolas.length, 'con el jarrón roto no tira más'); }
+  Object.assign(m.jugadores[0], { x: m.farol.x, y: 5 * T + 2 });
+  correr(m, 5, nada);
+  assert.strictEqual(m.farol.de, 1);
+});
+prueba('la pelota del cañón revienta contra quien no la salta, sin reiniciar, y con el jarrón sano no hay lámpara', () => {
+  const m = new Mundo(conCanon({}), [1, 2]);
+  Object.assign(m.jugadores[1], { x: T });
+  let reventadas = 0;
+  for (let t = 0; t < 400; t++) { const antes = m.estallidos.length; correr(m, 1, nada); if (m.estallidos.length > antes) reventadas++; }
+  assert(reventadas >= 2 && m.fase === 'jugando');
+  assert.strictEqual(m.jarron!.golpes, 2);
+  assert.strictEqual(m.farol.de, -1, 'parado en el jarrón no la agarra');
+});
+prueba('la pelota con arco se levanta con la cabeza y revienta en el piso', () => {
+  const m = new Mundo(conCanon({ arco: true, vel: 3, cada: 9 }), [1, 2]);
+  m.jugadores.forEach((j) => { j.x = 2 * T; });
+  for (let t = 0; t < 700 && !m.bolas.length; t++) correr(m, 1, nada);
+  const b = m.bolas[0], j = m.jugadores[0];
+  Object.assign(j, { x: 7 * T });
+  Object.assign(b, { x: j.x + 1, y: j.y - 30, vx: 0, vy: 0 });
+  for (let t = 0; t < 60 && !b.toques; t++) correr(m, 1, nada);
+  assert(b.toques === 1 && b.vy < 0, 'el cabezazo la sube');
+  Object.assign(b, { x: 9 * T, y: 4 * T, vx: 0, vy: 0 });
+  for (let t = 0; t < 60 && m.bolas.includes(b); t++) correr(m, 1, nada);
+  assert(!m.bolas.includes(b) && m.estallidos.some((e) => e.piso) && m.fase === 'jugando');
+});
+prueba('con arco, quien salta la levanta mucho más que quien espera parado, y no sale otra hasta que revienta', () => {
+  const alto = (salta: boolean) => {
+    const m = new Mundo(conCanon({ arco: true, vel: 3, cada: 0.5 }), [1, 2]), j = m.jugadores[0];
+    m.jugadores[1].x = 2 * T;
+    for (let t = 0; t < 100 && !m.bolas.length; t++) correr(m, 1, nada);
+    const b = m.bolas[0];
+    Object.assign(j, { x: 7 * T, y: 5 * T + 2, vy: salta ? -2.5 : 0 });
+    Object.assign(b, { x: j.x + 1, y: j.y - 13, vx: 0, vy: 2 });
+    for (let t = 0; t < 20 && !b.toques; t++) correr(m, 1, nada);
+    assert.strictEqual(b.toques, 1);
+    const sube = -b.vy;
+    for (let t = 0; t < 300 && m.bolas.includes(b); t++) { assert.strictEqual(m.bolas.length, 1, 'una sola a la vez'); correr(m, 1, nada); }
+    for (let t = 0; t < 60 && !m.bolas.length; t++) correr(m, 1, nada);
+    assert.strictEqual(m.bolas.length, 1, 'al reventar sale otra');
+    return sube;
+  };
+  const parado = alto(false), saltando = alto(true);
+  assert(parado > 0 && parado < 1.5 && saltando > 2.5, `${parado} y ${saltando}`);
+});
+prueba('la balanza se inclina según la diferencia, para el lado que pesa más, y vuelve sola', () => {
+  const n = enOrden().find((q) => q.id === 'clasico-9-2')!;
+  const con = (cuantos: number, izq: number, der: number) => {
+    const m = new Mundo(n, Array.from({ length: cuantos }, (_, i) => i + 1)), [a, b] = [-1, 1].map((p) => m.plataformas.find((q) => q.plato === p)!);
+    m.jugadores.forEach((j, i) => { const p = i < izq ? a : i < izq + der ? b : null; if (p) Object.assign(j, { x: p.x + 4 + (i % 4) * 13, y: p.y - j.h }); });
+    correr(m, 120, nada);
+    return { m, a, b };
+  };
+  assert.strictEqual(con(2, 1, 1).m.inclina, 0);
+  assert.strictEqual(con(2, 0, 1).m.inclina, 6.5);
+  assert.strictEqual(con(2, 1, 0).m.inclina, -6.5);
+  assert.strictEqual(con(4, 0, 1).m.inclina, 13 / 4);
+  const { m, a, b } = con(2, 0, 1);
+  assert(b.y > a.y, 'el que pesa baja');
+  Object.assign(m.jugadores[1], { x: 8 * T }); Object.assign(m.jugadores[0], { x: 9 * T });
+  m.jugadores.forEach((j) => { j.y = 13 * T; });
+  correr(m, 120, nada);
+  assert.strictEqual(m.inclina, 0);
+});
+prueba('con casco se le pega solo con la cabeza: en el cuerpo, la pelota revienta', () => {
+  const n = enOrden().find((q) => q.id === 'clasico-8-2')!, m = new Mundo(n, [1, 2]), [p] = m.pelotas, j = m.jugadores[0];
+  Object.assign(p, { x: j.x + 1, y: j.y - 12, vx: 0, vy: 1 });
+  correr(m, 8, nada);
+  assert(m.pelotas.includes(p) && p.vy < 0, 'con el casco vuelve');
+  m.jugadores[1].x = j.x + 8 * T;
+  Object.assign(p, { x: j.x + j.w + 3, y: j.y + 2, vx: -1, vy: 0, espera: 0 });
+  correr(m, 8, nada);
+  assert(m.pelotas.includes(p) && p.vx > 0, 'en la mitad de arriba también vuelve');
+  Object.assign(p, { x: j.x + j.w + 3, y: j.y + 4, vx: -1, vy: 0, espera: 0 });
+  correr(m, 8, nada);
+  assert(!m.pelotas.includes(p), 'de la mitad para abajo revienta');
+});
+prueba('con velocidad constante la pelota sale igual parado, caminando o saltando, y el salto no se la mete en el cuerpo', () => {
+  const n = enOrden().find((q) => q.id === 'clasico-9-3')!, va = n.reglas!.fronton!.vel * T / 60;
+  for (const teclas of [0, DER, SALTAR, DER | SALTAR]) {
+    const m = new Mundo(n, [1, 2]), [p] = m.pelotas, j = m.jugadores[0];
+    m.jugadores[1].x = j.x + 8 * T;
+    Object.assign(p, { x: j.x + 1, y: j.y - 14, vx: 0, vy: 1 });
+    for (let t = 0; t < 25; t++) {
+      correr(m, 1, (_, q) => (q === j ? teclas : 0));
+      assert(m.pelotas.includes(p), `reventó con ${teclas}`);
+      if (p.toques) assert(Math.abs(Math.hypot(p.vx, p.vy) - va) < 0.01, `va a ${Math.hypot(p.vx, p.vy)}`);
+    }
+    assert(p.toques > 0);
+  }
+});
+prueba('con camino, los ladrillos no se rompen todos y sin pelotas se reinicia solo si no quedó por dónde pasar', () => {
+  const n = enOrden().find((q) => q.id === 'clasico-9-3')!, cerrado = new Mundo(n, [1, 2]);
+  assert(!cerrado.foto().farol.oculto);
+  cerrado.pelotas.length = 0;
+  correr(cerrado, 5, nada);
+  assert.strictEqual(cerrado.fase, 'derrota');
+  // Con pelotas, pero sin que nadie las alcance: detrás de tres ladrillos, dos no pasan y tres sí.
+  const tras = (gente: number) => {
+    const m = new Mundo(n, Array.from({ length: gente }, (_, i) => i + 1)), [p] = m.pelotas, l = m.ladrillos[0], y = Math.max(...m.ladrillos.map((q) => q.y));
+    m.pelotas = [Object.assign(p, { x: 2 * T })];
+    m.ladrillos = [8, 30].flatMap((c) => (c === 8 ? [0, 1, 2] : [0, 1, 2, 3]).map((k) => ({ ...l, x: c * T, y: y - k * T })));
+    m.jugadores.forEach((j, i) => { j.x = (10 + i) * T; });
+    correr(m, 130, nada);
+    return m.fase;
+  };
+  assert.strictEqual(tras(2), 'derrota');
+  assert.strictEqual(tras(3), 'jugando');
+  const libre = new Mundo(n, [1, 2]);
+  libre.pelotas.length = 0; libre.ladrillos = [];
+  correr(libre, 5, nada);
+  assert.strictEqual(libre.fase, 'jugando');
+});
+prueba('lo que no va con el lanzapelotas, el jarrón y la balanza se rechaza', () => {
+  assert(validar({ ...conCanon({}), reglas: {} } as never).length > 0, 'pide jarrón');
+  assert(validar(conCanon({ dir: 'arriba' })).length > 0);
+  assert(validar(conCanon({}, 0)).length > 0);
+  const n = enOrden().find((q) => q.id === 'clasico-9-2')!, { i, ...sinPlato } = n.objetos as unknown as Record<string, object>;
+  assert(i && validar({ ...n, objetos: sinPlato } as never).length > 0, 'faltan los dos platos');
+});

@@ -24,7 +24,8 @@ export function mecanismos(w: Mundo): void {
     else if (!p.firme) { p.firme = true; p.huecos = estorban([...Array(p.w / T).keys()]); }
     else if (p.huecos.length) p.huecos = estorban(p.huecos);
   }
-  for (const p of w.plataformas) viajar(w, p);
+  // Los platos los mueve la balanza.
+  for (const p of w.plataformas) if (!p.plato) viajar(w, p);
   for (const a of w.ascensores) cargar(w, a);
   for (const p of w.pisos) romper(w, p);
 }

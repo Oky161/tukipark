@@ -9,6 +9,7 @@ import { enFase } from './fases';
 import { sacarFoto } from './foto';
 import { moverJugadores } from './jugador';
 import { empujarBloques } from './sistemas/bloques';
+import { balancear } from './sistemas/balanza';
 import { aflojar, avanzarCamara } from './sistemas/camara';
 import { enJuego } from './sistemas/choques';
 import { moverBrotes } from './sistemas/brote';
@@ -28,7 +29,7 @@ import { encastrar, niebla, prohibidoApretado, repartir, senal, terminar } from 
 import { revivir } from './sistemas/reaparecer';
 import { manejar } from './sistemas/vehiculo';
 import type {
-  Ascensor, Bicho, Bloque, Boton, Brote, Caja, Canon, Compuerta, Cronometro, Da, Diana, Dormido, Escudo, Fantasma, Fase, Foto, Impulsor, Jefe, Jugador, Ladrillo, Medida, Nivel, Pelota, Piso, Planta,
+  Ascensor, Bicho, Bloque, Bola, Boton, Brote, Caja, Canon, Compuerta, Cronometro, Da, Diana, Dormido, Escudo, Estallido, Fantasma, Fase, Foto, Impulsor, Jarron, Jefe, Jugador, Ladrillo, Lanza, Medida, Nivel, Pelota, Piso, Planta,
   Plataforma, Poder, Puente, Rampa, Rayo, Reglas, Roca, Tamano, Tiro, Vehiculo, Vidrio, Viento, Zona,
 } from './tipos';
 
@@ -142,6 +143,17 @@ export class Mundo {
   /** Grupos de ladrillos que activan un canal al romperse todos. */
   muros: { grupo: string; canal: string }[] = [];
   pintadas = new Map<number, number>();
+  /** Las de los lanzapelotas, y cuántas salieron: numera a la que sigue. */
+  lanzas: Lanza[] = [];
+  bolas: Bola[] = [];
+  salidas = 0;
+  jarron: Jarron | null = null;
+  /** Las vigas de la balanza y cuántos grados están inclinadas. */
+  vigas: Caja[] = [];
+  inclina = 0;
+  /** Las que reventaron hace poco, y cuántas van. */
+  estallidos: Estallido[] = [];
+  estallaron = 0;
 
   // Lámpara, portal y puntos de control. Fuera del mapa: los modos con puntaje no tienen lámpara ni portal.
   farol = { x: -999, y: -999, de: -1 };
@@ -257,6 +269,7 @@ export class Mundo {
     avanzarCamara(this);
     aflojar(this);
     mecanismos(this);
+    balancear(this);
     cronometrar(this);
     medir(this);
     moverVidrio(this);

@@ -14,7 +14,7 @@ import { pintarAscensor, pintarBase, pintarSigno, pintarTapaDe, pintarTapaMedida
 import { pintarBicho, pintarCano, pintarCanon, pintarDormido, pintarEmisor, pintarPlanta, pintarProhibido, zigzag } from './peligros';
 import { pintarMuro, pintarOjo, pintarRodador } from './jefe';
 import { pintarCara, pintarTragon } from './jefes-finales';
-import { ladrilloDe, pintarGrieta, pintarLadrillo } from './pelotas';
+import { ladrilloDe, pintarGrieta, pintarJarron, pintarLadrillo, pintarLanza, pintarViga } from './pelotas';
 import { RUEDAS, pintarCarro } from './vehiculo';
 
 /** Las lomas, de día y de noche. */
@@ -110,6 +110,9 @@ export function pintarMiniatura(g: G, entero: Nivel, w: number, h: number): void
   for (const q of f.bloques) en(pintarCajon(q.de ? q.de - 1 : -1, !q.de && q.pide > 1), q.x, q.y, q.w, q.h);
   for (const q of f.pisos) en(pintarPiso(false, !n.reglas?.sinVuelta), q.x, q.y, T, 6);
   for (const q of f.canones) en(pintarCanon(false), q.x, q.y, T, T, q.dir < 0);
+  for (const q of f.lanzas ?? []) en(pintarLanza(!q.dir), q.x, q.y, T, T, q.dir < 0);
+  for (const q of f.balanza?.vigas ?? []) en(pintarViga, q.x, q.y, q.w, q.h);
+  if (f.jarron) en(pintarJarron(0), f.jarron.x, f.jarron.y, f.jarron.w, f.jarron.h);
   for (const q of f.botones) {
     en(pintarTapa(false, !!q.suma), q.x + 2, q.techo ? q.y : q.y - 2, q.w - 4, TAPA, false, q.techo);
     en(pintarBase(false, q.fijo && !q.suma), q.x - 1, q.techo ? q.y : q.y - 4, q.w + 2, 8, false, q.techo);
@@ -135,7 +138,7 @@ export function pintarMiniatura(g: G, entero: Nivel, w: number, h: number): void
     if (e.bocas) en(pintarPozo, e.x, e.y, e.w * LADO, e.h * LADO); else en(pintarTablero, e.x - 4, e.y, e.w * LADO + 8, e.h * LADO + 4);
     [...e.fijas].forEach((c, i) => { if (c !== '0') en(pintarCelda(Number(c) - 1), e.x + (i % e.w) * LADO, e.y + Math.floor(i / e.w) * LADO, LADO, LADO); });
   }
-  for (const q of f.dianas) { g.save(); g.translate(q.x, q.y); g.scale(q.w / 10, q.h / 10); suelto('diana', 0, 0); g.restore(); }
+  for (const q of f.dianas) { const l = Math.min(q.w, q.h); g.save(); g.translate(q.x + (q.w - l) / 2, q.y + (q.h - l) / 2); g.scale(l / 10, l / 10); suelto('diana', 0, 0); g.restore(); }
   for (const q of f.impulsores) en(pintarImpulsor, q.x, q.techo ? q.y : q.y - 5, q.w, 10, q.dir < 0, q.techo);
   for (const q of f.semillas) if (q.de) pintarEn(g, SUELTOS['semilla-propia'], q.x, q.y, tinte(q.de - 1)); else suelto('semilla', q.x, q.y);
   for (const q of f.relojes) suelto('reloj', q.x, q.y);

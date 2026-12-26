@@ -11,7 +11,7 @@ import type { Caja, Nivel, Objeto } from './tipos';
 const FIJOS = `${SOLIDOS}.PLG^S~*%!$&?)(@_=-+`;
 const REGLAS = ['relevo', 'cuerda', 'tiempo', 'relojes', 'semaforo', 'oscuro', 'gravedad', 'niebla', 'compartido', 'reaparecer', 'camara', 'mano', 'energia',
   'turnos', 'escondido', 'vuelo', 'oleada', 'duelo', 'pelotas', 'encastre', 'girar', 'campana', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa',
-  'sinLampara', 'naves', 'escudos', 'cronometros', 'fronton', 'frena', 'empujaEnAire', 'recarga', 'ladron', 'chocan'];
+  'sinLampara', 'naves', 'escudos', 'cronometros', 'fronton', 'frena', 'empujaEnAire', 'recarga', 'ladron', 'chocan', 'jarron'];
 const SI_O_NO = ['compartido', 'reaparecer', 'escondido', 'vuelo', 'duelo', 'pelotas', 'girar', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa', 'sinLampara', 'naves', 'frena', 'empujaEnAire', 'ladron', 'chocan'];
 const CANTIDADES = ['todos', 'mitad', 'doble', 'resto', 'cuarto', 'otros', 'sobran', 'todos-2', 'todos+1'];
 /** Lo más ancho que se ve bien entero, en casillas. */
@@ -143,7 +143,11 @@ function revisarPieza({ n, rampas }: Revision, o: Objeto, z: Caja, columnas: num
       ...si(!!o.corre && (!o.mide || !o.corre.every((v) => Number.isInteger(v) && Math.abs(v) <= 4 * T)), 'corre va con mide, en píxeles enteros'),
       ...si(o.peso !== undefined && !(o.peso >= 1 && o.peso <= 5), 'necesita peso de 1 a 5')];
     case 'ascensor': return [...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1'), ...si(o.regreso !== undefined && (!!o.baja || !(o.regreso > 0 && o.regreso <= 1)), 'necesita regreso mayor que 0 y hasta 1, y no va con baja')];
-    case 'plataforma': return [...si(!o.dx === !o.dy, 'necesita dx o dy, uno solo'), ...si(!!o.pared && (!o.dx || z.w !== 1), 'con pared va de costado y en una sola columna'), ...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1')];
+    case 'plataforma': return [...si(!o.plato && !o.dx === !o.dy, 'necesita dx o dy, uno solo'),
+      ...si(!!o.plato && (!['izq', 'der'].includes(o.plato) || !!(o.dx || o.dy || o.canal || o.pared)), 'necesita plato izq o der, sin dx, dy, canal ni pared'), ...si(!!o.pared && (!o.dx || z.w !== 1), 'con pared va de costado y en una sola columna'), ...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1')];
+    case 'lanza': return si(area !== 1 || !['izq', 'der', 'abajo'].includes(o.dir) || !(o.cada > 0) || (o.dir === 'abajo' ? !!(o.vel || o.arco) : !(o.vel! > 0 && o.vel! <= 12)),
+      'tiene que ocupar una casilla, con dir y cada > 0; de costado, además, vel hasta 12');
+    case 'viga': return si(z.h !== 1 || z.w < 3, 'tiene que ocupar una sola fila, de tres casillas o más');
     case 'canon': return [...si(area !== 1 || !(o.cada > 0), 'tiene que ocupar una casilla y tener cada > 0'),
       ...si(o.vel !== undefined && !(o.vel >= 0.5 && o.vel <= 3), 'necesita vel de 0.5 a 3')];
     case 'rayo': return [
@@ -195,6 +199,7 @@ function numerosDe(regla: string, v: any): unknown[] {
     // Puede no haber de un lado, pero alguno tiene que haber.
     case 'escudos': return [v?.frente, v?.arriba].every((x) => Number.isInteger(x) && x >= 0) ? [v.frente + v.arriba] : [0];
     case 'fronton': return [v?.vel];
+    case 'jarron': return [Number.isInteger(v?.golpes) ? v.golpes : 0];
     case 'cronometros': return [v?.desde, v?.margen];
     case 'campana': return [];
     case 'relevo': return [v?.saltos, ...Object.values(v?.suben ?? {})];
@@ -277,8 +282,14 @@ function revisarSemillas({ n, e, texto, de }: Revision): void {
 function revisarPelotas({ n, e, texto, objetos }: Revision): void {
   const { pelotas: cuantas, duelo, tiempo } = n.reglas ?? {}, hay = texto.split('(').length - 1;
   const sirve = duelo === 'territorio' || objetos.some((o) => o.tipo === 'diana' || o.tipo === 'ladrillo');
+  const lanzas = objetos.filter((o) => o.tipo === 'lanza') as Extract<Objeto, { tipo: 'lanza' }>[], suelta = lanzas.some((o) => o.dir === 'abajo');
+  const platos = objetos.filter((o) => o.tipo === 'plataforma' && o.plato).length, vigas = objetos.some((o) => o.tipo === 'viga');
+  if (suelta !== vigas || vigas !== platos > 0 || platos % 2 || (suelta && (hay > 0 || lanzas.length > 1 || !objetos.some((o) => o.tipo === 'diana'))))
+    e.push('la balanza lleva vigas, dos platos, una diana y un solo lanzapelotas hacia abajo, sin pelotas sueltas');
+  if (!!n.reglas?.jarron !== lanzas.some((o) => o.dir !== 'abajo')) e.push('el jarrón y los lanzapelotas de costado van juntos');
+  if (n.reglas?.jarron && !texto.includes('L')) e.push('el jarrón guarda la lámpara: hace falta L');
   // Las del jefe se revisan con él.
-  if (hay > 0 !== sirve && !objetos.some((o) => o.tipo === 'jefe')) e.push('las pelotas van con dianas, ladrillos o el duelo de territorio');
+  if (!suelta && hay > 0 !== sirve && !objetos.some((o) => o.tipo === 'jefe')) e.push('las pelotas van con dianas, ladrillos o el duelo de territorio');
   if (n.reglas?.fronton) {
     const no = ['compartido', 'duelo', 'escondido', 'sinLampara', 'gravedad', 'girar', 'vuelo'];
     if (no.some((r) => r in n.reglas!) || n.modo || objetos.some((o) => o.tipo === 'jefe' || o.tipo === 'diana' || (o.tipo === 'ladrillo' && o.vuelve))) e.push('fronton va con pelotas y ladrillos que no vuelven, y no se combina con jefe, diana, ' + no.join(', '));
@@ -289,7 +300,7 @@ function revisarPelotas({ n, e, texto, objetos }: Revision): void {
     e.push(`el duelo de territorio pide la regla tiempo y hasta ${PINTABLES} casillas de suelo`);
   for (let k = 2; k <= 8; k++) {
     const piden = objetos.reduce((t, o) => t + (o.tipo === 'diana' ? escalar(o.pide ?? 1, k) : 0), 0);
-    if (piden > Math.min(hay, cuantas ? escalar(cuantas, k) : hay)) { e.push(`con ${k} jugadores faltan pelotas para las dianas`); break; }
+    if (!suelta && piden > Math.min(hay, cuantas ? escalar(cuantas, k) : hay)) { e.push(`con ${k} jugadores faltan pelotas para las dianas`); break; }
   }
 }
 

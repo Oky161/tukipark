@@ -84,6 +84,12 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
   // Se nota cuando una diana recibe una pelota aunque todavía le falten.
   if (b.dianas.some((q, i) => !q.activo && q.faltan < (a.dianas[i]?.faltan ?? 0))) s.add('punto');
   if (b.pelotas.length === a.pelotas.length && b.pelotas.some((q, i) => q.toques > a.pelotas[i].toques && visible(q.x))) s.add('patea');
+  b.bolas?.forEach((q) => {
+    const p = a.bolas?.find((o) => o.id === q.id);
+    if (visible(q.x)) { if (!p) s.add('tiro'); else if (q.toques > p.toques) s.add('patea'); }
+  });
+  // Las que revientan, y el jarrón.
+  if (b.estallidos?.some((q) => visible(q.x) && !a.estallidos?.some((o) => o.id === q.id))) s.add('rompe');
   const golpes = (f: Foto) => f.ladrillos.reduce((t, l) => t + l.golpes, 0);
   if (golpes(b) < golpes(a)) s.add('rompe'); else if (golpes(b) > golpes(a)) s.add('encastra');
   if (b.grietas.length < a.grietas.length) s.add('rompe');

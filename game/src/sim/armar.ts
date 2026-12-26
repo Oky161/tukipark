@@ -1,6 +1,6 @@
 // Pone en el mundo lo que dice el mapa del nivel.
 import { jefeDe } from './fases';
-import { ALTO, ANCHO, ARCO, GRAVEDAD, PARED, RESORTE, T, TIRO, TIRO_AFLOJA } from './constantes';
+import { ALTO, ANCHO, ARCO, BALANZA, GRAVEDAD, PARED, RESORTE, T, TIRO, TIRO_AFLOJA } from './constantes';
 import { Encastre, LADO } from './encastre';
 import { ponerEscudos } from './sistemas/escudos';
 import { ponerVidrio } from './sistemas/farol';
@@ -26,6 +26,8 @@ export function armar(w: Mundo, ids: number[], azar: number): void {
   // El del vidrio, al final: los demás se cuentan por su lugar en el mapa.
   if (reglas.campana) w.botones.sort((a, b) => +(a.canal === reglas.campana) - +(b.canal === reglas.campana));
   if (reglas.campana) ponerVidrio(w);
+  // Apoyado en el piso, con la lámpara en el medio.
+  if (reglas.jarron) w.jarron = { x: w.cuna.x - 1, y: w.cuna.y - 3, w: 12, h: T, golpes: reglas.jarron.golpes, entero: reglas.jarron.golpes };
   if (reglas.pelotas) w.pelotas.length = Math.min(w.pelotas.length, escalar(reglas.pelotas, ids.length));
   w.lugares = w.semillas;
   if (reglas.duelo === 'semillas') w.semillas = [w.lugares[Math.floor(w.sorteo() * w.lugares.length)]];
@@ -78,7 +80,9 @@ function ponerSimbolo(w: Mundo, c: string, f: number, k: number): void {
   else if (c === ')') w.escudos.push({ x: x + 4, y: y + 2, w: 8, h: 14, de: 0, x0: x + 4, y0: y + 2, vy: 0, dejo: 0, suelto: false });
   else if (c === '(') {
     const x0 = x + 3, y0 = y + 6;
-    w.pelotas.push({ x: x0, y: y0, w: 10, h: 10, x0, y0, vx: 0, vy: 0, rx: 0, ry: 0, espera: 0, pegada: 0, quieta: 0, de: 0, toques: 0, s: 1, vuelta: false });
+    // Para abrir camino esperan más abajo: aunque ya no haya ladrillos para pararse, uno solo llega de un salto.
+    const baja = w.reglas.fronton?.camino ? 12 : 0;
+    w.pelotas.push({ x: x0, y: y0 + baja, w: 10, h: 10, x0, y0: y0 + baja, vx: 0, vy: 0, rx: 0, ry: 0, espera: 0, pegada: 0, quieta: 0, de: 0, toques: 0, s: 1, vuelta: false });
   } else if (c === '@') w.relojes.push({ x: x + 3, y: y + 3, w: 10, h: 10 });
   else if (c === '_') w.prohibidos.push({ x: x + 1, y: techo() ? y : y + 12, w: T - 2, h: 4 });
   else if (c === '-') w.pasables.push({ x, y, w: T, h: 6 });
@@ -172,10 +176,12 @@ function ponerObjeto(w: Mundo, o: Objeto, z: Caja, letra: string, ids: number[])
     case 'plataforma': {
       const eje = o.dx ? 'x' : 'y';
       w.plataformas.push({ ...z, ...(o.pared ? { w: PARED } : { h: 8 }), pared: !!o.pared, tipo: 'plataforma', eje, desde: z[eje], hasta: z[eje] + (o.dx || o.dy || 0) * T,
-        canal: o.canal ?? '', ida: true, pausa: 0, vel: o.vel });
+        canal: o.canal ?? '', ida: true, pausa: 0, vel: o.vel, ...(o.plato ? { plato: o.plato === 'izq' ? -1 : 1 } : {}) });
       break;
     }
     case 'canon': w.canones.push({ ...z, dir: o.dir === 'izq' ? -1 : 1, cada: segundos(o.cada), vel: velocidadTiro(n, o.vel), canal: o.canal ?? '', apagado: false }); break;
+    case 'lanza': w.lanzas.push({ ...z, dir: o.dir === 'abajo' ? 0 : o.dir === 'izq' ? -1 : 1, cada: segundos(o.cada), vel: (o.vel ?? 0) * T / 60, arco: !!o.arco, espera: 60 }); break;
+    case 'viga': w.vigas.push({ ...z, y: z.y + (T - BALANZA.grosor) / 2, h: BALANZA.grosor }); break;
     case 'viento': w.vientos.push({ ...z, dir: o.dir, canal: o.canal ?? '', activo: false }); break;
     case 'semilla': for (const { x, y } of casillas(z)) w.semillas.push({ x: x + 4, y: y + 4, w: 8, h: 8, de: (o.parejo ? delGrupo : dueno)(o.dueno) }); break;
     case 'gravedad': w.gravedades.push({ ...z, fuerza: o.fuerza, canal: o.canal ?? '', activo: !o.canal }); break;

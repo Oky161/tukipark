@@ -32,10 +32,18 @@ type Pieza =
   | { tipo: 'puente'; canal?: undefined; prendido: number; apagado: number }
   /** `pared`: ocupa todo el alto de su zona, fina, y empuja de costado a quien encuentra. */
   | { tipo: 'plataforma'; dx?: number; dy?: number; canal?: string; pared?: boolean;
+    /** Es un plato de la balanza, de ese lado: no viaja, baja y sube según cuánto pesa cada uno. */ plato?: 'izq' | 'der';
     /** Píxeles por paso, hasta 1. Sin esto, un tercio. */ vel?: number }
   | { tipo: 'canon'; dir: 'izq' | 'der'; cada: number; canal?: string;
     /** Píxeles por paso de sus tiros con 2 jugadores; con más afloja un poco. */
     vel?: number }
+  /**
+   * Lanzapelotas. De costado tira una cada `cada` segundos, a `vel` casillas por segundo: derecha, y revienta contra quien no la salte; con `arco`, cae y se la lleva a cabezazos.
+   * Hacia abajo suelta una sola, que rueda por las vigas hasta una diana; si se pierde, sale otra a los `cada` segundos.
+   */
+  | { tipo: 'lanza'; dir: 'izq' | 'der' | 'abajo'; cada: number; vel?: number; arco?: boolean }
+  /** Se inclina con la balanza, por el medio. Solo la tocan las pelotas del lanzapelotas. */
+  | { tipo: 'viga' }
   | { tipo: 'viento'; dir: 'arriba' | 'izq' | 'der'; canal?: string }
   | { tipo: 'rayo'; prendido?: number; apagado?: number; canal?: string;
     /** Acostado y con la regla `escudos`: de qué lado sale. Si falta, de la derecha. */ desde?: 'izq' | 'der';
@@ -210,7 +218,11 @@ export interface Reglas {
    * Las pelotas no caen: esperan en el aire a que alguien les pegue y vuelan a `vel` casillas por segundo, o más si quien les pega viene con envión. La que toca el piso se pierde, y sin ninguna se pierde el nivel.
    * La lámpara aparece al romper el último ladrillo.
    */
-  fronton?: { vel: number };
+  fronton?: { vel: number;
+    /** Solo se le pega con el casco: si toca otra parte del cuerpo, revienta. */ casco?: boolean;
+    /** Los ladrillos solo tapan el paso: la lámpara está a la vista, y sin pelotas se pierde nada más que si no quedó por dónde pasar. Tampoco se sigue si nadie llega a las que quedan. */ camino?: boolean };
+  /** La lámpara está adentro de un jarrón, que se rompe con tantas pelotas del lanzapelotas. */
+  jarron?: { golpes: number };
   /**
    * Cada jugador es una pieza que cae. `cada`: segundos por casilla. `meta`: filas para ganar; sin ella no termina. `apura`: cuánto más rápido va con cada fila.
    * `bocas`: tablero fijo de cuatro entradas y piezas de tres; los personajes esperan abajo y, al completar la meta, se les abre el portal.
@@ -367,7 +379,8 @@ export interface Compuerta extends Caja { canal: string; abierta: boolean; alRev
 export interface Puente extends Caja { canal: string; firme: boolean; huecos: number[]; sale: number; largo: number; asoma: number;
   /** Pasos que no está y que sí, si se turna solo; 0 y 0 si lo activa un canal. */
   apagado: number; prendido: number }
-export interface Plataforma extends Caja { tipo: 'plataforma'; eje: 'x' | 'y'; desde: number; hasta: number; canal: string; ida: boolean; pausa: number; pared: boolean; vel?: number; resto?: number }
+export interface Plataforma extends Caja { tipo: 'plataforma'; eje: 'x' | 'y'; desde: number; hasta: number; canal: string; ida: boolean; pausa: number; pared: boolean; vel?: number; resto?: number;
+  /** Lado de la balanza: -1 o 1. */ plato?: number }
 export interface Canon extends Caja { dir: number; cada: number; vel: number; canal: string; apagado: boolean }
 /** `vel`: píxeles por paso. */
 /** `suelto`: alguien lo dejó, y cae; el que nadie tocó espera en su lugar. */
@@ -457,6 +470,13 @@ export interface Dormido extends Caja { aguanta: number; calma: number; ruido: n
   /** Cuántos entraron al portal. */ dentro: number; despierto: boolean }
 export interface Planta extends Caja { fuera: number; dentro: number }
 export interface Fantasma extends Caja { quieto: boolean; resto: number }
+/** `dir`: 0 es hacia abajo. `espera`: pasos hasta la próxima. */
+export interface Lanza extends Caja { dir: number; cada: number; vel: number; arco: boolean; espera: number }
+/** `cae`: tiene peso. `vigas`: rueda por la balanza y no la toca nadie. */
+export interface Bola extends Caja { id: number; vx: number; vy: number; rx: number; ry: number; cae: boolean; vigas: boolean; espera: number; toques: number }
+export interface Jarron extends Caja { golpes: number; entero: number }
+/** Una pelota que reventó hace `t` pasos; con `piso`, contra el suelo. */
+export interface Estallido { id: number; x: number; y: number; piso: boolean; t: number }
 export interface Diana extends Caja { canal: string; activo: boolean; faltan: number }
 export type Movil = Jugador | Bloque | Ascensor | Plataforma;
 
@@ -529,6 +549,12 @@ export interface Foto {
   dormido?: { x: number; y: number; w: number; h: number; ruido: number; e: number };
   /** Solo si el nivel las tiene. `sale`: cuánto asoman, de 0 a 1. */
   plantas?: { x: number; y: number; w: number; h: number; sale: number }[];
+  /** Lo del lanzapelotas y la balanza, solo si el nivel lo tiene. `dir`: 0 es hacia abajo. `inclina`: grados, para la derecha si es positivo. */
+  lanzas?: { x: number; y: number; dir: number }[];
+  bolas?: { id: number; x: number; y: number; toques: number }[];
+  jarron?: { x: number; y: number; w: number; h: number; golpes: number; entero: number };
+  balanza?: { inclina: number; vigas: { x: number; y: number; w: number; h: number }[] };
+  estallidos?: Estallido[];
   pelotas: { x: number; y: number; de: number; toques: number }[];
   dianas: { x: number; y: number; w: number; h: number; activo: boolean; faltan: number }[];
   ladrillos: { x: number; y: number; golpes: number }[];

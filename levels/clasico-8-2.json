@@ -1,7 +1,7 @@
 {
   "nombre": "De cabeza",
-  "pista": "Devuelvan las pelotas con la cabeza hasta romper todo. La que toca el piso se pierde.",
-  "reglas": {"fronton": {"vel": 6}, "camara": "sala", "pesa": true},
+  "pista": "Devuelvan las pelotas con la cabeza hasta romper todo. Solo con el casco: si tocan el cuerpo o el piso, revientan.",
+  "reglas": {"fronton": {"vel": 6, "casco": true}, "camara": "sala", "pesa": true},
   "mapa": [
     "##############",
     "#............#",

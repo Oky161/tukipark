@@ -1,4 +1,4 @@
-// Las pelotas que se pierden con `fronton`: se aplastan contra el piso, revientan y saltan los pedazos. Solo dibujo: en la partida ya no están.
+// Las pelotas que se pierden con `fronton` o salidas de un lanzapelotas: se aplastan contra el piso, revientan y saltan los pedazos. Solo dibujo: en la partida ya no están.
 import { T } from '../../sim/mundo';
 import type { Cuadro } from './cuadro';
 
@@ -12,17 +12,22 @@ export class Reventadas {
   private vistas: Lugar[] = [];
   private reventadas: Reventada[] = [];
   private tick = 0;
+  /** El último estallido que ya se animó. */
+  private ultimo = -1;
 
-  limpiar(): void { this.vistas = []; this.reventadas = []; this.tick = 0; }
+  limpiar(): void { this.vistas = []; this.reventadas = []; this.tick = 0; this.ultimo = -1; }
 
   dibujar({ f, im, nivel, frente: g, ahora }: Cuadro): void {
-    if (!nivel.reglas?.fronton) return;
+    const fronton = nivel.reglas?.fronton, avisan = !!fronton?.casco || !!f.lanzas?.length;
+    if (!fronton && !avisan) return;
     // El tiempo que vuelve atrás es el nivel que arranca de nuevo.
-    if (f.tick < this.tick) this.vistas = [];
+    if (f.tick < this.tick) { this.vistas = []; this.ultimo = -1; }
     this.tick = f.tick;
+    // Con casco o lanzapelotas, la partida dice dónde reventó cada una.
+    for (const e of f.estallidos ?? []) if (e.id > this.ultimo) { this.ultimo = e.id; this.reventadas.push({ x: e.x, y: e.y, t: ahora, piso: e.piso }); }
     const suelo = (nivel.mapa.length - 1) * T, van = this.vistas.length - f.pelotas.length;
     // Se pierden en el piso: las que faltan son las que estaban más abajo. Rotos todos los ladrillos se van todas, donde estén.
-    if (van > 0) for (const p of [...this.vistas].sort((a, b) => b.y - a.y).slice(0, van)) {
+    if (van > 0 && (!avisan || !f.ladrillos.length)) for (const p of [...this.vistas].sort((a, b) => b.y - a.y).slice(0, van)) {
       const piso = f.ladrillos.length > 0;
       this.reventadas.push({ x: p.x + 5, y: piso ? suelo : p.y + 5, t: ahora, piso });
     }

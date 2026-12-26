@@ -114,6 +114,11 @@ export function leerPaquete(p: unknown, niveles: number): Paquete | null {
     && (f.relevo === undefined || num(f.relevo?.de, f.relevo?.quedan))
     && (f.dormido === undefined || num(f.dormido?.x, f.dormido?.y, f.dormido?.w, f.dormido?.h, f.dormido?.ruido, f.dormido?.e))
     && (f.plantas === undefined || lista(f.plantas, 20, (o) => num(o.x, o.y, o.w, o.h, o.sale)))
+    && (f.lanzas === undefined || lista(f.lanzas, 20, (o) => num(o.x, o.y, o.dir)))
+    && (f.bolas === undefined || lista(f.bolas, 100, (o) => num(o.id, o.x, o.y, o.toques)))
+    && (f.jarron === undefined || num(f.jarron?.x, f.jarron?.y, f.jarron?.w, f.jarron?.h, f.jarron?.golpes, f.jarron?.entero))
+    && (f.balanza === undefined || (num(f.balanza?.inclina) && lista(f.balanza?.vigas, 20, (o) => num(o.x, o.y, o.w, o.h))))
+    && (f.estallidos === undefined || lista(f.estallidos, 100, (o) => num(o.id, o.x, o.y, o.t)))
     && num(f.total, f.resta, f.senal, f.niebla, f.camara, f.borde ?? 0, f.energia, f.puntos);
   return ok ? { k: 'foto', f: f as any } : null;
 }

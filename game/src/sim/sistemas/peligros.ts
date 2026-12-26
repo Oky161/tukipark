@@ -2,6 +2,7 @@
 import { ANCHO_VISTA, FANTASMA, HUECO, LADRON, LADRON_ESPERA, LENTO, NIEBLA_ESPERA, T } from '../constantes';
 import { cx, cy, toca } from '../geometria';
 import { cosas, paredEn, sigue } from './choques';
+import { moverBolas } from './bolas';
 import { cinta } from './cintas';
 import { sinRayo } from './cuerpo';
 import { correrDibujo } from './dibujo';
@@ -24,6 +25,7 @@ export function peligros(w: Mundo): void {
   }
   perseguir(w);
   if (w.reglas.fronton) pelotear(w); else moverPelotas(w);
+  moverBolas(w);
   if (w.reglas.oleada) soltar(w);
 }
 

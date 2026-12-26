@@ -19,6 +19,9 @@ import type { Caja, Foto, Jugador, Vehiculo } from './tipos';
 
 type Posado = ReturnType<typeof posado>;
 
+/** Con dos decimales alcanza para que se vea suave. */
+const fino = (v: number): number => Math.round(v * 100) / 100;
+
 export function sacarFoto(m: Mundo): Foto {
   const { duelo, tiempo = 0, energia } = m.reglas;
   const v = m.vehiculo, carro = v && posado(m, v);
@@ -69,6 +72,10 @@ export function sacarFoto(m: Mundo): Foto {
     ...(m.medidas.length ? { medidas: m.medidas.map(({ x, y, w, s, de }) => ({ x, y, w, s, de })) } : {}),
     ...(m.dormido ? { dormido: { x: m.dormido.x, y: m.dormido.y, w: m.dormido.w, h: m.dormido.h, ruido: Math.round(m.dormido.ruido / m.dormido.aguanta * 100) / 100, e: m.dormido.despierto ? 2 : m.dormido.tarda ? 1 : 0 } } : {}),
     ...(m.plantas.length ? { plantas: m.plantas.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h, sale: Math.round(asomo(p, m.tick) * 100) / 100 })) } : {}),
+    ...(m.lanzas.length ? { lanzas: m.lanzas.map(({ x, y, dir }) => ({ x, y, dir })), bolas: m.bolas.map(({ id, x, y, rx, ry, toques }) => ({ id, x: fino(x + rx), y: fino(y + ry), toques })) } : {}),
+    ...(m.jarron ? { jarron: { ...m.jarron } } : {}),
+    ...(m.vigas.length ? { balanza: { inclina: fino(m.inclina), vigas: m.vigas.map(({ x, y, w, h }) => ({ x, y, w, h })) } } : {}),
+    ...(m.lanzas.length || m.reglas.fronton?.casco ? { estallidos: m.estallidos.map((e) => ({ ...e })) } : {}),
     pelotas: m.pelotas.map(({ x, y, de, toques }) => ({ x, y, de, toques })),
     dianas: m.dianas.map(({ x, y, w, h, activo, faltan }) => ({ x, y, w, h, activo, faltan })),
     ladrillos: m.ladrillos.map(({ x, y, golpes }) => ({ x, y, golpes })),

@@ -331,7 +331,8 @@ function escarcha({ g, ahora }: Cuadro, j: JugadorFoto, x: number, y: number): v
 
 /** Lo que lleva puesto por su habilidad. */
 function vestir({ f, im, ahora, nivel, cuerpo }: Cuadro, j: JugadorFoto, x: number, y: number): void {
-  const da = f.poderes.find((p) => p.de === j.id)?.da;
+  // Con `casco` en las pelotas, lo llevan todos.
+  const suyo = f.poderes.find((p) => p.de === j.id)?.da, da = suyo ?? (nivel.reglas?.fronton?.casco ? 'romper' : undefined);
   if (!da || j.dentro || j.muerto || j.en) return;
   // Con otro tamaño, todo crece o se achica con el cuerpo.
   const k = j.w / ANCHO, atras = j.dir < 0;
@@ -343,7 +344,7 @@ function vestir({ f, im, ahora, nivel, cuerpo }: Cuadro, j: JugadorFoto, x: numb
   else if (da === 'fuerza') for (const dx of [-3, 10]) poner('lleva-fuerza', dx, j.andando && Math.floor(ahora / 110) % 2 ? 6 : 7, 5, atras);
   else if (da === 'techo') poner('lleva-techo', 0, 12, 12, false);
   else if (da === 'romper') {
-    poner('lleva-romper', 0, -2, 12, atras);
+    poner(suyo ? 'lleva-romper' : 'lleva-casco', 0, -2, 12, atras);
     // El tallo asoma por arriba del casco: sigue diciendo qué sabe hacer.
     poner(`tallo-${talloDe(nivel.reglas)}-${cuerpo(j.id).startsWith('robot') ? 'robot' : 'tuki'}`, 0, -5, 12, atras);
   }

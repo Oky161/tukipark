@@ -104,6 +104,9 @@ Al diseñar:
 - Un puente no puede compartir casilla con una calavera.
 - Los tiros atraviesan las pelotas: una pelota no tapa un cañón, una caja sí.
 - La revisión pide tantas pelotas como dianas haya: no se puede poner una diana de más para engañar.
+- Un lanzapelotas de costado va a la altura del cuerpo, sin nada en el medio: `"J": {"tipo": "lanza", "dir": "izq", "cada": 3, "vel": 5}`, con `"reglas": {"jarron": {"golpes": 3}}` y la `L` donde va el jarrón. Con `"arco": true`, dejar techo alto para los cabezazos.
+- Una balanza lleva un lanzapelotas hacia abajo, vigas (`{"tipo": "viga"}`), una diana y dos plataformas, una con `"plato": "izq"` y otra con `"plato": "der"`, con una casilla libre abajo y otra arriba. Cada letra es un rectángulo completo: dos vigas son dos letras.
+- Con `fronton` y `"camino": true` los ladrillos cierran el paso y no hace falta romperlos todos; con `"casco": true` solo se le pega con la mitad de arriba del cuerpo.
 - La velocidad de los cañones no baja a lo largo de la campaña: lo revisa una prueba.
 
 ## Con n no alcanza con n - 1

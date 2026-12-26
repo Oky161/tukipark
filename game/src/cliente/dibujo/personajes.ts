@@ -95,7 +95,7 @@ export class Personajes {
       if (!s) { this.tukis.set(j.id, s = this.escena.add.image(0, 0, 'farol').setOrigin(0).setDepth(2)); this.entran.set(j.id, ahora); }
       const p = a.js.find((q) => q.id === j.id) ?? j;
       const dormido = !j.activo && (j.piso || !!c.nivel.reglas?.naves);
-      // En el hielo mueve los pies en el lugar: se ve que quiere y no puede.
+      // En el hielo mueve los pies en el lugar: se ve que quiere y no puede. En la nave mira siempre a la derecha.
       const nave = !!c.nivel.reglas?.naves, pose = dormido ? 'dormido' : j.resbala && j.piso ? (Math.floor(ahora / 70) % 2 ? 'paso' : 'aire') : nave ? 'quieto' : !j.piso ? 'aire' : j.andando && Math.floor(ahora / 110) % 2 ? 'paso' : 'quieto';
       const v = vienen.get(j.id), ropa = cuerpo(j.id);
       // Parpadea quien no camina ni salta, aunque algo lo lleve. Los bots no.
@@ -106,7 +106,7 @@ export class Personajes {
       // En vuelo, la hélice gira.
       const vuela = pose === 'aire' && !!c.nivel.reglas?.vuelo && Math.floor(ahora / 60) % 2 > 0;
       // Con el ojo cerrado del todo es el mismo dibujo que dormido.
-      s.setOrigin(0).setAngle(0).setTexture(`${ropa}-${ojo === 'cerrado' ? 'dormido' : ojo || (vuela ? 'gira' : pose)}`).setFlip(j.dir < 0, j.s < 0).setVisible(!j.dentro && !j.muerto);
+      s.setOrigin(0).setAngle(0).setTexture(`${ropa}-${ojo === 'cerrado' ? 'dormido' : ojo || (vuela ? 'gira' : pose)}`).setFlip(!nave && j.dir < 0, j.s < 0).setVisible(!j.dentro && !j.muerto);
       // Quien va guardado por otro se ve chiquito arriba de su cabeza.
       const mide = f.medidas ? { w: mezcla(p.w, j.w), h: mezcla(p.h, j.h) } : j;
       const k = j.en ? 0.6 : mide.w / ANCHO, x = mezcla(p.x, j.x), real = mezcla(p.y, j.y);

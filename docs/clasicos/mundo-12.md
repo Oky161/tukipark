@@ -1,11 +1,11 @@
 # "Clásicos", mundo 12
 
-En construcción: 12-3 y 12-4 armados, sin que los jueguen personas; 12-1 y 12-2 esperan el motor. Mientras falten esos dos, el selector muestra 12-3 como "12-1" y 12-4 como "12-2". Antes de seguir, leer `como-hacer-un-mundo.md`.
+En construcción: 12-3 y 12-4 armados, probados una vez por el usuario y corregidos; 12-1 y 12-2 esperan el motor. El selector deja su lugar con "Próximamente". Antes de seguir, leer `como-hacer-un-mundo.md`.
 
 | Nivel | Cómo se resuelve | Qué cambia según cuántos juegan | Distinto de la referencia |
 |---|---|---|---|
 | 12-3 "A toda nave" | Volar en fila por siete túneles rojos a 7 casillas por segundo, juntar la lámpara entre el tercero y el cuarto y entrar al portal | Nada en el mapa: una nave por persona, y un choque reinicia a todos | Los dos túneles que en el original se mueven están quietos: no hay pieza que mueva paredes rojas. Los escalones de los túneles son de una casilla y no de ≈0,2 |
-| 12-4 "El último paseo" | Saltar las púas, subir la escalera y cruzar el pozo saltando desde la cabeza de otro; quien cruza pisa el botón que saca el puente. Resorte y lámpara, dos bichos, los cubos sobre púas, saltar el botón de la calavera y a la puerta | Nada en el mapa | El pozo mide 4 y no ≈3,7, para que nadie lo pase sin ayuda. Sin cartel de agradecimiento |
+| 12-4 "El último paseo" | Saltar las púas, subir la escalera y cruzar el pozo saltando desde la cabeza de otro; quien cruza pisa el botón que saca el puente. Resorte y lámpara, un escalón donde juntarse, dos slimes, los cubos sobre púas, saltar el botón de la calavera y a la puerta | Nada en el mapa | El pozo mide 4 y no ≈3,7, para que nadie lo pase sin ayuda. Un escalón de una casilla antes de los slimes, que los encierra y deja un lugar seguro. Sin cartel de agradecimiento |
 
 ## Decidido por el usuario
 Del 2026-12-26.
@@ -17,6 +17,10 @@ Del 2026-12-26.
 - 12-4: el botón final reinicia el nivel.
 - 12-4: sin cartel de agradecimiento.
 - 12-4: el aviso del botón final es la calavera de siempre, sin texto.
+- 12-4: los enemigos del final son slimes.
+- Naves (4-2 y 12-3): más velocidad hacia la izquierda, para que parezca la misma para todos lados contando que el nivel avanza.
+- Naves: el sprite mira siempre a la derecha.
+- Selector: 12-3 y 12-4 van en su número, con "Próximamente" en 12-1 y 12-2.
 
 ## Qué se ve en las capturas
 "≈" son medidas sobre las capturas.
@@ -47,6 +51,7 @@ Del 2026-12-26.
 **Con el motor**, que hoy tiene el mundo 9
 - 12-1: escudo de lado fijo (hoy gira, `puesto` en `escudos.ts`); cajas que corten rayos (hoy solo los escudos, `alcanceDe`); botón que hace saltar una caja.
 - 12-3: paredes rojas que suban y bajen, para los túneles 2 y 3.
+- 4-2 y 12-3: más velocidad hacia la izquierda mientras la cámara avanza, en `navegar` (`sistemas/naves.ts`): `VEL` más la mitad de lo que avanza la cámara por paso. Hoy, medido en el nivel, 30 pasos a la izquierda dan −14 px en 4-2 y +26 en 12-3. Cambia a propósito la huella de `clasico-4-2`; hay que mirar que sus bots no oscilen.
 - 12-2: ventilador sólido que viaje en una plataforma (el viento es una zona fija, `cintas.ts`); piso que aparezca al tomar la lámpara.
 - Dibujo que tocan: `gravedad.ts` y `escena.ts`.
 
@@ -60,12 +65,12 @@ Con 3 y de 5 a 8 no hay video; la referencia de 4 está en `docs/escalado.md`.
 - 12-1: siempre un escudo y la caja de 1.
 - 12-2: el ascensor pide a todos, apilados; la lámpara sigue a 8.
 - 12-3: una nave por persona.
-- 12-4: sin cambios. Desde 5 se gana con uno quieto en el inicio: en "Clásicos" manda el parecido.
+- 12-4: sin cambios. Con uno quieto en el inicio no se encontró forma de ganar (`node tools/sin-uno.js`).
 
 ## Los bots
 - 12-3: cada uno conserva su orden en la fila y solo se separa del vecino. Miran 15 casillas adelante y se ponen a la altura que sirve para lo que viene. La lámpara la busca el último que todavía llega, así la persona puede tomarla antes.
-- 12-4: uno hace de escalón al borde del pozo y otro corre por su cabeza; ceden el papel que la persona tome. El botón de la calavera lo saltan de a uno, y a quien se queda parado adelante lo pasan por arriba.
-- Las personas simuladas no se distraen en 12-3, ni en 12-4 al borde de las púas o al lado de la calavera: ahí soltar todo reinicia, y ningún bot lo arregla.
+- 12-4: uno hace de escalón al borde del pozo y otro corre por su cabeza; ceden el papel que la persona tome. Se juntan antes del escalón y cruzan de a uno entre los slimes, rebotando si hace falta. El botón de la calavera lo saltan de a uno, y a quien se queda parado adelante lo pasan por arriba.
+- Las personas simuladas no se distraen en 12-3, ni en 12-4 al borde de las púas, entre los slimes o al lado de la calavera: ahí soltar todo reinicia, y ningún bot lo arregla.
 - Medido: en llano se cruzan unos 35 px, y con 3 casillas de caída, 63 solo y 78 desde la cabeza de otro. Un pozo de 4 (64 px) es el más chico que obliga a ayudarse.
 
 ## Para los niveles originales
@@ -77,6 +82,6 @@ Lo que convendría llevarles cuando se revisen.
 ## Para publicar
 Se pasa a su lugar al publicar, y esta sección se borra.
 - Changelog: 12-3 y 12-4 en "Clásicos".
-- Hasta que estén 12-1 y 12-2 fallan dos pruebas: el número en el selector y los tiempos (`node tools/tiempos.js`), que genera quien junta. No juntar esta rama antes.
+- Hasta que estén 12-1 y 12-2 falla la prueba de los tiempos (`node tools/tiempos.js`), que genera quien junta. No juntar esta rama antes.
 - Decisiones: las de "Decidido por el usuario".
 - Roadmap: marcar el mundo 12 y juntar "Para los niveles originales" de los mundos 3 a 12 en la sección que ya existe.

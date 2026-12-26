@@ -8,9 +8,9 @@ import { con, DelMundo, encima, pies, sabe } from './comun';
 const alerta = (p: Persona): Persona => (m, j, i, bots) => { sinPausa.set(j, m.tick); return p(m, j, i, bots); };
 /** Los bordes de 12-4 con púas abajo. */
 const BORDES = [17, 33, 70, 72, 74].map((c) => c * T);
-/** En 12-4 se distrae en cualquier lado menos en pleno salto, al borde de las púas o al lado del botón prohibido: ahí soltar todo reinicia. */
+/** En 12-4 se distrae en cualquier lado menos en pleno salto, al borde de las púas, entre los gomosos o al lado del botón prohibido: ahí soltar todo reinicia. */
 const atenta = (p: Persona): Persona => (m, j, i, bots) => {
-  if (!j.piso || BORDES.some((x) => j.x > x - 20 && j.x < x + 4) || m.prohibidos.some((b) => Math.abs(b.x - j.x) < 30)) sinPausa.set(j, m.tick);
+  if (!j.piso || (j.x > 59 * T && j.x < 70 * T) || BORDES.some((x) => j.x > x - 20 && j.x < x + 4) || m.prohibidos.some((b) => Math.abs(b.x - j.x) < 30)) sinPausa.set(j, m.tick);
   return p(m, j, i, bots);
 };
 const CUIDAN: Record<string, (p: Persona) => Persona> = { 'clasico-12-3': alerta, 'clasico-12-4': atenta };

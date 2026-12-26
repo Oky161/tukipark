@@ -41,3 +41,11 @@ prueba('12-4: el botón de la calavera, justo antes de la puerta, hace empezar d
   correr(m, 3, nada);
   assert.strictEqual(m.fase, 'derrota');
 });
+prueba('12-4: los del final son dos gomosos, y el escalón no los deja salir hacia donde se espera', () => {
+  const m = new Mundo(leer('clasico-12-4.json'), [1, 2]);
+  assert.deepStrictEqual(m.bichos.map((b) => b.clase), [1, 1]);
+  for (let t = 0; t < 1200; t++) {
+    correr(m, 1, nada);
+    assert(m.bichos.every((b) => b.x >= 61 * T && b.x + b.w <= 70 * T), `se escapó en el paso ${t}`);
+  }
+});

@@ -28,9 +28,11 @@ export function pintarMiniatura(g: G, entero: Nivel, w: number, h: number): void
   // Desde abajo; si ahí hay solo tierra, un par de casillas por debajo de la última pieza.
   const ultima = mapa.reduce((t, f, y) => (/[^.#]/.test(f) ? y : t), 0), abajo = Math.min(mapa.length * T - h, ultima * T < mapa.length * T - h + T ? (ultima + 3) * T - h : Infinity);
   // El tramo con más piezas distintas y, a igualdad, el que las tiene más al medio.
+  // En las naves, los lugares de salida no cuentan: ahí es todo cielo.
+  const nada = n.reglas?.naves ? /[.#P1-8]/ : /[.#]/;
   let mejor = 0, puntos = -99;
   for (let c = 0; c + cols <= mapa[0].length; c++) {
-    const cosas = mapa.flatMap((f) => [...f.slice(c, c + cols)].flatMap((q, i) => ('.#'.includes(q) ? [] : [{ q, i }])));
+    const cosas = mapa.flatMap((f) => [...f.slice(c, c + cols)].flatMap((q, i) => (nada.test(q) ? [] : [{ q, i }])));
     const medio = cosas.reduce((t, q) => t + q.i, 0) / (cosas.length || 1);
     const s = new Set(cosas.map((q) => q.q)).size * 10 - Math.abs(medio - cols / 2);
     if (s > puntos) { puntos = s; mejor = c; }

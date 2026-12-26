@@ -24,7 +24,7 @@ Los cuatro son para dos personajes y no escalan. Jugando más de dos, tres momen
   - Primer piso: ↑ y △. Segundo: ↑, △ y ✕, en ese orden. Tercero: las tres, al azar.
   - Se esperan entre piso y piso: el que ya subió queda en "−" y el piso siguiente arranca cuando subieron los dos.
   - Con otra figura, bajan los dos hasta abajo.
-- **Cubos blancos:** no vuelven. La pregunta decía que los de 10-4 también se caían, y en el original son firmes: se hicieron firmes. Falta que lo confirme.
+- **Cubos blancos:** no vuelven. La pregunta decía que los de 10-4 también se caían, y en el original son firmes: quedan firmes, confirmado por el usuario.
 - **A oscuras (10-3 y 10-4):** se ven personajes, lámpara, portal, resorte y cubos blancos sueltos. Piso, paredes, cajas y sus números, no. Al ganar aparece el mapa entero.
 
 ## Qué se vio

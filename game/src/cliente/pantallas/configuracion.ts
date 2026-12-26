@@ -21,8 +21,12 @@ function pintarOscuro(): void {
   $('oscuro').setAttribute('aria-pressed', String(oscuro()));
 }
 
+/** De a dos por renglón, cada una al lado de su pareja. */
+const PARES = ['izquierda', 'derecha', 'saltar', 'bajar', 'accion', 'rueda'];
+const EN_ORDEN = [...ACCIONES].sort((a, b) => PARES.indexOf(a.id) - PARES.indexOf(b.id));
+
 function pintarTeclas(): void {
-  $('teclas').replaceChildren(...ACCIONES.flatMap((a) => {
+  $('teclas').replaceChildren(...EN_ORDEN.flatMap((a) => {
     const b = document.createElement('button');
     const texto = document.createElement('span');
     texto.textContent = a.nombre[0].toUpperCase() + a.nombre.slice(1);

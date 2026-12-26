@@ -5,6 +5,9 @@ export const TIPOS: Record<Tipo, string> = { nuevo: 'Nuevo', cambio: 'Cambio', u
 export interface Version { v: string; cambios: [Tipo, string][] }
 
 export const NOVEDADES: Version[] = [
+  { v: '1.16.0', cambios: [
+    ['ui', 'Configuración más compacta: las teclas van de a dos por renglón y los personajes ya no tapan Volver.'],
+  ] },
   { v: '1.15.0', cambios: [
     ['nuevo', 'Rueda de gestos: mantené Tab, pasá el mouse por los emotes o los textos y soltá sobre el que quieras. Mientras tanto te seguís moviendo, y la tecla se cambia en Configuración.'],
     ['nuevo', 'Quince emotes, siete con cara propia del personaje, y ocho textos. Uno hace la cuenta: 3, 2, 1, ¡Vamos!'],

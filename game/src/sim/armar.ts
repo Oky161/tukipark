@@ -18,6 +18,12 @@ export function armar(w: Mundo, ids: number[], azar: number): void {
     if (reglas.relevo) w.relevo = { de: 0, salto: 0, quedan: reglas.relevo.saltos };
     ids = ids.slice(0, 1);
   }
+  // Siempre dos personajes; los demás esperan su turno.
+  if (reglas.parejas) {
+    const primeros = ids.length > 2 ? ids.map((id) => ({ id, azar: w.sorteo() })).sort((a, b) => a.azar - b.azar).slice(0, 2).map((q) => q.id) : ids;
+    w.gente = ids.map((id) => ({ id, partes: +primeros.includes(id) }));
+    ids = primeros;
+  }
   nivel.mapa.forEach((fila, f) => [...fila].forEach((c, k) => ponerSimbolo(w, c, f, k)));
   w.postas.sort((a, b) => a.x - b.x);
   zonasDe(nivel).forEach((z, letra) => ponerObjeto(w, nivel.objetos[letra], z, letra, ids));
@@ -151,19 +157,19 @@ function ponerObjeto(w: Mundo, o: Objeto, z: Caja, letra: string, ids: number[])
       // Con la cantidad justa para la escalera no sobra nadie: el botón no está, y la campana tampoco.
       if (!escalar(o.requiere, n)) break;
       const pide = escalar(o.requiere, n), ancho = o.lado === 'centro' ? CHICO : o.lado === 'todo' ? z.w : Math.min(z.w, anchoDeBoton(pide));
-      w.botones.push({ x: z.x + (o.lado === 'centro' ? (z.w - ancho) / 2 : o.lado === 'der' || junto(w, o.canal, z) ? z.w - ancho : 0), y: techo ? z.y : z.y + z.h - 4, w: ancho, h: 4, techo, canal: o.canal, pide, hay: 0, lleno: false, fijo: o.modo === 'fijo', activo: false, dura: o.modo === 'tiempo' ? segundos(o.segundos ?? 3) : 0, queda: 0, suma: 0 });
+      w.botones.push({ x: z.x + (o.lado === 'centro' ? (z.w - ancho) / 2 : o.lado === 'der' || junto(w, o.canal, z) ? z.w - ancho : 0), y: techo ? z.y : z.y + z.h - 4, w: ancho, h: 4, techo, canal: o.canal, pide, hay: 0, lleno: false, fijo: o.modo === 'fijo', activo: false, dura: o.modo === 'tiempo' ? segundos(o.segundos ?? 3) : 0, queda: 0, suma: 0, ...(o.cambia ? { cambia: true } : {}) });
       break;
     }
     case 'compuerta': w.compuertas.push({ ...z, canal: o.canal, abierta: !!o.alReves, alReves: !!o.alReves }); break;
     case 'bloque': {
       const pide = escalar(o.empuje, n), ancho = o.mide?.[0] ?? (o.entera ? z.w : Math.min(z.w, anchoDeCaja(pide))), alto = o.mide?.[1] ?? z.h, [dx, dy] = o.corre ?? [0, 0];
-      w.bloques.push({ ...z, x: z.x + Math.floor((z.w - ancho) / 2) + dx, y: z.y + z.h - alto + dy, w: ancho, h: alto, tipo: 'bloque', s: 1, vuelta: false, vy: 0, restoY: 0, resto: 0, envion: 0, cae: false, pide, hay: 0, empujan: [], lado: 0, de: o.dueno ? dueno(o.dueno) : 0, ...(o.cae ? { pesa: true } : {}), ...(o.peso ? { peso: o.peso } : {}) });
+      w.bloques.push({ ...z, x: z.x + Math.floor((z.w - ancho) / 2) + dx, y: z.y + z.h - alto + dy, w: ancho, h: alto, tipo: 'bloque', s: 1, vuelta: false, vy: 0, restoY: 0, resto: 0, envion: 0, cae: false, pide, hay: 0, empujan: [], lado: 0, de: o.dueno ? dueno(o.dueno) : 0, ...(o.cae ? { pesa: true } : {}), ...(o.peso ? { peso: o.peso } : {}), ...(o.cambia ? { cambia: { casillas: o.cambia, desde: z.x + Math.floor((z.w - ancho) / 2) + dx } } : {}) });
       break;
     }
     case 'ascensor':
       w.ascensores.push({ ...z, h: 8, tipo: 'ascensor', base: z.y, tope: z.y + (o.baja ? 1 : -1) * o.sube * T, baja: !!o.baja,
         pide: o.cajas && typeof o.carga === 'number' ? o.carga : escalar(o.carga, n), hay: 0, traba: !!o.traba, trabado: false, vel: o.vel, ...(o.regreso ? { regreso: o.regreso } : {}),
-        ...(o.figuras ? { cartel: { pisos: o.figuras, figura: 0, antes: 0, t: 0, listos: 0, sobre: [], solo: 0 } } : {}) });
+        ...(o.figuras ? { cartel: { pisos: o.figuras, figura: 0, antes: 0, t: 0, listos: 0, solo: 0, golpe: false, pum: 0 } } : {}) });
       break;
     case 'cubo': for (const c of casillas(z)) w.cubos.push({ ...c, w: T, h: T, cae: o.cae ? segundos(o.cae) : 0, t: 0 }); break;
     case 'puente': {
@@ -194,7 +200,7 @@ function ponerObjeto(w: Mundo, o: Objeto, z: Caja, letra: string, ids: number[])
       break;
     }
     case 'resorte':
-      for (const { x, y } of casillas(z)) w.resortes.push({ x: x + 1, y: techo ? y : y + 9, w: T - 2, h: 7, s: techo ? -1 : 1, vy: GRAVEDAD / 2 + Math.sqrt(2 * GRAVEDAD * o.sube * T) });
+      for (const { x, y } of casillas(z)) w.resortes.push({ x: x + 1, y: techo ? y : y + 9, w: T - 2, h: 7, s: techo ? -1 : 1, vy: GRAVEDAD / 2 + Math.sqrt(2 * GRAVEDAD * o.sube * T), ...(o.cambia ? { cambia: true } : {}) });
       break;
     case 'poder': {
       const c = o.cuantos === undefined ? Math.ceil(n / 4) : escalar(o.cuantos, n);

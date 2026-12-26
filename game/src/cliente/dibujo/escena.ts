@@ -63,6 +63,8 @@ export class Escena extends Phaser.Scene {
   private fondo!: Fondo;
   private camara!: Camara;
   private personajes!: Personajes;
+  /** Con `parejas`, quién maneja a cada personaje, en orden. */
+  private manos = '';
   private gestos!: Gestos;
   private niebla!: Niebla;
   private lanzadores = new Lanzadores();
@@ -245,6 +247,9 @@ export class Escena extends Phaser.Scene {
     pisos(c);
     this.im.adelante(oscuras, () => cubos(c));
     banderines(c, this.postas);
+    // Al cambiar de manos, los de antes se van y los nuevos brotan con su color.
+    const manos = c.nivel.reglas?.parejas ? c.f.js.map((j) => j.id).join() : '';
+    if (manos !== this.manos) { this.manos = manos; this.personajes.limpiar(); }
     const todos = this.personajes.caen(c);
     this.gestos.empezar();
     this.personajes.dibujar(todos, this.gente, this.camara.lejos, this.postas, this.gestos);

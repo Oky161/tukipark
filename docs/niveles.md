@@ -107,7 +107,8 @@ Al diseñar:
 - Un lanzapelotas de costado va a la altura del cuerpo, sin nada en el medio: `"J": {"tipo": "lanza", "dir": "izq", "cada": 3, "vel": 5}`, con `"reglas": {"jarron": {"golpes": 3}}` y la `L` donde va el jarrón. Con `"arco": true`, dejar techo alto para los cabezazos.
 - Una balanza lleva un lanzapelotas hacia abajo, vigas (`{"tipo": "viga"}`), una diana y dos plataformas, una con `"plato": "izq"` y otra con `"plato": "der"`, con una casilla libre abajo y otra arriba. Cada letra es un rectángulo completo: dos vigas son dos letras.
 - Con `fronton` y `"camino": true` los ladrillos cierran el paso y no hace falta romperlos todos; con `"casco": true` solo se le pega con la mitad de arriba del cuerpo; con `"constante": true` la pelota no se acelera al pegarle.
-- Un ascensor con cartel por jugador: los de más se ponen con `con`. No hace falta contar cuántos hay, pero tiene que haber tantos como jugadores.
+- Tantos ascensores con cartel como personajes: con `parejas`, dos. Las cajas van a dos casillas del ascensor y hace falta lugar libre arriba.
+- Con `"parejas": true` el nivel se piensa para dos y mide siempre igual: nada de `con`, `crece` ni cantidades que dependan de cuántos juegan (una caja para los dos lleva `"empuje": 2`). `cambia` va en lo que cierra cada tramo; hacen falta tres cambios para que lleguen a jugar ocho.
 - Un cubo que se cae y una muerte que reinicia van juntos: si no, sin cubos el nivel queda trabado. `"reaparecer": "piso"` sirve: el vacío devuelve y las púas reinician.
 - A oscuras (`"oscuro": "piezas"`) conviene un nivel de una pantalla, con cámara de sala: lo que no se ve se tantea.
 - Entre dos lugares donde uno espera y otro hace algo, menos de 23 casillas: la cámara frena al que se aleja más, también en el aire.

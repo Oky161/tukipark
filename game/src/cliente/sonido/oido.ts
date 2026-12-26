@@ -17,6 +17,8 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
   // Lo que se repite mientras algo se mueve va cada tantos pasos, aunque falte alguna foto.
   const cada = (n: number) => Math.floor(b.tick / n) !== Math.floor(a.tick / n);
   const caen = new Map(a.js.map((j) => [j.id, j]));
+  // Cambiaron los que manejan a los dos personajes.
+  if (b.juegan && b.js.some((j, i) => a.js[i] && a.js[i].id !== j.id)) s.add('turno');
   for (const j of b.js) {
     const p = caen.get(j.id);
     if (!p) continue;

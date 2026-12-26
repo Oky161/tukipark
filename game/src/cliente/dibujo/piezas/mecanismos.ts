@@ -2,6 +2,12 @@
 import { COLORES } from '../sprites';
 import { Pintor, MADERA, METAL, PASTO, PASTO_SOMBRA, TIERRA, bloque, r, tonos } from './comun';
 
+/** La que hace de piso o de pared entre las demás: ocupa todo su lugar, sin aire a los costados. */
+export const pintarTramo: Pintor = (g, w, h) => {
+  bloque(g, 0, 0, w, h, ['#a07bf0', '#c3abfa', '#7a56c9']);
+  for (let y = h - 9; y > 0; y -= 16) r(g, '#7a56c9', 3, y, w - 6, 2);
+};
+
 export const pintarCompuerta: Pintor = (g, w, h) => {
   bloque(g, 3, 0, w - 6, h, ['#a07bf0', '#c3abfa', '#7a56c9']);
   for (let y = h - 9; y > 0; y -= 16) r(g, '#7a56c9', 6, y, w - 12, 2);

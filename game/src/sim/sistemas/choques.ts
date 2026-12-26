@@ -2,6 +2,7 @@
 import { PISO_AVISO, SOLIDOS, T, VIDRIO } from '../constantes';
 import { entra, solapeX, toca } from '../geometria';
 import { cuerpo } from './cuerpo';
+import { cajaDe } from './figuras';
 import type { Mundo } from '../mundo';
 import type { Caja, Jefe, Jugador, Movil, Puente } from '../tipos';
 
@@ -98,6 +99,8 @@ export function libre(w: Mundo, m: Movil, dx: number, dy: number, sin: Movil[] =
   if (m.tipo === 'bloque' && w.rojas.some((r) => toca(c, r))) return false;
   // El jefe parado tampoco las deja pasar.
   if (m.tipo === 'bloque' && w.jefe && !w.jefe.vencido && !w.jefe.viaje && toca(c, w.jefe)) return false;
+  // La caja de un ascensor con cartel frena solo la cabeza de quien salta desde abajo.
+  if (m.tipo === 'jugador' && dy < 0 && w.ascensores.some((a) => a.cartel && toca(c, cajaDe(a)) && !toca(m, cajaDe(a)))) return false;
   return !ocupado(w, c, sin);
 }
 

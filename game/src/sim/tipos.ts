@@ -12,12 +12,14 @@ export type Cantidad = number | 'todos' | 'mitad' | 'doble' | 'resto' | 'cuarto'
 
 type Pieza =
   | { tipo: 'boton'; canal: string; requiere: Cantidad; modo: 'mantener' | 'fijo' | 'tiempo'; segundos?: number;
+    /** Con `parejas`: la primera vez que se activa cambia quiénes juegan. */ cambia?: boolean;
     /** Con pocos no ocupa toda su zona: se queda de este lado. Si falta, a la izquierda. `todo`, si es la repisa entera; `centro`, chico y en el medio de su zona, para poner varios cerca sin que una caja o alguien pise dos. */ lado?: 'der' | 'todo' | 'centro' }
   /** El mismo botón, sin canal: se pisa una vez, queda apretado y suma `segundos` al reloj del nivel. `cuantos`: los que hay, repartidos en la zona y nunca más de uno por casilla, para que midan todos lo mismo; si no se pone, uno por casilla. */
   | { tipo: 'boton'; modo: 'suma'; segundos: number; cuantos?: Cantidad; canal?: undefined }
   /** `alReves`: está abierta y se cierra cuando el botón está activo. */
   | { tipo: 'compuerta'; canal: string; alReves?: boolean }
   | { tipo: 'bloque'; empuje: Cantidad; dueno?: number; entera?: boolean; cae?: boolean;
+    /** Con `parejas`: la primera vez que la corren esas casillas cambia quiénes juegan. */ cambia?: number;
     /** Ancho y alto en píxeles, para cajas que no miden casillas enteras: van al medio de su zona y apoyadas abajo. No va con `entera`. */ mide?: [number, number];
     /** Con `mide`, cuántos píxeles empieza corrida, para la derecha y para abajo: así se arman pilas inclinadas. */ corre?: [number, number];
     /** Cuántas veces más lento que caminando se la empuja, a toda velocidad: arranca de a poco, y cae más lejos cuanto más impulso lleva. Sin esto, la que tiene dueño no pesa. */ peso?: number }
@@ -26,7 +28,7 @@ type Pieza =
     /** Las cajas son parte de la carga: el número va entero aunque jueguen menos, y lo que falta se completa con cajas. */ cajas?: boolean;
     /** Píxeles por paso, hasta 1. Sin esto sube a 1. */ vel?: number;
     /** Lo mismo para cuando vuelve porque falta alguien. Sin esto, un tercio. No va con `baja`. */ regreso?: number;
-    /** Con cartel: por cada piso, las figuras que pasan, en orden o al azar. Solo sube saltando con la flecha, y entre un piso y otro se esperan todos los que tienen cartel. `sube` es el total. */
+    /** Con cartel: por cada piso, las figuras que pasan, en orden o al azar. Es una caja, y solo sube quien la golpea con la cabeza cuando muestra la flecha; entre un piso y otro se esperan todos los que tienen cartel. `sube` es el total. */
     figuras?: (NombreFigura[] | 'azar')[] }
   /** Suelto en el aire, una pieza por casilla. `cae`: segundos desde que lo pisan hasta que se cae, y no vuelve; sin esto es firme. */
   | { tipo: 'cubo'; cae?: number }
@@ -75,7 +77,8 @@ type Pieza =
   | { tipo: 'rampa'; dir: 'izq' | 'der'; resbala?: boolean }
   | { tipo: 'impulsor'; dir: 'izq' | 'der'; largo: number; alto?: number }
   /** El resorte `S` con otra fuerza. `sube`: casillas que levanta desde donde se lo pisa; `S` levanta seis y media. */
-  | { tipo: 'resorte'; sube: number }
+  | { tipo: 'resorte'; sube: number;
+    /** Con `parejas`: la primera vez que alguien lo usa cambia quiénes juegan. */ cambia?: boolean }
   | { tipo: 'poder'; da: Da; cuantos?: Cantidad }
   /** `cuantos`: las que hay, de izquierda a derecha y de abajo hacia arriba; si no se pone, todas. */
   | { tipo: 'grieta'; cuantos?: Cantidad }
@@ -154,6 +157,10 @@ export interface Reglas {
   gravedad?: number;
   /** Casillas por segundo que avanza la niebla desde la izquierda. Con `persigue` se apura si quedó lejos del último y afloja cerca. */
   niebla?: number | 'persigue';
+  /** Siempre dos personajes: si juegan más, lo que tenga `cambia` sortea quiénes siguen, y así les toca a todos. Con `lampara`, también cambia al tomarla. */
+  parejas?: boolean | 'lampara';
+  /** Lo apagado no se ve: ni las compuertas abiertas ni los puentes que faltan. */
+  ocultas?: boolean;
   /** Un solo personaje; cada jugador maneja algunas teclas. */
   compartido?: boolean;
   /**
@@ -349,6 +356,8 @@ export interface Vehiculo extends Caja {
 }
 /** `lado`: hacia dónde lo empujan. */
 export interface Bloque extends Cuerpo { tipo: 'bloque'; lado: number; de: number; vy: number; restoY: number; pide: number; hay: number;
+  /** Con `parejas`: dónde empezó, y cuánto hay que correrla para que cambien los que juegan. */
+  cambia?: { casillas: number; desde: number };
   /** Lo que avanzó de menos: las que mueve cualquiera van más lento cuanto más pesan. */
   resto: number;
   /** A cuánto venía empujada, en píxeles por paso y con signo: en el aire sigue así hasta que apoya. `cae`: ya dejó el borde. */
@@ -373,7 +382,8 @@ export interface Ascensor extends Caja {
 export type NombreFigura = 'flecha' | 'triangulo' | 'cruz';
 /** `figura`: 0 es la raya de esperar; las demás, según `FIGURAS`. `t`: pasos que lleva. `listos`: pisos que ya subió. */
 export interface Cartel { pisos: (NombreFigura[] | 'azar')[]; figura: number; antes: number; t: number; listos: number;
-  /** Quiénes estaban parados encima en el paso anterior. */ sobre: number[];
+  /** La golpearon de cabeza en el paso anterior. */ golpe: boolean;
+  /** Pasos que le quedan al saltito del golpe. */ pum: number;
   /** Pasos que lleva sin nadie. */ solo: number }
 /** `cae`: pasos que aguanta desde que lo pisan; 0 si no se cae. `t`: los que pasaron. */
 export interface Cubo extends Caja { cae: number; t: number }
@@ -381,9 +391,12 @@ export interface Boton extends Caja {
   techo: boolean; canal: string; pide: number; hay: number; fijo: boolean; activo: boolean; dura: number; queda: number;
   /** ¿En el paso anterior ya estaba apretado del todo? */
   lleno: boolean;
+  /** Todavía le falta cambiar quiénes juegan. */ cambia?: boolean;
   /** Segundos que agrega al reloj del nivel la primera vez que se lo aprieta; 0 en los que activan algo. */
   suma: number;
 }
+/** `vy`: a cuánto despide. `cambia`: todavía le falta cambiar quiénes juegan, y `usado`: ya despidió a alguien. */
+export interface Resorte extends Caja { s: number; vy: number; cambia?: boolean; usado?: boolean }
 /** `base`: a qué altura está cuando tapa la lámpara. */
 export interface Vidrio extends Caja { base: number; canal: string }
 /** `alReves`: está abierta y se cierra con el botón. */
@@ -523,7 +536,7 @@ export interface Foto {
     /** Cuánto baja o sube por cada píxel a la derecha; 0 si está derecha. */
     inclina: number }[];
   ascensores: { x: number; y: number; w: number; h: number; pide: number; hay: number; traba: boolean; trabado: boolean;
-    /** Solo si tiene cartel: qué muestra. */ figura?: number }[];
+    /** Solo si tiene cartel: qué muestra. */ figura?: number; /** Y cuánto le queda al saltito, si la golpearon. */ pum?: number }[];
   botones: { x: number; y: number; w: number; pide: number; hay: number; activo: boolean; queda: number; fijo: boolean; techo: boolean;
     /** Segundos que suma, si es de esos. */ suma?: number }[];
   compuertas: { x: number; y: number; w: number; h: number; abierta: boolean; queda: number }[];
@@ -617,6 +630,8 @@ export interface Foto {
   borde: number | null;
   /** Con control compartido o en el vehículo: las teclas de cada uno y, de esas, las que está apretando. */
   mandos: { id: number; b: number; ya: number }[];
+  /** Con `parejas`: todos los que juegan, tengan o no un personaje ahora. */
+  juegan?: number[];
   /** Con `relevo`: quién maneja al personaje y los saltos que le quedan. */
   relevo?: { de: number; quedan: number };
 }

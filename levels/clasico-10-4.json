@@ -1,7 +1,7 @@
 {
   "nombre": "Cubos en la nada",
   "pista": "Solo se ven los cubos, el resorte, la lámpara y el portal. Lo demás hay que recordarlo.",
-  "reglas": {"pesa":true,"camara":"sala","oscuro":"piezas"},
+  "reglas": {"pesa": true, "camara": "sala", "oscuro": "piezas", "parejas": "lampara"},
   "mapa": [
     "#..........................#",
     "#..........................#",
@@ -20,15 +20,15 @@
     "############################"
   ],
   "objetos": {
-    "K": {"tipo":"bloque","empuje":"todos","entera":true},
-    "C": {"tipo":"cubo"},
-    "D": {"tipo":"cubo"},
-    "E": {"tipo":"cubo"},
-    "F": {"tipo":"cubo"},
-    "H": {"tipo":"cubo"},
-    "B": {"tipo":"boton","canal":"sale","requiere":1,"modo":"fijo"},
-    "p": {"tipo":"compuerta","canal":"sale"},
-    "s": {"tipo":"resorte","sube":5.5},
-    "X": {"tipo":"resorte","sube":7.25}
+    "K": {"tipo": "bloque", "empuje": 2, "entera": true, "cambia": 3},
+    "C": {"tipo": "cubo"},
+    "D": {"tipo": "cubo"},
+    "E": {"tipo": "cubo"},
+    "F": {"tipo": "cubo"},
+    "H": {"tipo": "cubo"},
+    "B": {"tipo": "boton", "canal": "sale", "requiere": 1, "modo": "fijo"},
+    "p": {"tipo": "compuerta", "canal": "sale"},
+    "s": {"tipo": "resorte", "sube": 5.5},
+    "X": {"tipo": "resorte", "sube": 7.25, "cambia": true}
   }
 }

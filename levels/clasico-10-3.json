@@ -1,7 +1,7 @@
 {
   "nombre": "Casa a oscuras",
-  "pista": "El piso y las paredes están, pero no se ven. Tanteen, súbanse al que esté abajo y empujen entre todos.",
-  "reglas": {"pesa":true,"camara":"sala","oscuro":"piezas"},
+  "pista": "El piso y las paredes están, pero no se ven. Tanteen, súbanse al que esté abajo y empujen juntos.",
+  "reglas": {"pesa": true, "camara": "sala", "oscuro": "piezas", "parejas": "lampara"},
   "mapa": [
     "############################",
     "#.......K..................#",
@@ -20,10 +20,10 @@
     "############################"
   ],
   "objetos": {
-    "K": {"tipo":"bloque","empuje":"todos","entera":true},
-    "C": {"tipo":"cubo"},
-    "B": {"tipo":"boton","canal":"sale","requiere":1,"modo":"fijo"},
-    "p": {"tipo":"compuerta","canal":"sale"},
-    "s": {"tipo":"resorte","sube":7.5}
+    "K": {"tipo": "bloque", "empuje": 2, "entera": true, "cambia": 3},
+    "C": {"tipo": "cubo"},
+    "B": {"tipo": "boton", "canal": "sale", "requiere": 1, "modo": "fijo"},
+    "p": {"tipo": "compuerta", "canal": "sale"},
+    "s": {"tipo": "resorte", "sube": 7.5, "cambia": true}
   }
 }

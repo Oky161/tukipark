@@ -12,8 +12,8 @@ import type { Caja, Nivel, Objeto } from './tipos';
 const FIJOS = `${SOLIDOS}.PLG^S~*%!$&?)(@_=-+`;
 const REGLAS = ['relevo', 'cuerda', 'tiempo', 'relojes', 'semaforo', 'oscuro', 'gravedad', 'niebla', 'compartido', 'reaparecer', 'camara', 'mano', 'energia',
   'turnos', 'escondido', 'vuelo', 'oleada', 'duelo', 'pelotas', 'encastre', 'girar', 'campana', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa',
-  'sinLampara', 'naves', 'escudos', 'cronometros', 'fronton', 'frena', 'empujaEnAire', 'recarga', 'ladron', 'chocan', 'jarron'];
-const SI_O_NO = ['compartido', 'reaparecer', 'escondido', 'vuelo', 'duelo', 'pelotas', 'girar', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa', 'sinLampara', 'naves', 'frena', 'empujaEnAire', 'ladron', 'chocan'];
+  'sinLampara', 'naves', 'escudos', 'cronometros', 'fronton', 'frena', 'empujaEnAire', 'recarga', 'ladron', 'chocan', 'jarron', 'parejas', 'ocultas'];
+const SI_O_NO = ['compartido', 'reaparecer', 'escondido', 'vuelo', 'duelo', 'pelotas', 'girar', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa', 'sinLampara', 'naves', 'frena', 'empujaEnAire', 'ladron', 'chocan', 'parejas', 'ocultas'];
 const CANTIDADES = ['todos', 'mitad', 'doble', 'resto', 'cuarto', 'otros', 'sobran', 'todos-2', 'todos+1'];
 /** Lo más ancho que se ve bien entero, en casillas. */
 const SALA = 50;
@@ -79,7 +79,7 @@ function revisarAlturas({ mapa, crece }: Nivel): string[] {
 function revisar(n: Nivel): string[] {
   const objetos = Object.values(n.objetos);
   const r: Revision = { n, e: [], texto: n.mapa.join(''), objetos, de: (t) => objetos.filter((o) => o.tipo === t), zonas: [], invertidas: [], rampas: [] };
-  for (const revisar of [revisarMapa, revisarObjetos, revisarReglas, revisarCamara, revisarHabilidades, revisarVehiculo, revisarGravedad,
+  for (const revisar of [revisarMapa, revisarObjetos, revisarReglas, revisarParejas, revisarCamara, revisarHabilidades, revisarVehiculo, revisarGravedad,
     revisarSemillas, revisarPelotas, revisarEncastre]) revisar(r);
   if (n.reglas?.reaparecer === 'piso' && (r.texto.includes('!') || r.de('vehiculo').length)) r.e.push('reaparecer en el último piso no lleva puntos de control ni vehículo');
   if (r.texto.includes('!') && !n.reglas?.reaparecer) r.e.push('hay puntos de control pero falta la regla reaparecer');
@@ -236,6 +236,18 @@ function revisarReglas({ n, e }: Revision): void {
     const duenos = Object.values(n.objetos).flatMap((o) => (o.tipo === 'cronometro' ? [o.dueno] : []));
     if ([1, 2, 3, 4, 5, 6, 7, 8].some((d) => duenos.filter((q) => q === d).length !== 1)) e.push('va un cronómetro para cada uno, del 1 al 8');
   }
+}
+
+/** Lo que se lleva bien con dos personajes que cambian de dueño. */
+const CON_PAREJAS = ['parejas', 'ocultas', 'pesa', 'reaparecer', 'camara', 'oscuro', 'tiempo', 'gravedad'];
+function revisarParejas({ n, e }: Revision): void {
+  const objetos = Object.values(n.objetos), reglas = n.reglas ?? {};
+  if (!reglas.parejas) { if (objetos.some((o) => 'cambia' in o)) e.push('cambia necesita la regla parejas'); return; }
+  if (reglas.parejas !== true && reglas.parejas !== 'lampara') e.push('parejas es true o "lampara"');
+  const no = Object.keys(reglas).filter((r) => !CON_PAREJAS.includes(r));
+  if (no.length || n.modo) e.push(`parejas no se combina con ${no.join(', ') || n.modo}`);
+  if (objetos.some((o) => ['vehiculo', 'poder', 'jefe'].includes(o.tipo) || ('dueno' in o && o.dueno))) e.push('parejas no se combina con vehículo, habilidades, jefe ni piezas con dueño');
+  if (objetos.some((o) => o.tipo === 'bloque' && o.cambia !== undefined && !(o.cambia > 0))) e.push('en una caja, cambia es cuántas casillas hay que correrla');
 }
 
 function revisarCamara({ n, e }: Revision): void {

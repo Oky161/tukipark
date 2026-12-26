@@ -104,7 +104,7 @@ export function mostrarFoto(f: Foto): void {
   escena.ponerFoto(f);
   pintarHud(hud, f, n, laSala()!.yo, (id) => { const q = persona(id); return { color: q?.color ?? id - 1, bot: !!q?.bot }; });
   // Quien entró con el nivel empezado mira hasta el próximo: no gana este.
-  const { yo } = laSala()!, juega = [...f.js, ...f.mandos].some((q) => q.id === yo);
+  const { yo } = laSala()!, juega = [...f.js, ...f.mandos].some((q) => q.id === yo) || !!f.juegan?.includes(yo);
   $('mirando').hidden = juega;
   if (f.fase === 'victoria' && juega) ganar(n.id, conBots());
   $('cartel').textContent = f.fase === 'victoria' ? (esElUltimo() && !n.piloto ? 'Fin de la campaña' : 'Nivel completado') : f.fase === 'fin' ? resultado(f, n) : cartelDeFase(f, n);

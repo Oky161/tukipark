@@ -761,17 +761,17 @@ prueba('el cubo se cae un rato después de pisarlo y no vuelve; sin `cae` es fir
 const conCartel = () => mini([...Array.from({ length: 12 }, () => '............'), '.P........LG', '.AA..BB.....', '############'], {
   A: { tipo: 'ascensor', carga: 1, sube: 9, figuras: [['flecha', 'triangulo'], ['flecha', 'triangulo', 'cruz'], 'azar'] },
   B: { tipo: 'ascensor', carga: 1, sube: 9, figuras: [['flecha', 'triangulo'], ['flecha', 'triangulo', 'cruz'], 'azar'] } } as never);
-prueba('el ascensor con cartel sube de a un piso saltando con la flecha, y se esperan', () => {
+prueba('el ascensor con cartel sube de a un piso golpeando la caja con la flecha, y se esperan', () => {
   const n = conCartel();
   assert.deepStrictEqual(validar(n), []);
   const m = new Mundo(n, [1, 2]), [a, b] = m.ascensores;
-  m.jugadores.forEach((j, i) => Object.assign(j, { x: m.ascensores[i].x + 8, y: m.ascensores[i].y - j.h }));
-  assert.strictEqual(a.cartel!.figura, 0);
+  m.jugadores.forEach((j, i) => Object.assign(j, { x: m.ascensores[i].x + 10, y: m.ascensores[i].y - j.h }));
   correr(m, 20, nada);
-  // Saltar con la raya no hace nada.
-  correr(m, 2, () => SALTAR); correr(m, 70, nada);
-  assert(m.tanda.corre && a.y === a.base);
-  const salta = (cual: number) => (_: unknown, j: { id: number; piso: boolean }) => (j.id === cual && j.piso && m.ascensores[cual - 1].cartel!.figura === 1 ? SALTAR : 0);
+  assert(a.cartel!.figura > 0, 'cambia desde el comienzo');
+  // Mirar la flecha no alcanza: hay que golpear la caja.
+  correr(m, 70, nada);
+  assert(a.y === a.base && b.y === b.base);
+  const salta = (cual: number) => (_: unknown, j: { id: number; piso: boolean }) => { const c = m.ascensores[cual - 1].cartel!; return j.id === cual && (!j.piso || c.figura === 1 && (c.t - 1) % 26 < 12) ? SALTAR : 0; };
   correr(m, 120, salta(1) as never);
   assert.strictEqual(a.y, a.base - 3 * T);
   assert(a.cartel!.figura === 0 && b.y === b.base, 'el primero espera');
@@ -780,13 +780,16 @@ prueba('el ascensor con cartel sube de a un piso saltando con la flecha, y se es
   const los = (q: Mundo, j: { id: number; piso: boolean }) => (salta(1)(q, j) || salta(2)(q, j));
   correr(m, 900, los as never);
   assert(a.y === a.tope && b.y === b.tope && (m.tanda.piso as number) === 3, 'llegaron arriba');
+  m.jugadores.forEach((j) => Object.assign(j, { x: 8 * T, y: 13 * T - j.h }));
+  correr(m, 200, nada);
+  assert(a.y === a.base && b.y === b.base && (m.tanda.piso as number) === 0, 'si se caen sin la lámpara, vuelven');
 });
 prueba('con otra figura bajan todos hasta abajo y se vuelve a empezar', () => {
   const m = new Mundo(conCartel(), [1, 2]), [a, b] = m.ascensores;
-  m.jugadores.forEach((j, i) => Object.assign(j, { x: m.ascensores[i].x + 8, y: m.ascensores[i].y - j.h }));
-  correr(m, 300, ((_: unknown, j: { id: number; piso: boolean }) => (j.piso && m.ascensores[j.id - 1].cartel!.figura === 1 && !m.tanda.piso ? SALTAR : 0)) as never);
+  m.jugadores.forEach((j, i) => Object.assign(j, { x: m.ascensores[i].x + 10, y: m.ascensores[i].y - j.h }));
+  correr(m, 300, ((_: unknown, j: { id: number; piso: boolean }) => (!j.piso || m.ascensores[j.id - 1].cartel!.figura === 1 && (m.ascensores[j.id - 1].cartel!.t - 1) % 26 < 12 && !m.tanda.piso ? SALTAR : 0)) as never);
   assert.strictEqual(m.tanda.piso as number, 1);
-  for (let t = 0; t < 200 && !m.tanda.cae; t++) correr(m, 1, ((_: unknown, j: { id: number }) => (j.id === 2 && b.cartel!.figura === 2 && b.cartel!.antes !== 1 || (j.id === 2 && b.cartel!.figura === 3) ? SALTAR : 0)) as never);
+  for (let t = 0; t < 200 && !m.tanda.cae; t++) correr(m, 1, ((_: unknown, j: { id: number }) => (j.id === 2 && (!m.jugadores[1].piso || b.cartel!.figura === 2 && (b.cartel!.t - 1) % 26 < 12) ? SALTAR : 0)) as never);
   assert(m.tanda.cae);
   correr(m, 90, nada);
   assert(a.y === a.base && b.y === b.base && (m.tanda.piso as number) === 0 && !m.tanda.cae);
@@ -819,4 +822,56 @@ prueba('la columna sube con su botón, baja sola y no aplasta a quien está abaj
   j.x = 0;
   correr(m, 200, nada);
   assert.strictEqual(k.y, 0);
+});
+const conParejas = (reglas: object = {}) => {
+  const n = mini(['............', '............', 'P..a.b.c..LG', '############'], Object.fromEntries(['a', 'b', 'c'].map((c) => [c, { tipo: 'boton', canal: c, requiere: 1, modo: 'mantener', cambia: true }])) as never);
+  return { ...n, reglas: { ...n.reglas, parejas: true, ...reglas } } as typeof n;
+};
+prueba('con parejas hay siempre dos personajes, y cada botón sortea quién sigue hasta que jugaron todos', () => {
+  const n = conParejas();
+  assert.deepStrictEqual(validar(n), []);
+  for (const cuantos of [3, 5, 8]) {
+    const ids = Array.from({ length: cuantos }, (_, i) => i + 1), m = new Mundo(n, ids), jugaron = new Set(m.jugadores.map((j) => j.id));
+    for (const b of m.botones) {
+      const antes = m.jugadores.map((j) => j.id), lugar = m.jugadores[1].x;
+      correr(m, 240, nada);
+      m.jugadores[0].x = b.x;
+      correr(m, 3, nada);
+      const ahora = m.jugadores.map((j) => j.id);
+      assert(ahora.length === 2 && ahora[0] !== ahora[1] && ahora.every((id, i) => id !== antes[i]), `${antes} -> ${ahora}`);
+      assert(m.jugadores[0].x === b.x && m.jugadores[1].x === lugar, 'cambia quién lo maneja, no dónde está');
+      ahora.forEach((id) => jugaron.add(id));
+      // Pisarlo otra vez no vuelve a cambiar.
+      m.jugadores[0].x = 1; correr(m, 5, nada); m.jugadores[0].x = b.x; correr(m, 5, nada);
+      assert.deepStrictEqual(m.jugadores.map((j) => j.id), ahora);
+      m.jugadores[0].x = 1; correr(m, 3, nada);
+    }
+    assert.strictEqual(jugaron.size, cuantos, 'jugaron todos');
+    assert.deepStrictEqual(m.foto().juegan, ids);
+  }
+});
+prueba('con parejas, de a dos no cambia nada, y con "lampara" también cambia al tomarla', () => {
+  const m = new Mundo(conParejas(), [1, 2]);
+  for (const b of m.botones) { m.jugadores[0].x = b.x; correr(m, 3, nada); assert.deepStrictEqual(m.jugadores.map((j) => j.id), [1, 2]); }
+  const q = new Mundo(conParejas({ parejas: 'lampara' }), [1, 2, 3, 4]), antes = q.jugadores.map((j) => j.id);
+  correr(q, 240, nada);
+  q.jugadores[0].x = q.farol.x; q.jugadores[0].y = 3 * T - q.jugadores[0].h;
+  correr(q, 3, nada);
+  assert(q.jugadores.every((j) => !antes.includes(j.id)), 'juegan los otros dos');
+  assert.strictEqual(q.farol.de, q.jugadores[0].id, 'la lámpara queda en el mismo personaje');
+  // Dos momentos casi juntos: el segundo espera, así cada pareja juega un rato.
+  const van = q.jugadores.map((j) => j.id);
+  q.jugadores[1].x = q.botones[0].x; correr(q, 200, nada);
+  assert.deepStrictEqual(q.jugadores.map((j) => j.id), van);
+  correr(q, 60, nada);
+  assert.deepStrictEqual(q.jugadores.map((j) => j.id), van, 'sin tocar nada no se le pasa la parte');
+  correr(q, 2, () => SALTAR); correr(q, 60, nada);
+  assert(q.jugadores.every((j, i) => j.id !== van[i]), 'cambia cuando los dos jugaron');
+});
+prueba('lo que no va con parejas se rechaza, y sin la regla nada puede cambiar el mando', () => {
+  const n = conParejas();
+  assert(validar({ ...n, reglas: {} } as never).length > 0);
+  assert(validar({ ...n, reglas: { parejas: true, compartido: true } } as never).length > 0);
+  assert(validar({ ...n, reglas: { parejas: 3 } } as never).length > 0);
+  assert(validar({ ...n, objetos: { ...n.objetos, a: { tipo: 'bloque', empuje: 2, cambia: 0 } } } as never).length > 0);
 });

@@ -43,7 +43,7 @@ export function sacarFoto(m: Mundo): Foto {
     }),
     ascensores: m.ascensores.map((a) => {
       const { x, y, w, h, pide, hay, traba, trabado } = a;
-      return { x, y: y + corre(a).y, w, h, pide, hay, traba, trabado, ...(a.cartel ? { figura: a.cartel.figura } : {}) };
+      return { x, y: y + corre(a).y, w, h, pide, hay, traba, trabado, ...(a.cartel ? { figura: a.cartel.figura, ...(a.cartel.pum ? { pum: a.cartel.pum } : {}) } : {}) };
     }),
     botones: m.botones.map(({ x, y, w, pide, hay, activo, fijo, queda, techo, suma }) =>
       ({ x, y, w, pide, hay, activo, fijo, techo, queda: Math.ceil(queda / 60), ...(suma ? { suma } : {}) })),
@@ -97,6 +97,7 @@ export function sacarFoto(m: Mundo): Foto {
     mandos: m.vehiculo ? m.jugadores.flatMap((j) => { const b = m.reparto.get(j.id)!; return j.auto > 0 ? [{ id: j.id, b, ya: m.teclas(j) & b }] : []; })
       : m.mandos.map((q) => ({ ...q })),
     ...(m.relevo ? { relevo: { de: m.mandos[m.relevo.de].id, quedan: m.relevo.quedan } } : {}),
+    ...(m.reglas.parejas ? { juegan: m.gente.map((g) => g.id) } : {}),
   };
 }
 

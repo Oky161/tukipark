@@ -44,14 +44,37 @@ function turno(m: Mundo, j: Jugador, x: number, ahi: (q: Jugador) => boolean): b
 }
 
 // ---------- 10-2: los ascensores con cartel ----------
-const ABAJO = 12 * T, PARED = 16 * T, FOSO = 23 * T, CUBO = 38 * T, COLUMNA = 41 * T, SALA = 45 * T;
+const ABAJO = 12 * T, PARED = 16 * T, FOSO = 23 * T, ALTO = 8 * T, CUBO = 40 * T, COLUMNA = 43 * T, SALA = 47 * T;
 /** Para la derecha, saltando lo que haya adelante aunque no esté en el mapa. */
 function sigue(m: Mundo, j: Jugador): number {
   const choca = (o: { x: number; y: number; w: number; h: number }) => j.x + j.w <= o.x && o.x < j.x + j.w + 4 && o.y < pies(j) && j.y < o.y + o.h;
   return pasar(m, j, j.x + 40) | (m.compuertas.some((c) => !c.abierta && choca(c)) ? pulso(m, SALTAR) : 0) | DER;
 }
+/** Los que salieron saltando desde la cabeza del otro: hasta que vuelven a pisar otra cosa. */
+const despega = new WeakSet<Jugador>();
+/** El foso no se cruza de un salto ni desde la cabeza del otro: saltan los dos, el de arriba le cae encima en el aire y vuelve a saltar. */
+function enElAire(m: Mundo, j: Jugador, van: Jugador[]): number {
+  const gente = van.filter((q) => q.x >= PARED - 2 && q.x < FOSO + 3 * T), otro = gente.find((q) => q !== j), BORDE = FOSO - 9;
+  // Cruzó el otro: a esperar el puente, o a caer y volver a aparecer.
+  if (!otro) return j.piso ? hacia(j, FOSO - 40) : 0;
+  const arriba = pies(j) < pies(otro) ? j : otro, base = arriba === j ? otro : j, montado = arriba.piso && encimaDe(arriba, base);
+  if (montado) despega.add(arriba); else if (arriba.piso) despega.delete(arriba);
+  if (despega.has(arriba) && (!base.piso || !arriba.piso)) {
+    if (base === j) return DER | (!base.piso && base.vy < 0 || base.piso && j.x >= FOSO - 3 ? SALTAR : 0);
+    if (montado) return DER | (base.vy > -0.2 && !base.piso ? SALTAR : 0);
+    return DER | (j.vy < 0 && (pies(j) > base.y - 18 || !base.piso && base.vy > -0.2) ? SALTAR : 0);
+  }
+  if (montado) return base === j ? hacia(j, BORDE, 1) : Math.abs(base.x - BORDE) <= 2 && Math.abs(j.x - base.x) < 8 ? DER | pulso(m, SALTAR) : Math.abs(j.x - base.x) > 4 ? hacia(j, base.x, 2) : 0;
+  // Hace de apoyo el que ya está en el borde, o el que va adelante: así lo ven igual los dos.
+  const abajo = gente.filter((q) => q.piso && !encimaDeAlguien(m, q)).sort((a, b) => b.x - a.x || a.id - b.id)[0]?.id;
+  if (abajo === j.id) return hacia(j, BORDE, 1);
+  if (!j.piso) return hacia(j, otro.x, 1);
+  return abajo === otro.id && Math.abs(otro.x - BORDE) < 5 ? montar(m, j, otro) : 0;
+}
 function carteles(m: Mundo, j: Jugador, r: Reparto): number {
   const y = pies(j), van = vivos(m), [paso, repisa, puerta] = ['paso', 'repisa', 'puerta'].map((c) => m.botones.find((b) => b.canal === c)!.activo);
+  // Quien pasó primero abre la puerta antes de seguir.
+  if (j.x > COLUMNA && !puerta) return hacia(j, COLUMNA + 2 * T + 2);
   if (j.x >= SALA - 8) return enTanda(m, j, r);
   if (j.x > COLUMNA - 4) return DER;
   // La pared: arriba de todos sube uno, y les saca los escalones.
@@ -63,27 +86,27 @@ function carteles(m: Mundo, j: Jugador, r: Reparto): number {
     return escalera(m, j, r, PARED - 28 - 7 * (alto - 2), ABAJO, 1, alto, van);
   }
   if (!paso) return DER;
-  // El foso: cruza uno, saltando bien del borde, y achica el salto de los demás.
+  // El foso: cruza uno, apoyándose en el aire, y achica el salto del otro.
   if (j.x < FOSO + 3 * T - 10) {
+    if (!repisa) return enElAire(m, j, van);
     if (!j.piso) return DER;
-    if (!repisa && (van.some((q) => q.x > FOSO + 4) || toma(m, r, 'foso', van.filter((q) => q.x >= PARED - 2).sort((a, b) => b.x - a.x)) !== j.id)) return j.x > FOSO - 40 ? IZQ : 0;
     return DER | (j.x >= FOSO - 3 ? SALTAR : 0);
   }
   if (!repisa) return DER;
   // El resorte: uno se para en el cubo y otro cae arriba suyo, y de ahí pasa la columna.
   if (puerta) return j.piso && y < ABAJO ? DER : sigue(m, j);
-  const base = van.find((q) => q.piso && pies(q) === 9 * T && sobre(q, { x: CUBO, w: T }) && q !== j);
+  const base = van.find((q) => q.piso && pies(q) === ALTO && sobre(q, { x: CUBO, w: T }) && q !== j);
   if (base && j.piso && y === base.y) { salta.add(j); return DER | (j.x >= base.x + 8 ? pulso(m, SALTAR) : 0); }
   if (j.piso) salta.delete(j); else if (salta.has(j)) return DER;
   if (van.some((q) => q !== j && salta.has(q))) return 0;
-  if (j.piso && y === 9 * T) return hacia(j, CUBO + 2, 0);
+  if (j.piso && y === ALTO) return hacia(j, CUBO + 2, 0);
   const libres = van.filter((q) => q !== base && q.x >= FOSO + 3 * T - 10 && !salta.has(q));
-  if (toma(m, r, base ? 'jinete' : 'base', libres.sort((a, b) => b.x - a.x)) !== j.id) return j.x > 35 * T ? IZQ : enFilaDer(m, j, 34 * T);
-  const altura = base ? base.y : 9 * T;
+  if (toma(m, r, base ? 'jinete' : 'base', libres.sort((a, b) => b.x - a.x)) !== j.id) return j.x > 37 * T ? IZQ : enFilaDer(m, j, 36 * T);
+  const altura = base ? base.y : ALTO;
   if (j.x > CUBO - 2 * T && y > altura) return hacia(j, CUBO + T + 1);
   return j.piso ? sigue(m, j) : hacia(j, base ? base.x : CUBO + 2);
 }
-/** Cada uno en su ascensor, y a saltar con la flecha. Si una persona sube al de un bot, se lo queda ella. */
+/** Cada uno en su ascensor, justo abajo de la caja, y a golpearla con la flecha: la cabeza llega unos ocho pasos después de saltar. Si una persona sube al de un bot, se lo queda ella. */
 function enTanda(m: Mundo, j: Jugador, r: Reparto): number {
   const lifts = [...m.ascensores].sort((a, b) => a.x - b.x), van = vivos(m), fin = m.tanda.piso >= lifts[0].cartel!.pisos.length, y = pies(j);
   const en = (q: Jugador) => lifts.find((a) => q.x + q.w / 2 >= a.x && q.x + q.w / 2 < a.x + a.w && pies(q) <= a.y);
@@ -91,15 +114,15 @@ function enTanda(m: Mundo, j: Jugador, r: Reparto): number {
   if (fin) {
     // Arriba nadie se da vuelta: en un ascensor no hay lugar para cruzarse.
     if (m.farol.de >= 0) return j.piso && y < ABAJO - 2 * T && j.x < m.portal.x ? sigue(m, j) : alFinal(m, j);
-    const busca = van.filter((q) => en(q)).sort((a, b) => Math.abs(a.x - m.farol.x) - Math.abs(b.x - m.farol.x) || a.id - b.id)[0];
-    return busca === j ? hacia(j, m.farol.x, 0) | (j.piso && Math.abs(j.x - m.farol.x) < 18 ? pulso(m, SALTAR) : 0) : 0;
+    const busca = van.filter((q) => pies(q) < ABAJO - 4 * T).sort((a, b) => Math.abs(a.x - m.farol.x) - Math.abs(b.x - m.farol.x) || a.id - b.id)[0];
+    return busca === j ? hacia(j, m.farol.x, 0) | (j.piso && Math.abs(j.x - m.farol.x) < 26 ? pulso(m, SALTAR) : 0) : 0;
   }
   const bot = (q: Jugador) => Number(!!r.sala && r.son(q));
   const primero = (a: typeof lifts[number]) => van.filter((q) => en(q) === a).sort((p, q) => bot(p) - bot(q) || Math.abs(p.x - a.x - 10) - Math.abs(q.x - a.x - 10) || p.id - q.id)[0];
   if (mio && primero(mio) === j) {
     const c = mio.cartel!, va = (c.t - 1) % 26;
     if (j.piso && Math.abs(j.x - mio.x - 10) > 3) return hacia(j, mio.x + 10);
-    return j.piso && m.tanda.corre && !m.tanda.cae && c.listos <= m.tanda.piso && c.figura === 1 && va > 1 && va < 16 ? SALTAR : 0;
+    return j.piso && !m.tanda.cae && c.listos <= m.tanda.piso && c.figura === 1 && va > 0 && va < 12 ? SALTAR : 0;
   }
   const libres = lifts.filter((a) => !primero(a)), sueltos = van.filter((q) => { const a = en(q); return !a || primero(a) !== q; }).sort((a, b) => b.x - a.x || a.id - b.id);
   const meta = libres[libres.length - 1 - sueltos.indexOf(j)] ?? libres[0];
@@ -228,13 +251,6 @@ function blancos(m: Mundo): Losa[] {
   }
   return [];
 }
-/** Dónde esperan sobre los botones de la meseta, en el orden en que se ocupan. */
-const LUGARES = [714, 650, 667, 680, 693, 637, 624];
-const lugares = (cuantos: number) => LUGARES.slice(0, cuantos).sort((p, q) => q - p);
-/** Si los que se quedan ya sostienen los cuatro apoyos: los de este reparto, quietos en su lugar. */
-const apretados = (m: Mundo, j: Jugador, r: Reparto, quedan: Jugador[]) => !m.jugadores.some((q) => q.muerto)
-  && quedan.every((q, i) => !r.son(q) || q.piso && Math.abs(q.x - lugares(quedan.length)[i]) <= 3)
-  && ['p1', 'p2', 'p3', 'p4'].every((c) => m.botones.some((b) => b.canal === c && quedan.some((q) => q !== j && q.piso && sobre(q, b))));
 const ruta = new WeakMap<Jugador, Losa[]>();
 /** Un botón es de uno solo: si ya lo pisa alguien, es de ese, sea o no de este reparto. */
 function deUno(m: Mundo, r: Reparto, que: string, fila: Jugador[], b: { x: number; w: number }): number | null {
@@ -264,11 +280,7 @@ function manos(m: Mundo, j: Jugador, r: Reparto): number {
   if (x < HUECO - 4 && !largo.activo) {
     const pasa = van.filter((q) => q.x > HUECO - 4).sort((p, q) => q.x - p.x)[0], sube = van.filter((q) => q.x >= MESETA - 2 * T && q.x < HUECO - 4).sort((p, q) => q.x - p.x || p.id - q.id);
     const cruza = pasa ? null : toma(m, r, 'cruza', sube.slice(0, 1));
-    // Con tres o más, los que esperan aprietan entre todos los cuatro botones, y así nadie queda lejos del que cruza.
-    const quedan = van.filter((q) => q.x < HUECO - 4 && q.id !== cruza && (pasa || cruza !== null || q !== sube[0])).sort((p, q) => q.x - p.x || p.id - q.id);
-    if (cruza === j.id && van.length > 2 && !apretados(m, j, r, quedan)) return deLosa(m, j, 47 * T - 14);
     if (cruza === j.id) return deLosa(m, j, LLEGA + 2 * T);
-    if (van.length > 2 && quedan.includes(j)) return deLosa(m, j, lugares(quedan.length)[quedan.indexOf(j)]);
     if (toma(m, { ...r, espera: r.espera / 2 }, 'pisa', sube.filter((q) => q.id !== cruza && (pasa || cruza !== null || q !== sube[0])).reverse()) === j.id) {
       const i = !pasa || pasa.x < 54 * T - 6 || !pasa.piso && pasa.x < 54 * T ? 0 : pasa.x < 59 * T - 6 ? 1 : 2;
       return deLosa(m, j, (41 + 2 * i) * T - 6);
@@ -276,7 +288,8 @@ function manos(m: Mundo, j: Jugador, r: Reparto): number {
     return x < 37 * T - 13 * van.filter((q) => q !== j && q.x > x && q.x < 38 * T && q.x > MESETA - 4 * T).length ? deLosa(m, j, 37 * T) : 0;
   }
   if (x < LLEGA && !largo.activo) return deLosa(m, j, LLEGA + 2 * T);
-  if (!largo.activo) return deLosa(m, j, a(largo));
+  // El puente dura mientras uno lo pise: se queda ahí hasta que crucen.
+  if (x >= LLEGA && van.some((q) => q !== j && q.x < LLEGA)) return deLosa(m, j, a(largo));
   // La lámpara de pasada, y los cubos blancos de a uno.
   if (x < PUAS) {
     const luz = m.farol.de < 0 && Math.abs(x - m.farol.x) < 10;

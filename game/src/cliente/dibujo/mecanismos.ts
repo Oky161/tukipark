@@ -1,10 +1,11 @@
 // Mecanismos: cintas, puentes, plataformas, compuertas, botones, cajas, ascensores, pisos frágiles y marcos de tamaño.
 import { CINTAS, cuelga, jefeDe, Nivel, PARTES, T } from '../../sim/mundo';
+import { PUM } from '../../sim/sistemas/figuras';
 import { pintarLengua } from './piezas/jefes-finales';
 import { Cuadro, hastaElCielo } from './cuadro';
 import { pintarProhibido } from './piezas/peligros';
 import { adentro, barra, flotando, llenan, Suaves } from './marcas';
-import { altoDeTapa, pintarAscensor, pintarCartel, pintarCubo, pintarBase, pintarCajon, pintarCinta, pintarCompuerta, pintarMarco, pintarPiso,
+import { altoDeTapa, pintarAscensor, pintarCartel, pintarCubo, pintarBase, pintarCajon, pintarCinta, pintarCompuerta, pintarTramo, pintarMarco, pintarPiso,
   pintarPlataforma, pintarPuente, pintarTapa, pintarTrozo, PUNTO, TAPA, trozo } from './piezas/mecanismos';
 
 /** Cada tramo seguido de casillas iguales es una sola cinta. `vel`: píxeles por paso, con signo. `techo`: se la pisa desde abajo, y va en el otro borde de la casilla. */
@@ -39,14 +40,14 @@ export function cintas({ im, g, ahora, camara }: Cuadro, cuales: ReturnType<type
 }
 
 export function puentes(c: Cuadro): void {
-  const { f, im } = c;
+  const { f, im } = c, ocultas = c.nivel.reglas?.ocultas;
   for (const p of f.puentes) {
     // Quieta en el medio del puente, se vea o no.
     if (p.queda) barra(c, p.x + p.w / 2, p.y - 34, p.queda / PARTES);
     // El que se extiende: lo que ya salió, y punteado lo que falta.
     if (p.sale) {
       const largo = p.largo ?? 0, x = p.sale > 0 ? p.x : p.x + p.w - largo;
-      if (largo < p.w) im.pieza('puente-false', p.w - largo, p.h, () => pintarPuente(false), p.sale > 0 ? p.x + largo : p.x, p.y).setAlpha(0.55);
+      if (largo < p.w && !ocultas) im.pieza('puente-false', p.w - largo, p.h, () => pintarPuente(false), p.sale > 0 ? p.x + largo : p.x, p.y).setAlpha(0.55);
       if (largo) im.pieza('puente-sale', largo, p.h, () => pintarPlataforma, x, p.y);
       continue;
     }
@@ -54,7 +55,7 @@ export function puentes(c: Cuadro): void {
     for (let k = 0, fin = 0, n = p.w / T; k < n; k = fin) {
       const falta = (q: number) => !p.firme || !!p.huecos?.includes(q);
       for (fin = k + 1; fin < n && falta(fin) === falta(k);) fin++;
-      im.pieza(`puente-${!falta(k)}`, (fin - k) * T, p.h, () => pintarPuente(!falta(k)), p.x + k * T, p.y).setAlpha(falta(k) ? 0.55 : 1);
+      im.pieza(`puente-${!falta(k)}`, (fin - k) * T, p.h, () => pintarPuente(!falta(k)), p.x + k * T, p.y).setAlpha(falta(k) ? (ocultas ? 0 : 0.55) : 1);
     }
   }
 }
@@ -87,7 +88,8 @@ export function tamanos({ f, g, im, ahora }: Cuadro): void {
 export function compuertas(c: Cuadro): void {
   for (const q of c.f.compuertas) {
     const d = hastaElCielo(q);
-    c.im.pieza('compuerta', d.w, d.h, () => pintarCompuerta, d.x, d.y).setAlpha(d.abierta ? 0.18 : 1);
+    const entera = c.nivel.reglas?.ocultas;
+    c.im.pieza(entera ? 'tramo' : 'compuerta', d.w, d.h, () => (entera ? pintarTramo : pintarCompuerta), d.x, d.y).setAlpha(d.abierta ? (entera ? 0 : 0.18) : 1);
     if (d.queda) barra(c, d.x + d.w / 2, d.y + d.h - 34, d.queda / PARTES);
   }
 }
@@ -132,7 +134,7 @@ export function ascensores(c: Cuadro): void {
     im.pieza(`ascensor-${b.traba}-${b.trabado}`, b.w, b.h, () => pintarAscensor(b.traba, b.trabado), b.x, y);
     // Con trabas a los costados, los ojos van entre las dos.
     if (!b.trabado && b.pide > 1) adentro(c, b.x + b.w / 2, y + b.h, b.w - (b.traba ? 16 : 0), b.h, b.pide, llenan(c, b, b.pide), 'ascensor');
-    if (b.figura !== undefined) im.pieza(`cartel-${b.figura}`, 18, 18, () => pintarCartel(b.figura!), b.x + b.w / 2 - 9, y - 54);
+    if (b.figura !== undefined) im.pieza(`cartel-${b.figura}`, 18, 18, () => pintarCartel(b.figura!), b.x + b.w / 2 - 9, y - 50 - Math.round(5 * Math.sin(Math.PI * (b.pum ?? 0) / PUM)));
   });
 }
 

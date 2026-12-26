@@ -60,7 +60,12 @@ export const BROTE = { sale: 8, vuelve: 12 };
 /** Pelota: caída, rebote, patada subiendo (alta) y bajando (rasante), cabezazo, y a cuánto va cuando se la lleva caminando. */
 export const PELOTA = { cae: 0.089, sube: 2.5, lejos: 2, rasante: 2.5, cabeza: 3.07, guia: 1.07, lleva: 1 };
 /** Pelota de la regla `fronton`. `borde`: a cuántos píxeles del medio de la cabeza sale lo más inclinada, `angulo`; `minimo`: lo menos que se inclina, y `costado`: cuánto si se le pega de lado, en radianes. `fuerza`: cuánto de la velocidad de quien le pega se suma a la suya. `apura`: por cuánto multiplica su velocidad cada ladrillo que apura. */
-export const FRONTON = { borde: 10, angulo: 0.96, minimo: 0.07, costado: 1.3, fuerza: 0.6, apura: 1.25 };
+/** `casco`: con esa opción, hasta dónde del cuerpo, desde arriba, puede llegar el medio de la pelota sin reventar: la mitad del cuerpo y un poco más. */
+export const FRONTON = { borde: 10, angulo: 0.96, minimo: 0.07, costado: 1.3, fuerza: 0.6, apura: 1.25, casco: 8 };
+/** Lo que sale de un lanzapelotas: su lado, hasta dónde del cuerpo cuenta como cabeza, a cuánto se corre si le pega el cuerpo y los pasos que se ve reventar. `parado`: cuánto la levanta quien no salta; `impulso`: subiendo a esta velocidad o más, le da todo el envión. */
+export const BOLA = { lado: 10, cabeza: 5, cuerpo: 1, estalla: 45, parado: 1.2, impulso: 1.6 };
+/** La balanza: grados que se inclina como mucho y con todos de un lado, pasos en llegar, grosor de las vigas, cuánto conserva la bolita al rodar y al caer sobre una. */
+export const BALANZA = { tope: 6.5, reparte: 13, tarda: 60, grosor: 8, rueda: 0.988, rebota: 0.3 };
 /** Velocidad con la que la pelota tiene que llegar a un ladrillo para gastarlo: apoyada o rodando no alcanza. */
 export const ROMPE = 1.05;
 /** Casillas que sube un impulsor si el nivel no dice otra cosa. */

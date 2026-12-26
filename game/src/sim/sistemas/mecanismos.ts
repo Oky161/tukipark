@@ -24,7 +24,8 @@ export function mecanismos(w: Mundo): void {
     else if (!p.firme) { p.firme = true; p.huecos = estorban([...Array(p.w / T).keys()]); }
     else if (p.huecos.length) p.huecos = estorban(p.huecos);
   }
-  for (const p of w.plataformas) viajar(w, p);
+  // Los platos los mueve la balanza.
+  for (const p of w.plataformas) if (!p.plato) viajar(w, p);
   for (const a of w.ascensores) cargar(w, a);
   for (const p of w.pisos) romper(w, p);
 }
@@ -135,6 +136,7 @@ function correrA(w: Mundo, a: Ascensor, s: number, fin: number, vel = a.vel): vo
 }
 
 function cargar(w: Mundo, a: Ascensor): void {
+  if (a.cartel) return;
   // Las cajas cuentan como uno más, igual que en los botones.
   a.hay = pila(w, a).filter((m) => m.tipo === 'jugador' || m.tipo === 'bloque').reduce((t, m) => t + peso(m), 0);
   if (a.baja) {

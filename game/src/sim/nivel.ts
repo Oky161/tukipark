@@ -48,7 +48,7 @@ export function repartirTeclas(ids: number[], reglas: Reglas, vehiculo: boolean,
 }
 
 /** ¿El grupo tiene que ir junto? Es lo normal en la campaña. No si el nivel elige otra cámara, si hay jefe o si entra entero en la pantalla. */
-export const vaJunto = (n: Nivel): boolean => !n.modo && !n.reglas?.camara && !n.reglas?.oscuro && !n.reglas?.encastre
+export const vaJunto = (n: Nivel): boolean => !n.modo && !n.reglas?.camara && (!n.reglas?.oscuro || n.reglas.oscuro === 'piezas') && !n.reglas?.encastre
   && n.mapa[0].length * T > ANCHO_VISTA && !Object.values(n.objetos).some((o) => o.tipo === 'jefe');
 
 /** En qué tramo de suelo está cada columna: los separan los pozos sin fondo, que valen -1. */

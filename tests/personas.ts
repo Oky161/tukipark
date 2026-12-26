@@ -697,7 +697,10 @@ export function jugar(nivel: ConstructorParameters<typeof Mundo>[0], id: string,
     for (; m.fase === 'jugando' && pasos < limite; pasos++) {
       const entradas = new Map<number, number>();
       for (const i of ids.slice(0, n)) {
-        const j = m.mandos.length ? m.jugadores[0] : m.jugadores.find((q) => q.id === i)!, c = cola.get(i) ?? Array(demora).fill(0);
+        const suyo = m.mandos.length ? m.jugadores[0] : m.jugadores.find((q) => q.id === i);
+        // Con los personajes prestados, mira hasta que le toque.
+        if (!suyo) { cola.delete(i); entradas.set(i, 0); continue; }
+        const j = suyo, c = cola.get(i) ?? Array(demora).fill(0);
         if (!pausa.get(i) && sorteo() < 1 / 900 && !(sinPausa.get(j) === m.tick - 1)) pausa.set(i, 60 + Math.floor(sorteo() * 90));
         const p = pausa.get(i) ?? 0;
         if (p) pausa.set(i, p - 1);

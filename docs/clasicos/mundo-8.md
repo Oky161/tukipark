@@ -5,7 +5,7 @@ Dos juegos, cada uno en dos versiones: un tablero común donde cada jugador baja
 | Nivel | Cómo se resuelve | Qué cambia según cuántos juegan | Distinto de la referencia |
 |---|---|---|---|
 | 8-1 "Diez filas" | Completar diez filas entre todos en un tablero de 15 x 18 con cuatro entradas. Al llegar a cero se abre el portal. No hay lámpara | El tablero, la velocidad y las diez filas son iguales. Con 2 a 4, una entrada para cada uno; con 5 a 8, de a cuatro por tanda | El contador va en el cartel de arriba. Las casillas son más chicas comparadas con los personajes |
-| 8-2 "De cabeza" | Cuatro pelotas esperan quietas. Se largan de un salto y se devuelven con la cabeza hasta romper las tres filas de ladrillos. Después aparece la lámpara y se va al portal | Nada: mismas pelotas y ladrillos. Con más, hay más cabezas | Los personajes quedan algo más chicos, y las pelotas esperan una casilla más abajo para que se alcancen de un salto |
+| 8-2 "De cabeza" | Todos llevan casco, y solo con él se les pega a las pelotas: si tocan el cuerpo, revientan. Cuatro esperan quietas. Se largan de un salto y se devuelven con la cabeza hasta romper las tres filas de ladrillos. Después aparece la lámpara y se va al portal | Nada: mismas pelotas y ladrillos. Con más, hay más cabezas | Los personajes quedan algo más chicos, y las pelotas esperan una casilla más abajo para que se alcancen de un salto |
 | 8-3 "Cada vez más rápido" | Como 8-1, más rápido desde el arranque, y cada fila lo apura otro poco | Como 8-1 | Como 8-1 |
 | 8-4 "Se apuran" | Como 8-2 con una fila más y dos bloques fijos en el medio. Los dos ladrillos con "!" aceleran todas las pelotas | Nada, como 8-2 | Como 8-2 |
 
@@ -14,6 +14,7 @@ Dos juegos, cada uno en dos versiones: un tablero común donde cada jugador baja
 - Si la pila tapa una entrada, o si se pierden las cuatro pelotas, el nivel se reinicia. Cada pelota que toca el piso se pierde.
 - El ladrillo con "!" acelera las pelotas.
 - Al probar 8-2 y 8-4: la pelota sale para el lado del que se le pega, más rápido cuanto más fuerte, y nunca deja de poder tocarse. Al dar en el piso tiene su animación.
+- 8-2 lleva casco desde que se hizo el mundo 9: la pelota que toca el cuerpo revienta y se pierde. 8-4 sigue sin casco.
 - Cada uno de los primeros cuatro sale justo debajo de una pelota. Del quinto en adelante, repartidos.
 
 ## Qué se supuso

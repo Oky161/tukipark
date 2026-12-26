@@ -20,7 +20,7 @@ export class Oscuridad {
   /** Tapa todo menos lo que ilumina el jugador que se sigue, un brillo chico en cada compañero y, más grande, el farol. */
   cubrir({ a, f, mezcla, nivel, camara, foco }: Cuadro, tukis: ReadonlyMap<number, Phaser.GameObjects.Image>, farol: Phaser.GameObjects.Image): void {
     const yo = foco && tukis.get(foco.id);
-    const radio = (nivel.reglas?.oscuro ?? 0) * T;
+    const radio = (typeof nivel.reglas?.oscuro === 'number' ? nivel.reglas.oscuro : 0) * T;
     this.noche.setVisible(!!radio && !!yo);
     if (!radio || !yo) return;
     camara.preRender();
@@ -35,6 +35,29 @@ export class Oscuridad {
     if (farol.visible) { const q = farol.getCenter(); alumbrar(q.x, q.y, radio * 1.4); }
     // Los tiros brillan: así se ven venir antes de que lleguen a la luz.
     for (const t of f.tiros) alumbrar(mezcla(a.tiros.find((q) => q.id === t.id)?.x ?? t.x, t.x) + 4, t.y + 3, 18);
+  }
+}
+
+/** Con `oscuro: piezas`: un manto entre lo que no se ve y lo que sí. Se levanta al ganar. */
+export class Manto {
+  private manto: Phaser.GameObjects.Rectangle;
+  /** Dónde va lo que tapa: las piezas del nivel quedan abajo; los personajes y la lámpara, arriba. */
+  private static HONDO = 1.5;
+  /** Cuándo se ganó. */
+  private desde = 0;
+
+  constructor(escena: Phaser.Scene) { this.manto = escena.add.rectangle(0, 0, 1, 1, 0x14102a).setOrigin(0).setDepth(Manto.HONDO).setVisible(false); }
+
+  limpiar(): void { this.desde = 0; }
+
+  tapar({ f, nivel, camara, ahora }: Cuadro): void {
+    if (f.fase !== 'victoria') this.desde = 0; else this.desde ||= ahora;
+    const alfa = this.desde ? Math.max(0, 1 - (ahora - this.desde) / 700) : 1;
+    this.manto.setVisible(nivel.reglas?.oscuro === 'piezas' && alfa > 0);
+    if (!this.manto.visible) return;
+    camara.preRender();
+    const { x, y, width, height } = camara.worldView;
+    this.manto.setPosition(x - BORDE, y - BORDE).setSize(width + 2 * BORDE, height + 2 * BORDE).setAlpha(alfa);
   }
 }
 

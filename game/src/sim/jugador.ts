@@ -10,6 +10,7 @@ import { afuera, apoya, libre, ocupado } from './sistemas/choques';
 import { regresar } from './sistemas/cronometros';
 import { agarrarse, cuerdaDeja, donde, forcejear, mecer, ritmo, salto, sostenido, tensar } from './sistemas/cuerda';
 import { alcanzaFarol } from './sistemas/farol';
+import { golpearCartel } from './sistemas/figuras';
 import { caer } from './sistemas/gravedad';
 import { accionar, agrandar, golpear, soltarCosa } from './sistemas/habilidades';
 import { hiere, pisarJefe } from './sistemas/jefe';
@@ -107,7 +108,7 @@ function mover(w: Mundo, j: Jugador, firme: boolean, monta?: Monta): boolean {
     caer(w, j);
     if (caia * j.s > 1.3 && !j.vy) golpear(w, j, 0, j.s);
     // De cabeza contra lo que tiene arriba.
-    if (subia && !j.vy) golpear(w, j, 0, -j.s);
+    if (subia && !j.vy) { golpear(w, j, 0, -j.s); golpearCartel(w, j); }
   }
   const pisado = pisarBicho(w, j);
   if (w.jefe) pisarJefe(w, w.jefe, j);
@@ -303,6 +304,7 @@ function juntar(w: Mundo, j: Jugador, nuevo: number): void {
 /** Resortes e impulsores. */
 function despegar(w: Mundo, j: Jugador): void {
   const resorte = j.vy * j.s >= 0 && w.resortes.find((r) => r.s === j.s && toca(j, r));
+  if (resorte && resorte.cambia) resorte.usado = true;
   if (resorte) { j.vy = -resorte.vy * j.s; j.restoY = 0; j.coyote = 0; j.envion = 0; j.inercia = 0; j.salto = 0; }
   const lanza = j.vy * j.s >= 0 ? w.impulsores.find((q) => q.s === j.s && toca(j, q) && cx(j) >= q.x && cx(j) <= q.x + q.w) : undefined;
   if (lanza) Object.assign(j, { vy: -lanza.vy * j.s, envion: lanza.vx, inercia: 0, dir: Math.sign(lanza.vx),

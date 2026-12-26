@@ -17,6 +17,8 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
   // Lo que se repite mientras algo se mueve va cada tantos pasos, aunque falte alguna foto.
   const cada = (n: number) => Math.floor(b.tick / n) !== Math.floor(a.tick / n);
   const caen = new Map(a.js.map((j) => [j.id, j]));
+  // Cambiaron los que manejan a los dos personajes.
+  if (b.juegan && b.js.some((j, i) => a.js[i] && a.js[i].id !== j.id)) s.add('turno');
   for (const j of b.js) {
     const p = caen.get(j.id);
     if (!p) continue;
@@ -84,6 +86,12 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
   // Se nota cuando una diana recibe una pelota aunque todavía le falten.
   if (b.dianas.some((q, i) => !q.activo && q.faltan < (a.dianas[i]?.faltan ?? 0))) s.add('punto');
   if (b.pelotas.length === a.pelotas.length && b.pelotas.some((q, i) => q.toques > a.pelotas[i].toques && visible(q.x))) s.add('patea');
+  b.bolas?.forEach((q) => {
+    const p = a.bolas?.find((o) => o.id === q.id);
+    if (visible(q.x)) { if (!p) s.add('tiro'); else if (q.toques > p.toques) s.add('patea'); }
+  });
+  // Las que revientan, y el jarrón.
+  if (b.estallidos?.some((q) => visible(q.x) && !a.estallidos?.some((o) => o.id === q.id))) s.add('rompe');
   const golpes = (f: Foto) => f.ladrillos.reduce((t, l) => t + l.golpes, 0);
   if (golpes(b) < golpes(a)) s.add('rompe'); else if (golpes(b) > golpes(a)) s.add('encastra');
   if (b.grietas.length < a.grietas.length) s.add('rompe');
@@ -102,6 +110,10 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
   b.pisos.forEach((q, i) => {
     if (q.e === 1 && a.pisos[i]?.e === 0 && visible(q.x)) s.add('cruje');
     else if (q.e >= 2 && a.pisos[i]?.e < 2 && visible(q.x)) s.add('rompe');
+  });
+  b.cubos?.forEach((q, i) => {
+    const antes = a.cubos?.[i]?.e;
+    if (antes !== undefined && q.e > antes && visible(q.x)) s.add(q.e === 1 ? 'cruje' : 'rompe');
   });
   if (cada(9)) b.bloques.forEach((q, i) => { if (a.bloques[i] && a.bloques[i].x !== q.x && visible(q.x)) s.add('arrastra'); });
   b.rayos.forEach((q, i) => { if (q.e === 2 && a.rayos[i]?.e !== 2 && (visible(q.x) || visible(q.x + q.w))) s.add('rayo'); });

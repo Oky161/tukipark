@@ -1,0 +1,32 @@
+{
+  "nombre": "Todo se inclina",
+  "pista": "Las vigas se inclinan para el plato que más pesa. Lleven la bolita hasta el botón.",
+  "reglas": {"pesa":true,"camara":"sala"},
+  "mapa": [
+    "##########################",
+    "#...#...J............#...#",
+    "#...#................#...#",
+    "#...#..aaaaaaaaa.....#...#",
+    "#...#................#...#",
+    "#...#.....bbbbbbbbb..#...#",
+    "#...#................#...#",
+    "#...#..ccccccccc.....#...#",
+    "#...#............d...#...#",
+    "#...##################...#",
+    "#........................#",
+    "#........................#",
+    "#........................#",
+    "#iiii#..............#eeee#",
+    "#....##.P...G...L..##....#",
+    "##########################"
+  ],
+  "objetos": {
+    "J": {"tipo": "lanza", "dir": "abajo", "cada": 1},
+    "a": {"tipo": "viga"},
+    "b": {"tipo": "viga"},
+    "c": {"tipo": "viga"},
+    "d": {"tipo": "diana", "canal": "a"},
+    "i": {"tipo": "plataforma", "plato": "izq"},
+    "e": {"tipo": "plataforma", "plato": "der"}
+  }
+}

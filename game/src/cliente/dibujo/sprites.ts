@@ -128,6 +128,8 @@ const SUELTOS: Record<string, string[]> = {
   'lleva-salto': ['bbbbb.bbbbb..', 'vvvvv.vvvvv..', 'vvvvvvvvvvvv.', 'VVVVVVVVVVVV.'],
   'lleva-fuerza': ['.rrr.', 'rrrrr', 'rrrrr', '.RRR.'],
   'lleva-romper': ['.....oo.....', '...oooooo...', '.oobooooooo.', 'ooboooooooo.', 'OOOOOOOOOOOO'],
+  // El de las pelotas: baja por la nuca hasta donde sirve para pegarles.
+  'lleva-casco': ['.....oo.....', '...oooooo...', '.oobooooooo.', 'ooboooooooo.', 'oooooooooooo', 'oooOOOOOOOOO', 'ooo.........', 'ooo.........', 'OOO.........'],
   'lleva-techo': ['bbb......bbb', 'aaa......aaa', 'aaaaaaaaaaaa', '.AAAAAAAAAA.'],
   'lleva-planear': ['bb...', 'bbbb.', 'abbbb', '.abbb', '..aab'],
   'lleva-planear-abre': ['bbb........', 'bbbbbbbb...', 'abbbbbbbbbb', '.aabbbbbbbb', '...aa.aa.aa'],

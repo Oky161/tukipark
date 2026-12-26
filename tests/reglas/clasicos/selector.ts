@@ -19,3 +19,7 @@ prueba('cada nivel de "Clásicos" lleva en el selector el número de su archivo'
   assert.strictEqual(numeroDe(lista, 0), '1-1');
   assert.deepStrictEqual(mundosDe([{ mundo: 'Aparte', coleccion: 'clasicos' }], clasicos).slice(-1), ['Aparte']);
 });
+prueba('en "Clásicos" un nivel va en su lugar aunque falten los anteriores del mundo', () => {
+  const niveles = [3, 4].map((n) => ({ id: `clasico-12-${n}`, mundo: 'Mundo 12', coleccion: 'clasicos' }));
+  assert.deepStrictEqual(niveles.map((_, i) => numeroDe(niveles, i)), ['12-3', '12-4']);
+});

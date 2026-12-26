@@ -1,7 +1,7 @@
 // Selector de niveles de la sala: una colección, y de ella un mundo por vez, con miniaturas. Lo usa el host.
 import { pintarMiniatura } from '../dibujo/piezas/miniatura';
 import { sabenJugar } from '../../bots/cerebro';
-import { COLECCIONES, coleccionDe, mundosDe, numeroDe } from '../colecciones';
+import { COLECCIONES, coleccionDe, lugarDe, mundosDe, numeroDe } from '../colecciones';
 import { lienzoTuki } from '../dibujo/sprites';
 import { conBots, empezar, laSala, losNiveles, marcarNivel } from '../partida';
 import { abierto, ganados, hechos, practicas, siguiente } from '../progreso';
@@ -62,7 +62,9 @@ function verMundo(m: number): void {
   const suyos = niveles.flatMap((n, i) => (n.mundo === nombres[m] && n.coleccion === coleccion.id ? [i] : [])), libres = suyos.filter((i) => abierto(niveles, i, g, saben));
   // El que los bots no saben jugar sigue marcado: sumar uno no cambia lo que eligió el host.
   if (!suyos.includes(elegido) || (!saben && !libres.includes(elegido))) elegido = libres.find((i) => !g.has(niveles[i].id)) ?? libres[0] ?? -1;
-  const campaña = !niveles[suyos[0]]?.modo, faltan = Math.max(0, (coleccion.porMundo ?? 0) - suyos.length);
+  const campaña = !niveles[suyos[0]]?.modo;
+  // Cada nivel en su lugar, y "Próximamente" en los que faltan.
+  const lugares = suyos.map((i) => lugarDe(niveles, i)), faltan = Array.from({ length: coleccion.porMundo ?? 0 }, (_, k) => k + 1).filter((k) => !lugares.includes(k));
   visto = m;
   pintarColecciones();
   $('mundo').textContent = nombres[m];
@@ -84,7 +86,7 @@ function verMundo(m: number): void {
     b.disabled = !nombres[m + paso];
     b.onclick = () => verMundo(m + paso);
   }
-  $('niveles').replaceChildren(...suyos.map((i) => {
+  const botones = suyos.map((i) => {
     const b = document.createElement('button'), marca = marcas[niveles[i].id], libre = libres.includes(i), ganado = g.has(niveles[i].id), texto = document.createElement('span');
     const mejor = marca && ganado ? mejorDe(marca) : '';
     const sinBots = !!saben && !saben(niveles[i].id), motivo = sinBots ? 'Todavía no se juega con bots' : 'Se abre al ganar el anterior';
@@ -101,7 +103,9 @@ function verMundo(m: number): void {
     else if (practica.has(niveles[i].id)) { const c = lienzoPractica(); c.classList.add('medalla'); b.append(c); }
     b.onclick = () => { elegido = i; verMundo(m); };
     return b;
-  }), ...Array.from({ length: faltan }, (_, k) => porHacer(`${m + 1}-${suyos.length + k + 1}`)));
+  });
+  for (const k of faltan) botones.splice(k - 1, 0, porHacer(`${m + 1}-${k}`));
+  $('niveles').replaceChildren(...botones);
   $('elegido').textContent = !suyos.length ? 'Próximamente' : elegido < 0 ? 'Sin niveles con bots' : rotulo(elegido);
   $('pista').textContent = !suyos.length ? 'Este mundo todavía no está hecho.' : elegido < 0 ? 'Los bots todavía no saben jugar este mundo. Prueben otro o saquen a los bots.'
     : libres.includes(elegido) ? niveles[elegido].pista : 'Los bots todavía no saben jugar este nivel. Elegí otro o sacalos.';

@@ -6,7 +6,7 @@ Un archivo `levels/NN-nombre.json` con `nombre`, `pista` (se lee en la sala), `m
 - Cualquier otra letra se define en `objetos` y ocupa un rectángulo completo. Una letra por objeto. La excepción es `gravedad`: alcanza con marcar las esquinas, vale para todo el rectángulo que las encierra y adentro puede haber otras cosas; dos zonas no se pueden encimar.
 - Una `rampa` ocupa un rectángulo tan ancho como alto (empinada) o del doble de ancho (suave), con suelo en toda su base.
 - Cantidades: un número, `"mitad"`, `"todos"`, `"doble"`, `"resto"` (los que quedan sacando la mitad), `"cuarto"`, `"otros"` (todos menos uno), `"todos-2"` (con 2 no hay botón), `"sobran"` (los que no entran en la escalera de una lámpara con `crece`) o `"todos+1"` (para un ascensor que pide a todos y una caja); se ajustan a los jugadores presentes.
-- Un `boton` con `"modo": "suma"` agrega `segundos` al reloj y va sin `canal`; con `cuantos`, son varios en fila, todos del mismo ancho: hasta uno por casilla, así que su letra ocupa tantas casillas como botones; un `puente` sin `canal` lleva `prendido` y `apagado`. Con un `inicio`, parte del equipo arranca en otro lado. Con la regla `sinLampara` el mapa va sin `L` y con semillas.
+- Un `boton` con `"modo": "suma"` agrega `segundos` al reloj y va sin `canal`; con `cuantos`, son varios en fila, todos del mismo ancho: hasta uno por casilla, así que su letra ocupa tantas casillas como botones; un `puente` sin `canal` lleva `prendido` y `apagado`. Con un `inicio`, parte del equipo arranca en otro lado. Con la regla `sinLampara` el mapa va sin `L` y con semillas. El canal `lampara` no lleva botón: lo prende quien toma la lámpara. Un `viento` con `viaja` va con la `plataforma` justo debajo de la punta de donde sale el aire, y una `roja` ocupa sus casillas de arranque y se corre `dy`.
 - Un `simbolo` puede correr con `con` el inicio (`P`), la lámpara (`L`) o el portal (`G`) según cuántos juegan. Las `reglas` también aceptan `con`, para que una cambie con la cantidad.
 - En `levels/orden.json`, un mundo con `coleccion` (`clasicos` o `clasicos-2`) aparece en esa colección del selector. Va siempre como piloto: abierto, sin medallas ni logros. Qué se supuso en cada uno: `docs/clasicos/mundo-N.md`.
 - Un `puente` ocupa una sola fila. Para una pared que aparece con un botón, `compuerta` con `alReves`.
@@ -104,6 +104,14 @@ Al diseñar:
 - Un puente no puede compartir casilla con una calavera.
 - Los tiros atraviesan las pelotas: una pelota no tapa un cañón, una caja sí.
 - La revisión pide tantas pelotas como dianas haya: no se puede poner una diana de más para engañar.
+- Un lanzapelotas de costado va a la altura del cuerpo, sin nada en el medio: `"J": {"tipo": "lanza", "dir": "izq", "cada": 3, "vel": 5}`, con `"reglas": {"jarron": {"golpes": 3}}` y la `L` donde va el jarrón. Con `"arco": true`, dejar techo alto para los cabezazos.
+- Una balanza lleva un lanzapelotas hacia abajo, vigas (`{"tipo": "viga"}`), una diana y dos plataformas, una con `"plato": "izq"` y otra con `"plato": "der"`, con una casilla libre abajo y otra arriba. Cada letra es un rectángulo completo: dos vigas son dos letras.
+- Con `fronton` y `"camino": true` los ladrillos cierran el paso y no hace falta romperlos todos; con `"casco": true` solo se le pega con la mitad de arriba del cuerpo; con `"constante": true` la pelota no se acelera al pegarle.
+- Tantos ascensores con cartel como personajes: con `parejas`, dos. Las cajas van a dos casillas del ascensor y hace falta lugar libre arriba.
+- Con `"parejas": true` el nivel se piensa para dos y mide siempre igual: nada de `con`, `crece` ni cantidades que dependan de cuántos juegan (una caja para los dos lleva `"empuje": 2`). `cambia` va en lo que cierra cada tramo; hacen falta tres cambios para que lleguen a jugar ocho.
+- Un cubo que se cae y una muerte que reinicia van juntos: si no, sin cubos el nivel queda trabado. `"reaparecer": "piso"` sirve: el vacío devuelve y las púas reinician.
+- A oscuras (`"oscuro": "piezas"`) conviene un nivel de una pantalla, con cámara de sala: lo que no se ve se tantea.
+- Entre dos lugares donde uno espera y otro hace algo, menos de 23 casillas: la cámara frena al que se aleja más, también en el aire.
 - La velocidad de los cañones no baja a lo largo de la campaña: lo revisa una prueba.
 
 ## Con n no alcanza con n - 1

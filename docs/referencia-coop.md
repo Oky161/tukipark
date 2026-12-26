@@ -43,10 +43,10 @@ Las capturas están en `referencia-local/`, solo en la PC del proyecto: una plan
 | 7-4 | Barra que se gasta al moverse; se llevan a caballito para ahorrar | Recurso de todos | `energia` |
 | 8-1, 8-3 | Piezas que caen: cada uno tiene la suya y completan filas juntos | Cada uno tiene su pieza | `encastre` |
 | 8-2, 8-4 | Ladrillos de color: la pelota se devuelve con la cabeza; con 2 y con 4 hay cuatro pelotas | Varias pelotas a la vez | `pelota`, ladrillos |
-| 9-1 | Peloteo contra una pared: no puede tocar el piso | Turnarse los golpes | `pelota` |
-| 9-2 | Un laberinto de rampas que se inclina según dónde se paran los de abajo; la bolita va a la meta | Los dos lados de la balanza | balanza; es idea nueva |
-| 9-3 | Abrirse paso entre ladrillos de color; cada pelota rompe el suyo | Color propio | `pelota`, ladrillos con `dueno` |
-| 9-4 | Pasarse una pelota con la cabeza hasta el aro | Un pase por cabeza | `pelota` |
+| 9-1 | Un cañón tira una pelota derecha, a la altura del cuerpo: cada uno la salta para que llegue al jarrón, que se rompe y deja la llave | Que nadie la corte | cañón que tira pelotas y jarrón; faltan |
+| 9-2 | Tres rampas que se inclinan juntas según cuánto pesa cada lado de abajo; la bolita baja hasta un botón y aparece la llave | Los dos lados de la balanza | balanza; es idea nueva |
+| 9-3 | Abrirse paso entre columnas de ladrillos de cuatro colores, con una fila de pelotas quietas; cualquier pelota rompe cualquier color | Varias pelotas de reserva | `fronton`, ladrillos con `color` |
+| 9-4 | Sala grande con el cañón arriba: la pelota cae y la llevan a cabezazos hasta el jarrón, que deja la llave | Pasársela en fila | `pelota`, cañón y jarrón de 9-1 |
 | 10-1 | Cada botón cambia el camino o el tamaño del compañero, y él no lo ve venir | Uno aprieta para el otro | `tamano`, `puente` |
 | 10-2 | Dos ascensores que se mandan según la forma que muestra cada uno: hay que coincidir | Elegir a la vez | es idea nueva |
 | 10-3, 10-4 | A oscuras: solo se ven las cosas sueltas y los compañeros; el piso se adivina | Información repartida | `luz` |
@@ -54,8 +54,8 @@ Las capturas están en `referencia-local/`, solo en la PC del proyecto: una plan
 | 11-2 | Avanzar pegados: el de atrás empuja al que no puede frenar | Dos pegados | `mano`, `cuerda` |
 | 11-3 | Un globo o burbuja que se dispara para mover lo que no se alcanza | Uno dispara, otro usa | `poder` |
 | 11-4 | Botón con cuenta regresiva que aplana una rampa: uno corre con la llave antes de que vuelva | Reloj corto y dos lugares | `botón` con `modo: tiempo` |
-| 12-1 | Techos de púas a dos alturas: solo se pasa agachado o con el escudo del otro | Objetos distintos | `poder`, rayos |
-| 12-2 | Ventiladores: uno los sube en ascensor y otro planea hasta la llave | Papeles a la vez | `viento`, `ascensor` |
+| 12-1 | Dos rayos que cruzan a dos alturas y un solo escudo: quien lo lleva tapa a los demás; una caja y un taco cortan el bajo, y un botón hace saltar la caja | Papeles a la vez | `escudos`, rayos, `bloque` |
+| 12-2 | Ventiladores que estorban: suben todos apilados en un ascensor de una casilla hasta la llave, y al tomarla aparece un piso para volver | Apilarse | `viento`, `ascensor`, `puente` |
 | 12-3 | Naves por un túnel que se angosta, sin tocar | Todos o ninguno | `alas` |
 | 12-4 | Paseo final con un poco de todo y un último botón trampa | Suma de piezas | mezcla |
 

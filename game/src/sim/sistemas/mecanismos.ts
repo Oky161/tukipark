@@ -1,5 +1,5 @@
 // Botones y lo que activan: paredes, puentes, plataformas y ascensores. También los pisos frágiles.
-import { BAJA, LENTO, PISO_AUSENTE, PISO_AVISO, T } from '../constantes';
+import { BAJA, LAMPARA, LENTO, PISO_AUSENTE, PISO_AVISO, T } from '../constantes';
 import { peso, solapeX, toca } from '../geometria';
 import { cuerpos, libre, moviles } from './choques';
 import { prende } from './cuerpo';
@@ -24,7 +24,8 @@ export function mecanismos(w: Mundo): void {
     else if (!p.firme) { p.firme = true; p.huecos = estorban([...Array(p.w / T).keys()]); }
     else if (p.huecos.length) p.huecos = estorban(p.huecos);
   }
-  for (const p of w.plataformas) viajar(w, p);
+  // Los platos los mueve la balanza.
+  for (const p of w.plataformas) if (!p.plato) viajar(w, p);
   for (const a of w.ascensores) cargar(w, a);
   for (const p of w.pisos) romper(w, p);
 }
@@ -41,6 +42,7 @@ const ocupa = (w: Mundo, c: Caja): boolean => [...cuerpos(w), ...w.pelotas].some
 
 export function activo(w: Mundo, canal: string): boolean {
   if (!canal) return false;
+  if (canal === LAMPARA) return w.farol.de >= 0 || w.abierto;
   return w.botones.some((b) => b.canal === canal && b.activo) || w.dianas.some((d) => d.canal === canal && d.activo)
     || w.muros.some((m) => m.canal === canal && !w.ladrillos.some((l) => l.grupo === m.grupo))
     || (w.jefe !== null && prende(w.jefe, canal));
@@ -135,6 +137,7 @@ function correrA(w: Mundo, a: Ascensor, s: number, fin: number, vel = a.vel): vo
 }
 
 function cargar(w: Mundo, a: Ascensor): void {
+  if (a.cartel) return;
   // Las cajas cuentan como uno más, igual que en los botones.
   a.hay = pila(w, a).filter((m) => m.tipo === 'jugador' || m.tipo === 'bloque').reduce((t, m) => t + peso(m), 0);
   if (a.baja) {

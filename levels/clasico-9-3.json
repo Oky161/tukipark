@@ -1,0 +1,33 @@
+{
+  "nombre": "A cabezazos",
+  "pista": "Rompan las paredes a cabezazos y abran camino. Solo con el casco: en el cuerpo o en el piso, la pelota revienta.",
+  "reglas": {"pesa":true,"fronton":{"vel":5,"casco":true,"constante":true,"camino":true}},
+  "mapa": [
+    "####################################",
+    "#.............bcde..........lmn#####",
+    "#.............bcde..........lmn#####",
+    "#.............bcde..........lmn#####",
+    "#.............bcde..........lmn#####",
+    "#(.((.((.((.(.bcde...hhhh...lmn#####",
+    "#.............bcde...i..j...lmn....#",
+    "#.P...........bcde...iL.j...lmno...#",
+    "#aaaaaaaaaaaaabcdeffffffff.klmno.G.#",
+    "####################################"
+  ],
+  "objetos": {
+    "a": {"tipo": "ladrillo", "color": "azul"},
+    "b": {"tipo": "ladrillo", "color": "azul"},
+    "c": {"tipo": "ladrillo", "color": "rojo"},
+    "d": {"tipo": "ladrillo", "color": "amarillo"},
+    "e": {"tipo": "ladrillo", "color": "verde"},
+    "f": {"tipo": "ladrillo", "color": "verde"},
+    "h": {"tipo": "ladrillo", "color": "rojo"},
+    "i": {"tipo": "ladrillo", "color": "rojo"},
+    "j": {"tipo": "ladrillo", "color": "rojo"},
+    "k": {"tipo": "ladrillo", "color": "verde"},
+    "l": {"tipo": "ladrillo", "color": "verde"},
+    "m": {"tipo": "ladrillo", "color": "amarillo"},
+    "n": {"tipo": "ladrillo", "color": "rojo"},
+    "o": {"tipo": "ladrillo", "color": "azul"}
+  }
+}

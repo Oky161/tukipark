@@ -1,8 +1,9 @@
 // Revisa el formato de un nivel. Cada función mira una familia y anota los problemas que encuentra.
-import { ANCHO_VISTA, ARCO, CARRO, LADRILLOS, MUESTRAS, PINTABLES, PODERES, SOLIDOS, T, TAMANOS } from './constantes';
+import { ANCHO_VISTA, ARCO, CARRO, LADRILLOS, LAMPARA, MUESTRAS, PINTABLES, PODERES, SOLIDOS, T, TAMANOS } from './constantes';
 import { cambia, conCuantos, crecer, enFase, jefeDe } from './fases';
 import { toca } from './geometria';
 import { canalesDe } from './sistemas/cuerpo';
+import { FIGURAS } from './sistemas/figuras';
 import { escalar, invertible, soportesDe } from './nivel';
 import { revisarJefe } from './validar-jefe';
 import type { Caja, Nivel, Objeto } from './tipos';
@@ -11,8 +12,8 @@ import type { Caja, Nivel, Objeto } from './tipos';
 const FIJOS = `${SOLIDOS}.PLG^S~*%!$&?)(@_=-+`;
 const REGLAS = ['relevo', 'cuerda', 'tiempo', 'relojes', 'semaforo', 'oscuro', 'gravedad', 'niebla', 'compartido', 'reaparecer', 'camara', 'mano', 'energia',
   'turnos', 'escondido', 'vuelo', 'oleada', 'duelo', 'pelotas', 'encastre', 'girar', 'campana', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa',
-  'sinLampara', 'naves', 'escudos', 'cronometros', 'fronton', 'frena', 'empujaEnAire', 'recarga', 'ladron', 'chocan'];
-const SI_O_NO = ['compartido', 'reaparecer', 'escondido', 'vuelo', 'duelo', 'pelotas', 'girar', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa', 'sinLampara', 'naves', 'frena', 'empujaEnAire', 'ladron', 'chocan'];
+  'sinLampara', 'naves', 'escudos', 'cronometros', 'fronton', 'frena', 'empujaEnAire', 'recarga', 'ladron', 'chocan', 'jarron', 'parejas', 'ocultas'];
+const SI_O_NO = ['compartido', 'reaparecer', 'escondido', 'vuelo', 'duelo', 'pelotas', 'girar', 'enFila', 'sinVuelta', 'lanzaCajas', 'mece', 'pesa', 'sinLampara', 'naves', 'frena', 'empujaEnAire', 'ladron', 'chocan', 'parejas', 'ocultas'];
 const CANTIDADES = ['todos', 'mitad', 'doble', 'resto', 'cuarto', 'otros', 'sobran', 'todos-2', 'todos+1'];
 /** Lo más ancho que se ve bien entero, en casillas. */
 const SALA = 50;
@@ -78,7 +79,7 @@ function revisarAlturas({ mapa, crece }: Nivel): string[] {
 function revisar(n: Nivel): string[] {
   const objetos = Object.values(n.objetos);
   const r: Revision = { n, e: [], texto: n.mapa.join(''), objetos, de: (t) => objetos.filter((o) => o.tipo === t), zonas: [], invertidas: [], rampas: [] };
-  for (const revisar of [revisarMapa, revisarObjetos, revisarReglas, revisarCamara, revisarHabilidades, revisarVehiculo, revisarGravedad,
+  for (const revisar of [revisarMapa, revisarObjetos, revisarReglas, revisarParejas, revisarCamara, revisarHabilidades, revisarVehiculo, revisarGravedad,
     revisarSemillas, revisarPelotas, revisarEncastre]) revisar(r);
   if (n.reglas?.reaparecer === 'piso' && (r.texto.includes('!') || r.de('vehiculo').length)) r.e.push('reaparecer en el último piso no lleva puntos de control ni vehículo');
   if (r.texto.includes('!') && !n.reglas?.reaparecer) r.e.push('hay puntos de control pero falta la regla reaparecer');
@@ -112,7 +113,7 @@ function revisarObjetos(r: Revision): void {
       const problema = revisarPieza(r, o, { x, y, w: new Set(xs).size, h: new Set(ys).size }, [...new Set(xs)], z.w * z.h);
       for (const p of problema) e.push(`${letra} ${p}`);
     }
-    if (!activa(o) && 'canal' in o && !enCiclo(o) && !r.objetos.some((b) => activa(b) && (('canal' in b && b.canal === o.canal) || (b.tipo === 'jefe' && (b.calma === o.canal || canalesDe(b).includes(o.canal)))))) e.push(`${letra} no tiene botón en su canal`);
+    if (!activa(o) && 'canal' in o && !(o.canal === LAMPARA && n.mapa.some((f) => f.includes('L'))) && !enCiclo(o) && !r.objetos.some((b) => activa(b) && (('canal' in b && b.canal === o.canal) || (b.tipo === 'jefe' && (b.calma === o.canal || canalesDe(b).includes(o.canal)))))) e.push(`${letra} no tiene botón en su canal`);
   }
 }
 
@@ -141,14 +142,31 @@ function revisarPieza({ n, rampas }: Revision, o: Objeto, z: Caja, columnas: num
       return [...si(z.h !== 1, 'tiene que ir en una sola fila'), ...si(o.falta !== undefined && (!o.extiende || !(o.falta > 0 && o.falta <= z.w)), 'necesita extiende, y falta mayor que 0 y no más que su ancho')];
     case 'bloque': return [...si(!!o.mide && (!!o.entera || !o.mide.every((v) => Number.isInteger(v) && v >= 6 && v <= 4 * T)), `necesita mide de 6 a ${4 * T} píxeles, y no va con entera`),
       ...si(!!o.corre && (!o.mide || !o.corre.every((v) => Number.isInteger(v) && Math.abs(v) <= 4 * T)), 'corre va con mide, en píxeles enteros'),
-      ...si(o.peso !== undefined && !(o.peso >= 1 && o.peso <= 5), 'necesita peso de 1 a 5')];
-    case 'ascensor': return [...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1'), ...si(o.regreso !== undefined && (!!o.baja || !(o.regreso > 0 && o.regreso <= 1)), 'necesita regreso mayor que 0 y hasta 1, y no va con baja')];
-    case 'plataforma': return [...si(!o.dx === !o.dy, 'necesita dx o dy, uno solo'), ...si(!!o.pared && (!o.dx || z.w !== 1), 'con pared va de costado y en una sola columna'), ...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1')];
+      ...si(o.peso !== undefined && !(o.peso >= 1 && o.peso <= 5), 'necesita peso de 1 a 5'),
+      ...si(o.salta !== undefined && !Object.values(n.objetos).some((q) => activa(q) && 'canal' in q && q.canal === o.salta), 'no tiene botón en el canal que la hace saltar')];
+    case 'ascensor': return [...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1'), ...si(o.regreso !== undefined && (!!o.baja || !(o.regreso > 0 && o.regreso <= 1)), 'necesita regreso mayor que 0 y hasta 1, y no va con baja'),
+      ...si(o.figuras !== undefined && !(Array.isArray(o.figuras) && o.figuras.length > 0 && o.figuras.every((q) => q === 'azar' || (Array.isArray(q) && q.length > 1 && q.includes('flecha') && q.every((x) => x in FIGURAS)))), 'necesita figuras: por cada piso, azar o una lista con flecha y alguna otra'),
+      ...si(!!o.figuras && (!!o.baja || !!o.traba || !!o.cajas), 'con figuras no va con baja, traba ni cajas')];
+    case 'roja': return [...si(!Number.isInteger(o.dy) || !o.dy, 'necesita dy, en casillas enteras'), ...si(!(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1'),
+      ...si(!n.reglas?.naves || typeof n.reglas.camara !== 'object' || !n.reglas.camara.parejo, 'se mueve solo con la regla naves y una cámara pareja')];
+    case 'cubo': return si(o.cae !== undefined && !(o.cae > 0), 'necesita cae mayor que 0');
+    case 'plataforma': return [...si(!o.plato && !o.dx === !o.dy, 'necesita dx o dy, uno solo'),
+      ...si(!!o.plato && (!['izq', 'der'].includes(o.plato) || !!(o.dx || o.dy || o.canal || o.pared)), 'necesita plato izq o der, sin dx, dy, canal ni pared'), ...si(!!o.pared && (!o.dx || z.w !== 1), 'con pared va de costado y en una sola columna'),
+      ...si(o.columna !== undefined && (!o.dy || !!o.pared || !!o.plato || !(o.columna >= 0 && o.columna < T)), 'con columna va de arriba abajo, y le faltan de 0 a 15 píxeles'), ...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1')];
+    case 'lanza': return si(area !== 1 || !['izq', 'der', 'abajo'].includes(o.dir) || !(o.cada > 0) || (o.dir === 'abajo' ? !!(o.vel || o.arco) : !(o.vel! > 0 && o.vel! <= 12)),
+      'tiene que ocupar una casilla, con dir y cada > 0; de costado, además, vel hasta 12');
+    case 'viga': return si(z.h !== 1 || z.w < 3, 'tiene que ocupar una sola fila, de tres casillas o más');
     case 'canon': return [...si(area !== 1 || !(o.cada > 0), 'tiene que ocupar una casilla y tener cada > 0'),
       ...si(o.vel !== undefined && !(o.vel >= 0.5 && o.vel <= 3), 'necesita vel de 0.5 a 3')];
+    case 'viento': { // el ventilador, en la punta de donde sale el aire
+      const x = o.dir === 'izq' ? z.x + z.w - 1 : z.x, p = n.objetos[n.mapa[z.y + z.h]?.[x] ?? ''];
+      return [...si((!!o.macizo || !!o.viaja) && o.dir === 'arriba', 'con macizo o viaja sopla de costado'), ...si(!!o.macizo && !!o.viaja, 'lleva macizo o viaja, no los dos'),
+        ...si(!!o.viaja && !(p?.tipo === 'plataforma' && p.dy), 'para viajar necesita, justo abajo del ventilador, una plataforma que suba o baje')];
+    }
     case 'rayo': return [
       ...si(o.cada !== undefined && !(Number.isInteger(o.cada) && o.cada >= 1 && !!n.reglas?.escudos), 'necesita cada entero, desde 1, y la regla escudos'),
       ...si(o.desde !== undefined && !['izq', 'der'].includes(o.desde), 'necesita desde: izq o der'),
+      ...si(o.alza !== undefined && !(Number.isInteger(o.alza) && o.alza >= 1 && o.alza <= 4 && z.h < z.w), 'necesita alza de 1 a 4, y va acostado'),
       ...si(!o.canal && !o.apagado && z.h >= z.w && !n.reglas?.escudos, 'necesita apagado o canal: si no, nunca se puede cruzar'),
       ...si((o.cada ? columnas.filter((x) => (x - z.x) % o.cada! === 0).map((x) => ({ ...z, x, w: 1 })) : [z]).some((q) => soportesDe(n, q).includes(null)), 'tiene una punta en el aire: tiene que llegar al suelo, al techo o a una pared')];
     case 'tamano': return si(!TAMANOS[o.a], 'tiene un tamaño desconocido');
@@ -169,7 +187,7 @@ function revisarPieza({ n, rampas }: Revision, o: Objeto, z: Caja, columnas: num
       return si(!['izq', 'der'].includes(o.dir) || !(o.largo >= 2 && o.largo <= 12) || !(alto >= 1 && alto <= 6) || z.h !== 1,
         'necesita dir, largo de 2 a 12, alto de 1 a 6 y una sola fila');
     }
-    case 'resorte': return si(!(o.sube >= 1 && o.sube <= 6.5) || z.h !== 1, 'necesita sube, de 1 a 6.5 casillas, y una sola fila');
+    case 'resorte': return si(!(o.sube >= 1 && o.sube <= 8) || z.h !== 1, 'necesita sube, de 1 a 8 casillas, y una sola fila');
     case 'poder': return si(!PODERES.includes(o.da) || z.h !== 1 || (o.cuantos !== undefined && !esCantidad(o.cuantos)),
       `necesita da (${PODERES.join(', ')}), una sola fila y cuantos válido`);
     case 'vehiculo': return si(z.w !== CARRO.w || z.h !== CARRO.h, `tiene que medir ${CARRO.w} por ${CARRO.h}`);
@@ -193,12 +211,14 @@ function numerosDe(regla: string, v: any): unknown[] {
     case 'oleada': return [v.cada, v.vel, v.hueco ?? 1];
     case 'encastre': return [v?.cada, v?.meta ?? 1, v?.apura || 1];
     // Puede no haber de un lado, pero alguno tiene que haber.
-    case 'escudos': return [v?.frente, v?.arriba].every((x) => Number.isInteger(x) && x >= 0) ? [v.frente + v.arriba] : [0];
+    case 'escudos': return [v?.frente, v?.arriba].every((x) => Number.isInteger(x) && x >= 0) && [undefined, 'izq'].includes(v.lado) ? [v.frente + v.arriba] : [0];
     case 'fronton': return [v?.vel];
+    case 'jarron': return [Number.isInteger(v?.golpes) ? v.golpes : 0];
     case 'cronometros': return [v?.desde, v?.margen];
     case 'campana': return [];
     case 'relevo': return [v?.saltos, ...Object.values(v?.suben ?? {})];
     case 'niebla': return [v === 'persigue' ? 1 : v];
+    case 'oscuro': return [v === 'piezas' ? 1 : v];
     default: return SI_O_NO.includes(regla) ? [] : [v];
   }
 }
@@ -227,6 +247,18 @@ function revisarReglas({ n, e }: Revision): void {
   }
 }
 
+/** Lo que se lleva bien con dos personajes que cambian de dueño. */
+const CON_PAREJAS = ['parejas', 'ocultas', 'pesa', 'reaparecer', 'camara', 'oscuro', 'tiempo', 'gravedad'];
+function revisarParejas({ n, e }: Revision): void {
+  const objetos = Object.values(n.objetos), reglas = n.reglas ?? {};
+  if (!reglas.parejas) { if (objetos.some((o) => 'cambia' in o)) e.push('cambia necesita la regla parejas'); return; }
+  if (reglas.parejas !== true && reglas.parejas !== 'lampara') e.push('parejas es true o "lampara"');
+  const no = Object.keys(reglas).filter((r) => !CON_PAREJAS.includes(r));
+  if (no.length || n.modo) e.push(`parejas no se combina con ${no.join(', ') || n.modo}`);
+  if (objetos.some((o) => ['vehiculo', 'poder', 'jefe'].includes(o.tipo) || ('dueno' in o && o.dueno))) e.push('parejas no se combina con vehículo, habilidades, jefe ni piezas con dueño');
+  if (objetos.some((o) => o.tipo === 'bloque' && o.cambia !== undefined && !(o.cambia > 0))) e.push('en una caja, cambia es cuántas casillas hay que correrla');
+}
+
 function revisarCamara({ n, e }: Revision): void {
   const { niebla, reaparecer, camara, oscuro } = n.reglas ?? {};
   if (niebla && reaparecer) e.push('con niebla no se puede reaparecer: el punto de control queda tapado');
@@ -234,7 +266,7 @@ function revisarCamara({ n, e }: Revision): void {
   if (Object.values(n.objetos).some((o) => o.tipo === 'bloque' && o.cae) && !n.reglas?.naves) e.push('la caja con cae es para las naves: sin ellas ya cae sola');
   if (typeof camara === 'object' && oscuro) e.push('la cámara que avanza no se combina con oscuro');
   if (camara === 'sala' && Math.max(n.mapa[0].length, n.mapa.length * 16 / 9) > SALA) e.push(`con la cámara sala el nivel entra entero en pantalla: hasta ${SALA} casillas de ancho y ${Math.floor(SALA * 9 / 16)} de alto`);
-  if (oscuro && camara) e.push('a oscuras la cámara siempre es propia');
+  if (oscuro && oscuro !== 'piezas' && camara) e.push('a oscuras la cámara siempre es propia');
   if (reaparecer && !['siempre', 'posta'].includes(String(reaparecer)) && !n.mapa[n.mapa.length - 1].includes('.'))
     e.push('con reaparecer tiene que haber algún pozo sin fondo: es la única muerte que deja volver');
 }
@@ -277,8 +309,14 @@ function revisarSemillas({ n, e, texto, de }: Revision): void {
 function revisarPelotas({ n, e, texto, objetos }: Revision): void {
   const { pelotas: cuantas, duelo, tiempo } = n.reglas ?? {}, hay = texto.split('(').length - 1;
   const sirve = duelo === 'territorio' || objetos.some((o) => o.tipo === 'diana' || o.tipo === 'ladrillo');
+  const lanzas = objetos.filter((o) => o.tipo === 'lanza') as Extract<Objeto, { tipo: 'lanza' }>[], suelta = lanzas.some((o) => o.dir === 'abajo');
+  const platos = objetos.filter((o) => o.tipo === 'plataforma' && o.plato).length, vigas = objetos.some((o) => o.tipo === 'viga');
+  if (suelta !== vigas || vigas !== platos > 0 || platos % 2 || (suelta && (hay > 0 || lanzas.length > 1 || !objetos.some((o) => o.tipo === 'diana'))))
+    e.push('la balanza lleva vigas, dos platos, una diana y un solo lanzapelotas hacia abajo, sin pelotas sueltas');
+  if (!!n.reglas?.jarron !== lanzas.some((o) => o.dir !== 'abajo')) e.push('el jarrón y los lanzapelotas de costado van juntos');
+  if (n.reglas?.jarron && !texto.includes('L')) e.push('el jarrón guarda la lámpara: hace falta L');
   // Las del jefe se revisan con él.
-  if (hay > 0 !== sirve && !objetos.some((o) => o.tipo === 'jefe')) e.push('las pelotas van con dianas, ladrillos o el duelo de territorio');
+  if (!suelta && hay > 0 !== sirve && !objetos.some((o) => o.tipo === 'jefe')) e.push('las pelotas van con dianas, ladrillos o el duelo de territorio');
   if (n.reglas?.fronton) {
     const no = ['compartido', 'duelo', 'escondido', 'sinLampara', 'gravedad', 'girar', 'vuelo'];
     if (no.some((r) => r in n.reglas!) || n.modo || objetos.some((o) => o.tipo === 'jefe' || o.tipo === 'diana' || (o.tipo === 'ladrillo' && o.vuelve))) e.push('fronton va con pelotas y ladrillos que no vuelven, y no se combina con jefe, diana, ' + no.join(', '));
@@ -289,7 +327,7 @@ function revisarPelotas({ n, e, texto, objetos }: Revision): void {
     e.push(`el duelo de territorio pide la regla tiempo y hasta ${PINTABLES} casillas de suelo`);
   for (let k = 2; k <= 8; k++) {
     const piden = objetos.reduce((t, o) => t + (o.tipo === 'diana' ? escalar(o.pide ?? 1, k) : 0), 0);
-    if (piden > Math.min(hay, cuantas ? escalar(cuantas, k) : hay)) { e.push(`con ${k} jugadores faltan pelotas para las dianas`); break; }
+    if (!suelta && piden > Math.min(hay, cuantas ? escalar(cuantas, k) : hay)) { e.push(`con ${k} jugadores faltan pelotas para las dianas`); break; }
   }
 }
 

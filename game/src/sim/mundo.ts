@@ -9,6 +9,7 @@ import { enFase } from './fases';
 import { sacarFoto } from './foto';
 import { moverJugadores } from './jugador';
 import { empujarBloques } from './sistemas/bloques';
+import { balancear } from './sistemas/balanza';
 import { aflojar, avanzarCamara } from './sistemas/camara';
 import { enJuego } from './sistemas/choques';
 import { moverBrotes } from './sistemas/brote';
@@ -18,8 +19,13 @@ import { orientar } from './sistemas/gravedad';
 import { llevarEscudos, moverPoderes } from './sistemas/habilidades';
 import { llevarFarol, moverVidrio, pasarFarol, robarFarol } from './sistemas/farol';
 import { empezarFase } from './sistemas/cambio-fase';
+import { soltarCubos } from './sistemas/cubos';
 import { cronometrar } from './sistemas/cronometros';
 import { contarPisadas, moverJefe } from './sistemas/jefe';
+import { saltarCajas } from './sistemas/saltitos';
+import { moverRojas } from './sistemas/rojas';
+import { pasarFiguras } from './sistemas/figuras';
+import { cambiarMando } from './sistemas/parejas';
 import { mecanismos } from './sistemas/mecanismos';
 import { medir } from './sistemas/medidas';
 import { peligros } from './sistemas/peligros';
@@ -28,8 +34,8 @@ import { encastrar, niebla, prohibidoApretado, repartir, senal, terminar } from 
 import { revivir } from './sistemas/reaparecer';
 import { manejar } from './sistemas/vehiculo';
 import type {
-  Ascensor, Bicho, Bloque, Boton, Brote, Caja, Canon, Compuerta, Cronometro, Da, Diana, Dormido, Escudo, Fantasma, Fase, Foto, Impulsor, Jefe, Jugador, Ladrillo, Medida, Nivel, Pelota, Piso, Planta,
-  Plataforma, Poder, Puente, Rampa, Rayo, Reglas, Roca, Tamano, Tiro, Vehiculo, Vidrio, Viento, Zona,
+  Ascensor, Bicho, Bloque, Bola, Boton, Brote, Caja, Canon, Compuerta, Cronometro, Cubo, Da, Diana, Dormido, Escudo, Estallido, Fantasma, Fase, Foto, Impulsor, Jarron, Jefe, Jugador, Ladrillo, Lanza, Medida, Nivel, Pelota, Piso, Planta,
+  Plataforma, Poder, Puente, Rampa, Rayo, Reglas, Resorte, Roca, Roja, Tamano, Tiro, Vehiculo, Vidrio, Viento, Zona,
 } from './tipos';
 
 export { ACCION, BAJAR, DER, IZQ, SALTAR, TECLAS } from './teclas';
@@ -54,6 +60,12 @@ export class Mundo {
   fase: Fase = 'jugando';
   /** Pasos desde que empezó el nivel, contando los intentos anteriores si se volvió a una fase. */
   tick = 0;
+  /** Con `parejas`: todos los que juegan, y cuántas partes le tocaron a cada uno. */
+  gente: { id: number; partes: number }[] = [];
+  /** Con `parejas`: los cambios que esperan su momento, en qué paso fue el último y quiénes tocaron algo desde entonces. */
+  cambios = { faltan: 0, ultimo: 0, tocaron: new Set<number>() };
+  /** Con `parejas`: si ya tomaron la lámpara. */
+  tomada = false;
   /** Las teclas de cada uno en este paso, ya repartidas. */
   entradas = new Map<number, number>();
 
@@ -69,12 +81,15 @@ export class Mundo {
   compuertas: Compuerta[] = [];
   puentes: Puente[] = [];
   pisos: Piso[] = [];
+  cubos: Cubo[] = [];
+  /** Los ascensores con cartel van juntos: en qué piso están y si se están cayendo. */
+  tanda = { piso: 0, cae: false };
   readonly rampas: Rampa[];
   medios: Caja[] = [];
   /** Pisos que se traspasan desde abajo: solo frenan a quien cae sobre ellos. */
   pasables: Caja[] = [];
   /** `vy`: a cuánto despide. */
-  resortes: (Caja & { s: number; vy: number })[] = [];
+  resortes: Resorte[] = [];
   impulsores: Impulsor[] = [];
 
   // Peligros.
@@ -93,7 +108,7 @@ export class Mundo {
   rayos: Rayo[] = [];
   rocas: Roca[] = [];
   /** Paredes rojas: matan a quien las toca y frenan a las cajas. */
-  rojas: Caja[] = [];
+  rojas: Roja[] = [];
   jefe: Jefe | null = null;
   /** Paso en el que sale el próximo obstáculo de la oleada. */
   lanzadas = 0;
@@ -142,6 +157,17 @@ export class Mundo {
   /** Grupos de ladrillos que activan un canal al romperse todos. */
   muros: { grupo: string; canal: string }[] = [];
   pintadas = new Map<number, number>();
+  /** Las de los lanzapelotas, y cuántas salieron: numera a la que sigue. */
+  lanzas: Lanza[] = [];
+  bolas: Bola[] = [];
+  salidas = 0;
+  jarron: Jarron | null = null;
+  /** Las vigas de la balanza y cuántos grados están inclinadas. */
+  vigas: Caja[] = [];
+  inclina = 0;
+  /** Las que reventaron hace poco, y cuántas van. */
+  estallidos: Estallido[] = [];
+  estallaron = 0;
 
   // Lámpara, portal y puntos de control. Fuera del mapa: los modos con puntaje no tienen lámpara ni portal.
   farol = { x: -999, y: -999, de: -1 };
@@ -195,7 +221,7 @@ export class Mundo {
   corrido = new Map<Caja, { x: number; y: number }>();
 
   constructor(private entero: Nivel, ids: number[], private azar = 1, readonly desde: Desde = { fase: 1, tick: 0 }) {
-    const nivel = this.nivel = enFase(entero, desde.fase, ids.length);
+    const nivel = this.nivel = enFase(entero, desde.fase, entero.reglas?.parejas ? Math.min(2, ids.length) : ids.length);
     this.tick = desde.tick;
     this.ancho = nivel.mapa[0].length * T;
     this.alto = nivel.mapa.length * T;
@@ -255,8 +281,13 @@ export class Mundo {
     if (this.reglas.semaforo?.todo) for (const j of this.jugadores) this.antes.set(j.id, { x: j.x, y: j.y });
     revivir(this);
     avanzarCamara(this);
+    moverRojas(this);
     aflojar(this);
     mecanismos(this);
+    saltarCajas(this);
+    pasarFiguras(this);
+    soltarCubos(this);
+    balancear(this);
     cronometrar(this);
     medir(this);
     moverVidrio(this);
@@ -279,6 +310,7 @@ export class Mundo {
     llevarFarol(this);
     cansar(this);
     dormir(this);
+    cambiarMando(this);
     terminar(this);
   }
 }

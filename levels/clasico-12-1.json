@@ -1,0 +1,25 @@
+{
+  "nombre": "De a uno y tapados",
+  "pista": "El escudo tapa siempre el mismo lado. Quien lo lleva abre el camino, y los demás pasan pegados del otro.",
+  "reglas": {"pesa": true, "escudos": {"frente": 1, "arriba": 0, "lado": "izq"}},
+  "mapa": [
+    "#...............................#",
+    "#...............................#",
+    "#...............................#",
+    "#.....................L.........#",
+    "#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#",
+    "#...............................#",
+    "#................c..............#",
+    "#rrrrrrrrrrrrrrrrrrrrr#..G......#",
+    "#...............#################",
+    "#.b..P..........#################",
+    "#################################",
+    "#################################"
+  ],
+  "objetos": {
+    "a": {"tipo": "rayo", "desde": "izq"},
+    "r": {"tipo": "rayo", "desde": "izq", "alza": 4},
+    "b": {"tipo": "boton", "canal": "salto", "requiere": 1, "modo": "mantener"},
+    "c": {"tipo": "bloque", "empuje": 1, "mide": [16, 16], "corre": [0, 16], "salta": "salto"}
+  }
+}

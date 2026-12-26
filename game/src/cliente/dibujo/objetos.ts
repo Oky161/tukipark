@@ -1,6 +1,7 @@
 // Lo que se junta o se busca: portal, semillas, relojes, escudos, habilidades sueltas y banderines.
 import { T } from '../../sim/mundo';
 import type { Cuadro } from './cuadro';
+import { ASOMA } from '../../sim/sistemas/escudos';
 import { cara, Suaves } from './marcas';
 import { ARBOL, HOJA, hueco, MAX_HUECOS, pintarArbol, pintarBandera, pintarCartelSemilla, pintarHoja, pintarHueco, pintarRelleno, RELLENO } from './piezas/fondo';
 import { TONOS } from './sprites';
@@ -92,7 +93,7 @@ export function poderes({ f, im, ahora }: Cuadro): void {
 }
 
 /** Flotando o, si alguien lo lleva, adelante suyo. */
-export function escudos({ a, f, mezcla, im, ahora }: Cuadro): void {
+export function escudos({ a, f, mezcla, im, ahora, nivel }: Cuadro): void {
   for (const e of f.escudos) {
     const j = f.js.find((q) => q.id === e.de);
     if (!j) { im.figura('escudo', e.x + 1, e.y - 2 + Math.round(Math.sin(ahora / 260))); continue; }
@@ -103,6 +104,8 @@ export function escudos({ a, f, mezcla, im, ahora }: Cuadro): void {
       im.figura('escudo', mezcla(p.x, j.x) + j.w / 2, mezcla(p.y, j.y) + (j.s > 0 ? -2 : j.h + 2)).setOrigin(0.5).setAngle(j.s > 0 ? -90 : 90).setDepth(3);
       continue;
     }
+    // El que no gira va siempre a la izquierda, y pasa la cabeza.
+    if (nivel.reglas?.escudos?.lado) { im.figura('escudo', mezcla(p.x, j.x) - 4, mezcla(p.y, j.y) - ASOMA, true).setScale(1, (j.h + ASOMA) / 16).setDepth(3); continue; }
     im.figura('escudo', mezcla(p.x, j.x) + (j.dir > 0 ? j.w - 1 : -4), mezcla(p.y, j.y) - (j.s > 0 ? 2 : 0), j.dir < 0).setFlipY(j.s < 0).setDepth(3);
   }
 }

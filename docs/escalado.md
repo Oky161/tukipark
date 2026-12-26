@@ -59,10 +59,10 @@ Acá no hay video de seis. Lo que pide a todos con 2 y con 4 se toma como "todos
 | 8-2 | 3 filas de ladrillos y 4 pelotas | Igual | No cambia |
 | 8-3 | Como 8-1, cada vez más rápido | Igual, con cuatro piezas | Una pieza por persona |
 | 8-4 | 4 filas, 4 pelotas, dos cubos fijos y dos ladrillos especiales | Igual | No cambia |
-| 9-1 | Peloteo hasta la meta de la izquierda, con una pelota | Igual, repartidos en fila | No cambia |
+| 9-1 | Un cañón tira pelotas a la altura del cuerpo: se saltan para que lleguen al jarrón de la izquierda | Igual, saltando en ola | No cambia |
 | 9-2 | Laberinto de tres rampas; uno en cada balanza | Igual; dos y dos | No cambia; se reparten |
 | 9-3 | Paredes y pisos de cuatro colores, pelotas de reserva arriba | Igual: los mismos cuatro colores | Los colores no son uno por persona |
-| 9-4 | Pelota de cabeza hasta el aro de abajo a la izquierda | Igual, pasándosela en fila | No cambia |
+| 9-4 | Un cañón tira pelotas en arco, que se llevan de cabeza hasta el jarrón de abajo a la izquierda | Igual, pasándosela en fila | No cambia |
 | 11-1 | Mano que agarra y lanza; pozo de 3 | Lo mismo; pozo de 3,5 (?). Se lanza desde arriba de una torre; cruza uno con la llave y trae al resto | El pozo crece muy poco |
 | 11-2 | Pegados en fila sobre un pozo de 1, bajo un techo bajo | Igual, los cuatro pegados | No cambia |
 | 11-3 | Tres cubos que se fijan con un disparo, una caja, columna alta y llave colgada | Igual; uno se queda arriba ayudando | No cambia |

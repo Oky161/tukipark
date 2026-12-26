@@ -53,10 +53,10 @@ Las reglas están en `docs/decisiones.md` y lo que se supuso para 3 a 8, en `doc
 - [x] Tercera ronda de observaciones, mundos 5 a 8, y la cámara que llega hasta el borde de la pantalla en todos los niveles (1.15.0)
 - [ ] Que el usuario pruebe de nuevo lo último corregido: 5-1, 5-3, 6-1, 6-2, 7-1 a 7-4, 8-2 a 8-4 y el borde de la cámara
 - [x] Mundos 9 a 12 de "Clásicos", con bots (1.16.0)
-- [ ] Que el usuario pruebe los mundos 9 a 12: el 9 y el 10, ya corregidos; el 11 y el 12, por primera vez enteros
+- [ ] Que el usuario pruebe los mundos 9 a 12: el 9 y el 10, ya corregidos; el 12, por primera vez entero; el 11, con las correcciones que pidió (1.16.1)
 - [x] Mecánica nueva de 4-3, sumar cronómetros (1.14.3); se prueba con los mundos 1 a 5
 - [x] Las dos mecánicas nuevas que faltaban, con sus niveles: 9-2 y 10-2 (1.16.0). El análisis sumó otras, también hechas: cañón y jarrón (9-1 y 9-4), cubos que caen y oscuridad por piezas (10), dos manos distintas (11) y las chicas del 12
-- [ ] Gran parte de "Clásicos 2". Arrancó el 2026-12-26: capturas de seis videos (dos jugadores y grupo) y un chat por mundo. Los quince análisis están terminados en la copia `clasicos-2`. El usuario aprobó el orden de construcción, en seis lotes; los mundos 11 y 12 de "Clásicos" ya terminaron, así que el lote 1 puede arrancar. Estado: `docs/clasicos-2/estado.md` de esa copia
+- [ ] Gran parte de "Clásicos 2". Arrancó el 2026-12-26: capturas de seis videos (dos jugadores y grupo) y un chat por mundo. Los quince análisis están terminados en la copia `clasicos-2`. El usuario aprobó el orden de construcción, en seis lotes; los mundos 11 y 12 de "Clásicos" ya terminaron. El lote 1 arrancó el 2026-12-26: un chat hace primero las piezas compartidas y los índices en la copia `clasicos-2-piezas`, con el motor reservado; después salen sus once niveles, hasta tres mundos a la vez. Estado: `docs/clasicos-2/estado.md` de esa copia
 
 ## Trabajo en paralelo
 
@@ -316,6 +316,7 @@ Números al 2026-12-25, con la 1.14.5.
 | 1.14.5 | 25/12 | Mundos 6, 7 y 8 de "Clásicos", con bots, y personajes más lisos |
 | 1.15.0 | 26/12 | Rueda de gestos y textos, onda para señalar, modo oscuro y tercera ronda de correcciones de "Clásicos" |
 | 1.16.0 | 26/12 | Mundos 9 a 12 de "Clásicos", con bots, y configuración más compacta |
+| 1.16.1 | 26/12 | Correcciones del mundo 11 de "Clásicos" después de probarlo |
 
 ## Lo que hoy está descartado
 

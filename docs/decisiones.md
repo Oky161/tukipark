@@ -673,6 +673,13 @@ Mundo 11:
 - **Aspiradora (11-2 y 11-4):** sostiene a un compañero en el aire mientras se mantiene Acción. Al soltar, cae.
 - **Plataforma de 11-4 con 5 a 8:** más ancha, de unas 2,3 a unas 4 casillas, en pilas de dos.
 - **Cubos blancos de 11-3:** la pieza `cubo` que hace el mundo 10. Acá, unos 0,2 s y sin vuelta.
+- **Correcciones después de probarlo (1.16.1):**
+  - Las dos manos, del color del personaje pero más oscuras, con dibujo propio. El tiro, más chico y sin estela.
+  - Al guardado no se lo ve encima de quien lo lleva: una parte de la pistola toma su color.
+  - 11-1: la distancia del pozo queda; se saca el salto en el aire al caer de un borde.
+  - La aspiradora alcanza menos.
+  - 11-3: donde hay que darle en el aire no hay púas, hay vacío, y se reaparece en la última plataforma.
+  - 11-4: la primera caja no cae en el botón de la izquierda, la plataforma va más rápido, el botón del medio es más lento, y se puede viajar parado en el borde sosteniendo la caja.
 
 Mundo 12:
 

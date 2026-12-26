@@ -66,9 +66,3 @@ Lo que convendría llevarles cuando se revisen.
 - Un botón que tarda en actuar: da tiempo a acomodarse y hace falta estar listos, sin nadie quieto encima.
 - Llevar algo sostenido en el aire arriba de un transporte: hay que soltarlo justo.
 - Sostener al compañero sobre las púas: se lo ayuda con una tecla apretada, y soltarla sin querer es el accidente gracioso.
-
-## Para publicar
-Las correcciones van sobre la 1.16.0, que salió con la versión anterior del mundo. Esta sección se borra al publicar.
-- Changelog: "Mundo 11" corregido: pistola y aspiradora con dibujo nuevo, sin salto en el aire, vacío en 11-3, y en 11-4 plataforma más rápida y botón que tarda.
-- Tiempos (`node tools/tiempos.js`) y huellas de los cuatro niveles: rehacerlos al publicar. Hasta entonces fallan esas huellas.
-- Decisiones: las de "Correcciones después de probarlo", del 2026-12-26.

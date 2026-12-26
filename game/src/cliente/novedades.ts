@@ -5,6 +5,14 @@ export const TIPOS: Record<Tipo, string> = { nuevo: 'Nuevo', cambio: 'Cambio', u
 export interface Version { v: string; cambios: [Tipo, string][] }
 
 export const NOVEDADES: Version[] = [
+  { v: '1.16.1', cambios: [
+    ['ui', 'La pistola y la aspiradora del "Mundo 11" de "Clásicos" tienen dibujo nuevo, de tu color pero más oscuro. El tiro es más chico, y la pistola muestra el color de quien llevás guardado.'],
+    ['cambio', 'La aspiradora alcanza un poco menos.'],
+    ['cambio', '"Clásicos" 11-3: donde se agarra al último en el aire ya no hay púas. Si nadie lo agarra, reaparece en la última plataforma.'],
+    ['cambio', '"Clásicos" 11-4: la plataforma va más rápido y el botón del medio tarda en abrir el hoyo.'],
+    ['fix', 'Con la pistola ya no se puede saltar en el aire al caer de un borde.'],
+    ['fix', '"Clásicos" 11-4: la primera caja ya no cae sobre el botón, y se puede viajar parado en el borde sosteniéndola.'],
+  ] },
   { v: '1.16.0', cambios: [
     ['nuevo', '"Mundo 9" de "Clásicos": cañones, un jarrón para romper, vigas que se inclinan con el peso y paredes que se abren a cabezazos.'],
     ['nuevo', '"Mundo 10" de "Clásicos": cubos que se caen al pisarlos, cajas con figuras que hay que golpear a tiempo y dos niveles a oscuras. Siempre son dos personajes: si juegan más, van cambiando de manos.'],

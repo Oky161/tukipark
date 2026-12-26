@@ -10,7 +10,7 @@ import { lugarDelPortal, postasDe } from './objetos';
 import type { Gestos } from './gestos';
 import { barra, parados, ROJO, VERDE } from './marcas';
 import { colorNombre, subir, TONOS } from './sprites';
-import { hondo, manos } from './manos';
+import { carga, hondo, manos } from './manos';
 import { Brillo, brillar, brotar, esAire } from './vueltas';
 import { pintarNave } from './piezas/vehiculo';
 
@@ -120,7 +120,7 @@ export class Personajes {
         .setPosition(j.en ? x + 2 : x, j.en ? y - 12 - 9 * (c.nivel.reglas?.pistola ? hondo(c, j.id) - 1 : 0) : j.s > 0 ? y - 3 * mide.h / ALTO : y);
       if (!v && !j.en) { this.crecer(c, j, s, x, y); this.llegar(c, j, s); }
       if (j.w > ANCHO && !j.en && !v) this.aplastar(c, j, p.piso, s, x);
-      if (v) traer(s, v); else if (j.en && j.id === c.yo) this.avisar(x + ANCHO / 2, y - 27, lejos);
+      if (v) traer(s, v); else if (j.en && j.id === c.yo && !c.nivel.reglas?.pistola) this.avisar(x + ANCHO / 2, y - 27, lejos);
       if (j.muerto && !this.caidas.has(j.id)) {
         this.caidas.set(j.id, { t: ahora, x: p.x + j.w / 2, y: Math.max(8, Math.min(p.y, c.nivel.mapa.length * T - 4)), dir: j.dir });
       }
@@ -249,7 +249,7 @@ export class Personajes {
     if (!t) this.nombres.set(j.id, t = this.escena.add.image(0, 0, 'farol').setOrigin(0.5, 1).setDepth(5));
     const tapado = f.js.some((q) => q !== j && !q.dentro && !q.muerto && !q.en && q.s === j.s
       && Math.abs(j.s > 0 ? q.y + q.h - j.y : j.y + j.h - q.y) < 3 && q.x < j.x + j.w && j.x < q.x + q.w);
-    const guarda = f.js.some((q) => q.en === j.id);
+    const guarda = nivel.reglas?.pistola ? carga({ f }, j.id) : Number(f.js.some((q) => q.en === j.id));
     t.setVisible(!j.dentro && !j.muerto && !j.en && !!quien && !quien.bot && (!!f.relevo || !nivel.reglas?.compartido) && (!j.auto || j.id === yo));
     t.setData('va', false);
     if (!t.visible || !quien) return;
@@ -261,7 +261,7 @@ export class Personajes {
     const apretado = puesto % 2 > 0;
     // En el vehículo, arriba de todos: solo se ve el propio.
     if (j.auto) y = Math.min(y, ...f.js.filter((q) => q.auto).map((q) => q.y + y - j.y));
-    const aire = 3 + (apretado && !j.auto ? 5 : 0) + (guarda ? 9 : 0);
+    const aire = 3 + (apretado && !j.auto ? 5 : 0) + 9 * guarda;
     const clave = `nombre-${quien.color}-${quien.nombre}`;
     if (!textures.exists(clave)) {
       subir(textures.addCanvas(clave, lienzoTexto(quien.nombre, colorNombre(quien.color), '#1b1730', FINO))!).setFilter(Phaser.Textures.FilterMode.LINEAR);

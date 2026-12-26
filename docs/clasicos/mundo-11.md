@@ -41,11 +41,12 @@ Del 2026-12-26.
 - Con 3 y de 5 a 8 no hay video.
 
 ## Para decidir jugando
-- 11-1: desde el borde del pozo se puede tirar al compañero contra la pared del fondo, detrás del portal, y que él traiga al resto, sin saltar desde la cabeza de nadie. Sigue haciendo falta más de uno. Para sacarlo hay que alejar esa pared de la vista.
+- 11-1: la pared del fondo queda fuera de la vista desde el borde del pozo, así que no se puede tirar al compañero contra ella para saltearse el salto desde la cabeza. Si se acorta el nivel, volver a mirarlo.
 
 ## Los bots
 - Se reparten papeles (quien dispara, quien hace de escalón, quien aprieta) y ceden el que tome la persona; si nadie lo toma, lo hacen ellos después de esperar.
 - 11-1: el de abajo se acomoda sin empujar, y si queda bajo el bloque de la lámpara se corre para que el otro pueda saltar.
+- 11-1 y 11-3: un bot que lleva guardada a una persona la suelta contra la pared del fondo antes de entrar al portal, para que nadie gane sin tocar nada.
 - 11-4: nadie sale de la llegada hasta que están todos, y si alguien quedó abajo bajan de la plataforma para ayudarlo. Si una persona se para en el saliente del inicio, el papel es suyo y no se lo sacan.
 - Con mucha gente y una persona que se distrae, 11-4 puede llevar más de dos minutos, por las vueltas de la plataforma.
 
@@ -62,3 +63,4 @@ Se pasa a su lugar al publicar, y esta sección se borra.
 - Tiempos (`node tools/tiempos.js`) y huellas de los cuatro niveles: los genera quien junta. Hasta entonces falla la prueba de los tiempos.
 - Decisiones: las de "Decidido por el usuario", del 2026-12-26.
 - Roadmap: marcar el mundo 11 como hecho.
+- Ojo con la huella de 10-3 con 5 y con 8: a veces falla en la suite completa y sola pasa siempre. No cambió el nivel. `oido.ts` recuerda entre partidas quién venía subiendo, y `mirar` de `tests/huella.ts` solo limpia a los que están en la primera foto; en 10-3 los demás entran después, en el cambio de mando. Se arregla limpiando esa memoria al empezar cada huella.

@@ -69,8 +69,10 @@ function daEnElAire(j: Jugador, q: Jugador): boolean {
   return y + 1 < j.y + 9 && j.y + 5 < y + q.h - 1;
 }
 
-/** Al portal. Quien lleva guardado al de la lámpara va primero: vale como si la trajera. */
-const fin = (m: Mundo, j: Jugador): number => (!m.abierto && adentro(m, j).some((q) => q.id === m.farol.de) ? pasar(m, j, m.portal.x + 2) : alFinal(m, j));
+/** Al portal. Quien lleva guardado al de la lámpara va primero: vale como si la trajera.
+ * Un bot de la sala suelta antes a las personas que lleva, pasando `x`, con la pared del fondo ya a la vista: si no, ganarían sin tocar nada. */
+const fin = (m: Mundo, j: Jugador, r: Reparto, x: number): number => (r.sala && adentro(m, j).some((q) => !r.son(q)) ? (j.x < x ? DER : j.piso ? tirar(m, j, 1) : 0)
+  : !m.abierto && adentro(m, j).some((q) => q.id === m.farol.de) ? pasar(m, j, m.portal.x + 2) : alFinal(m, j));
 
 /** 11-1: por el hueco pasa el tiro y no el cuerpo. Van todos guardados menos uno, y al último lo trae quien ya pasó. */
 const HUECO = 17 * T, FLOTA = 22 * T, POZO = 28 * T, LEJOS = 31 * T, PISO1 = 13 * T;
@@ -83,9 +85,9 @@ const hueco: Hace = (m, j, r) => {
     return j.piso && !listo(j, HUECO - 40, 1) ? hacia(j, HUECO - 40) : tirarSaltando(m, j, 1, PISO1 - 15);
   }
   if (j.x >= LEJOS - 11) {
-    if (!medio.length) return fin(m, j);
+    if (!medio.length) return fin(m, j, r, LEJOS + 64);
     // El que cruzó trae al que quedó, que lleva a los demás.
-    if (guardado(m, j) || toma(m, r, 'cruzo', del.filter((q) => !guardado(m, q))) !== j.id) return fin(m, j);
+    if (guardado(m, j) || toma(m, r, 'cruzo', del.filter((q) => !guardado(m, q))) !== j.id) return fin(m, j, r, LEJOS + 64);
     return j.piso && listo(j, LEJOS + 20, -1) ? tirar(m, j, -1) : hacia(j, LEJOS + 20);
   }
   if (izq.length) {
@@ -135,7 +137,7 @@ const cubos: Hace = (m, j, r) => {
     const espera = abajo.find((q) => !guardado(m, q) && q.piso && Math.abs(q.x - BAJO - 2) < 5 && q.dir < 0);
     return espera && m.farol.de >= 0 ? DER | (j.x > PUAS - 5 ? SALTAR : 0) : cerca(j, PUAS - 24, 4) ? 0 : hacia(j, PUAS - 24, 3);
   }
-  if (!arriba.length) return fin(m, j);
+  if (!arriba.length) return fin(m, j, r, SALA + 40);
   const vacios = abajo.filter((q) => !guardado(m, q)), ataja = toma(m, r, 'ataja', vacios, r.espera, (q) => q.x < SALA);
   if (ataja === j.id) {
     const cae = arriba.find((q) => !q.piso && q.x > PUAS);

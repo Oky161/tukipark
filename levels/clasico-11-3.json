@@ -1,6 +1,6 @@
 {
   "nombre": "El que cruza lleva a todos",
-  "pista": "Los cubos blancos se caen enseguida: que cruce uno solo, con los demás guardados.",
+  "pista": "Los cubos blancos se caen enseguida: que cruce uno solo, con los demás guardados. La tecla Acción dispara.",
   "reglas": {"pesa": true, "pistola": true},
   "mapa": [
     "########################################################",

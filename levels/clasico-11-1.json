@@ -1,6 +1,6 @@
 {
   "nombre": "Te llevo guardado",
-  "pista": "Acción dispara. A quien le das, lo guardás; con el próximo tiro aparece donde choque.",
+  "pista": "La tecla Acción dispara. A quien le das, lo guardás; con el próximo tiro aparece donde choque.",
   "reglas": {"pesa": true, "reaparecer": "piso", "pistola": true},
   "mapa": [
     "#................#............................#",

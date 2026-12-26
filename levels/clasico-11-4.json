@@ -1,6 +1,6 @@
 {
   "nombre": "Paquete frágil",
-  "pista": "El botón rojo tarda en mover la plataforma. La caja también se puede llevar por el aire.",
+  "pista": "El botón rojo tarda en mover la plataforma. La caja también viaja por el aire: la aspira la tecla Acción.",
   "reglas": {"pesa": true, "aspira": 4},
   "mapa": [
     "################################################",

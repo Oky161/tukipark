@@ -165,5 +165,66 @@ const aire: Hace = (m, j, r) => {
   return alFinal(m, j);
 };
 
+/** 11-4: uno lleva la caja por el aire y otro aprieta desde abajo. Después sube, y viajan todos. */
+const SALIENTE = 26, FILO = 4 * T, REPISA4 = 10 * T, FINAL = 34 * T, REPISA_FIN = 13 * T, BOTON = 13 * T + 2;
+const paquete: Hace = (m, j, r) => {
+  const nave = m.plataformas[0], caja = m.bloques[0], rojo = m.botones.find((b) => b.canal === 'va')!, hoyo = m.botones.find((b) => b.canal === 'hoyo')!.activo;
+  const van = vivos(m), enNave = (q: Jugador) => pies(q) <= nave.y && sobre(q, nave), corre = !!rojo.espera || !!rojo.queda, quieta = nave.x === nave.desde;
+  const arriba = van.filter((q) => pies(q) <= REPISA4 && q.x > FILO - 12), abajo = van.filter((q) => !arriba.includes(q));
+  const luz = van.find((q) => q.id === m.farol.de);
+  if (j.x > FINAL - 11) return alFinal(m, j);
+  const lleva = hoyo ? null : toma(m, r, 'paquete', [...arriba].sort((a, b) => b.x - a.x));
+  if (abajo.includes(j)) {
+    if (!hoyo && abajo.length > 1) {
+      // La primera vuelta: uno hace de escalón y es el que se queda.
+      const base = toma(m, r, 'base', abajo), escalon = abajo.find((q) => q.id === base);
+      if (j.id === base) return cerca(j, SALIENTE, 1) ? 0 : hacia(j, SALIENTE) | (j.x > 2 * T && pies(j) > 12 * T ? pulso(m, SALTAR) : 0);
+      if (!escalon || !cerca(escalon, SALIENTE, 1)) return j.x < 84 ? DER : 0;
+      const sube = toma(m, r, 'trepa', abajo.filter((q) => q !== escalon).sort(orden));
+      if (sube !== j.id) return j.x < 84 ? DER : 0;
+      if (salta.has(j)) { if (!j.piso) return DER | (j.vy < 0 ? SALTAR : 0); salta.delete(j); }
+      if (encimaDe(j, escalon)) { if (j.x < SALIENTE + 8) return DER; salta.add(j); return DER | SALTAR; }
+      if (pies(j) > 12 * T) return IZQ | (j.x < 3 * T + 3 ? pulso(m, SALTAR) : 0);
+      return hacia(j, pies(j) <= escalon.y ? SALIENTE + 4 : SALIENTE + 12) | (j.piso ? pulso(m, SALTAR) : j.vy < 0 ? SALTAR : 0);
+    }
+    const aprieta = toma(m, r, 'aprieta', abajo) === j.id;
+    if (!hoyo) {
+      const listos = van.find((q) => q.id === lleva);
+      if (corre) return 0;
+      return listos && enNave(listos) && m.aspirados.some((a) => a.j === listos && a.m === caja) ? pasar(m, j, BOTON) : cerca(j, BOTON - 18, 2) ? 0 : pasar(m, j, BOTON - 18);
+    }
+    // Se abrió el piso: la lámpara, el botón cuando vuelve la plataforma, y arriba.
+    if (m.farol.de < 0) return aprieta ? hacia(j, m.farol.x) | (j.piso && Math.abs(j.x - m.farol.x) > 14 ? pulso(m, SALTAR) : 0) : 0;
+    if (!rojo.espera) return quieta && !rojo.queda && aprieta ? pasar(m, j, BOTON) : pies(j) > 13 * T ? pasar(m, j, BOTON - 18) : cerca(j, BOTON - 18, 2) ? 0 : pasar(m, j, BOTON - 18);
+    if (m.sostenidos.has(j)) return 0;
+    if (pies(j) > 12 * T || j.x > 2 * T + 6) return IZQ | (j.x < 3 * T + 3 || !j.piso ? pulso(m, SALTAR) : ir4(m, j));
+    return pulso(m, SALTAR);
+  }
+  if (nave.x !== nave.desde || (enNave(j) && rojo.queda)) {
+    if (lleva === j.id && m.aspirados.some((a) => a.j === j && a.m === caja)) return caja.x >= 22 * T + 7 && caja.x < 23 * T ? 0 : ACCION;
+    if (enNave(j)) return nave.x === nave.hasta && luz && (enNave(luz) || luz.x > FINAL - 11) ? DER | (j.x > FINAL - 34 ? pulso(m, SALTAR) : 0) : 0;
+    return esperar4(j, arriba);
+  }
+  if (!hoyo) {
+    if (lleva !== j.id || abajo.length !== 1) return esperar4(j, arriba);
+    if (!enNave(j) || !j.piso) return DER | (j.piso ? (j.x > 10 * T ? pulso(m, SALTAR) : 0) : j.vy < 0 ? SALTAR : 0);
+    return caja.x + caja.w > nave.x + 1 && caja.y >= REPISA4 - T && j.x < caja.x + caja.w ? DER : j.x > nave.x - 2 ? IZQ : chupar(j, -1);
+  }
+  // El segundo viaje. El último sube con ayuda del que quedó más atrás.
+  const ayuda = toma(m, r, 'ayuda', arriba.filter((q) => q !== luz).sort((a, b) => a.x - b.x || a.id - b.id));
+  // Primero, bajarse de la plataforma para la izquierda.
+  if (ayuda === j.id && abajo.length && j.x > REPISA_FIN - 14) return IZQ | (j.x < nave.x + 4 || !j.piso ? pulso(m, SALTAR) : 0);
+  if (!rojo.espera && !abajo.length) return ayuda === j.id ? IZQ : esperar4(j, arriba);
+  if (abajo.length && ayuda === j.id) return traer(m, j, FILO + 4);
+  if (!rojo.espera && !enNave(j)) return esperar4(j, arriba);
+  // Adelante los que ya están; los que no entran, encima.
+  const fila = [...arriba].sort((a, b) => b.x - a.x || a.id - b.id), i = fila.indexOf(j), caben = nave.w > 3 * T ? 5 : 3, x = nave.x + nave.w - 9 - 13 * (i % caben);
+  return !enNave(j) && j.x < nave.x ? DER | (j.piso ? (j.x + j.w > nave.x - T - 6 ? pulso(m, SALTAR) : 0) : j.vy < 0 ? SALTAR : 0) : i < caben ? hacia(j, x, 2) : hacia(j, x, 4);
+};
+/** Camina para la izquierda y sale del hoyo de a un escalón. */
+const ir4 = (m: Mundo, j: Jugador): number => (pies(j) > 13 * T ? pulso(m, SALTAR) : 0);
+/** Los que no tienen nada que hacer esperan en la repisa, en fila y lejos de la caja. */
+const esperar4 = (j: Jugador, arriba: Jugador[]): number => hacia(j, FILO + 20 + 13 * arriba.filter((q) => q.x < j.x || (q.x === j.x && q.id < j.id)).length, 2);
+
 /** Por nivel, 'clasico-11-1' a 'clasico-11-4'. */
-export const MUNDO_11: Record<string, Hace> = { 'clasico-11-1': hueco, 'clasico-11-2': aire, 'clasico-11-3': cubos };
+export const MUNDO_11: Record<string, Hace> = { 'clasico-11-1': hueco, 'clasico-11-2': aire, 'clasico-11-3': cubos, 'clasico-11-4': paquete };

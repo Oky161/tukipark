@@ -48,10 +48,10 @@ Del 2026-12-26.
 - 12-3: regla `naves` y cámara `parejo`, como `levels/clasico-4-2.json`. Lo rojo va por casilla entera (`armar.ts`): escalones de 1, con el túnel más alto ahí. Los bots de 4-2 (`vuelo`, en `bots/clasicos/mundo-4.ts`) sirven de base, pero nadie puede cruzarse: no hay tiempo. La nave vuela a 3,75 casillas por segundo: por cada casilla que sube o baja, el nivel avanza casi dos, y de eso sale cuánto pueden correrse los túneles entre sí.
 - 12-4: `puente` con `extiende`, resorte, bichos y botón prohibido `_`, que ya trae la calavera.
 
-**Con el motor**, que hoy tiene el mundo 9
+**Con el motor**, que hoy tiene el mundo 10: cuando se junte, avisa el chat director
 - 12-1: escudo de lado fijo (hoy gira, `puesto` en `escudos.ts`); cajas que corten rayos (hoy solo los escudos, `alcanceDe`); botón que hace saltar una caja.
 - 12-3: paredes rojas que suban y bajen, para los túneles 2 y 3.
-- 4-2 y 12-3: más velocidad hacia la izquierda mientras la cámara avanza, en `navegar` (`sistemas/naves.ts`): `VEL` más la mitad de lo que avanza la cámara por paso. Hoy, medido en el nivel, 30 pasos a la izquierda dan −14 px en 4-2 y +26 en 12-3. Cambia a propósito la huella de `clasico-4-2`; hay que mirar que sus bots no oscilen.
+- 4-2 y 12-3: más velocidad hacia la izquierda mientras la cámara avanza, en `navegar` (`sistemas/naves.ts`): `VEL` más la mitad de lo que avanza la cámara por paso. Hoy, medido en el nivel, 30 pasos a la izquierda dan −14 px en 4-2 y +26 en 12-3. Quedaría en ≈1,27 px por paso en 4-2 y ≈1,93 en 12-3, y sin sumar nada cuando la cámara frenó; permite más de un píxel por paso. Cambia a propósito la huella de `clasico-4-2`, y quizás su tiempo; hay que mirar que los bots de los dos no oscilen. Pedido del usuario: "dale un poco mas de velocidad para la izquierda, al estar moviendo se el nivel casi que ni se mueve el personaje, la idea es que parezca que se mueve a la misma velocidad para todos lados o sea teniendo en cuenta el movimiento del mismo nivel (aplicalo a todos los niveles de nave)".
 - 12-2: ventilador sólido que viaje en una plataforma (el viento es una zona fija, `cintas.ts`); piso que aparezca al tomar la lámpara.
 - Dibujo que tocan: `gravedad.ts` y `escena.ts`.
 

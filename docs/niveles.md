@@ -109,6 +109,8 @@ Al diseñar:
 - Con `fronton` y `"camino": true` los ladrillos cierran el paso y no hace falta romperlos todos; con `"casco": true` solo se le pega con la mitad de arriba del cuerpo; con `"constante": true` la pelota no se acelera al pegarle.
 - Tantos ascensores con cartel como personajes: con `parejas`, dos. Las cajas van a dos casillas del ascensor y hace falta lugar libre arriba.
 - Con `"parejas": true` el nivel se piensa para dos y mide siempre igual: nada de `con`, `crece` ni cantidades que dependan de cuántos juegan (una caja para los dos lleva `"empuje": 2`). `cambia` va en lo que cierra cada tramo; hacen falta tres cambios para que lleguen a jugar ocho.
+- Con `pistola`, una pared a la vista del otro lado de un pozo deja cruzar a uno de un tiro, y ese trae a los demás. Para que haga falta saltar, que no haya contra qué chocar dentro de la pantalla.
+- Con `pistola`, `reaparecer: "piso"` si se puede caer con otros guardados: vuelven todos juntos.
 - Un cubo que se cae y una muerte que reinicia van juntos: si no, sin cubos el nivel queda trabado. `"reaparecer": "piso"` sirve: el vacío devuelve y las púas reinician.
 - A oscuras (`"oscuro": "piezas"`) conviene un nivel de una pantalla, con cámara de sala: lo que no se ve se tantea.
 - Entre dos lugares donde uno espera y otro hace algo, menos de 23 casillas: la cámara frena al que se aleja más, también en el aire.

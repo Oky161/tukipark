@@ -50,10 +50,10 @@ Las capturas están en `referencia-local/`, solo en la PC del proyecto: una plan
 | 10-1 | Cada botón cambia el camino o el tamaño del compañero, y él no lo ve venir | Uno aprieta para el otro | `tamano`, `puente` |
 | 10-2 | Dos ascensores que se mandan según la forma que muestra cada uno: hay que coincidir | Elegir a la vez | es idea nueva |
 | 10-3, 10-4 | A oscuras: solo se ven las cosas sueltas y los compañeros; el piso se adivina | Información repartida | `luz` |
-| 11-1 | Una mano que agarra y lanza al compañero por arriba de la pared | Lanzar y traer | `mano` |
-| 11-2 | Avanzar pegados: el de atrás empuja al que no puede frenar | Dos pegados | `mano`, `cuerda` |
-| 11-3 | Un globo o burbuja que se dispara para mover lo que no se alcanza | Uno dispara, otro usa | `poder` |
-| 11-4 | Botón con cuenta regresiva que aplana una rampa: uno corre con la llave antes de que vuelva | Reloj corto y dos lugares | `botón` con `modo: tiempo` |
+| 11-1 | Un tiro guarda al compañero y otro lo deja del otro lado de un hueco bajo, donde el cuerpo no entra; desde ahí trae al resto | Guardar y soltar | regla `pistola` |
+| 11-2 | Aspirar al compañero y sostenerlo en el aire para pasarlo por arriba de las púas | Sostenerse por turnos | regla `aspira` |
+| 11-3 | Cubos que se caen enseguida: cruza uno solo con los demás guardados, y después los dispara hacia la lámpara | Uno lleva a todos | regla `pistola`, `cubo` con `cae` |
+| 11-4 | Un botón que tarda 10 s en mover la plataforma; en el viaje se lleva una caja aspirada y se suelta sobre el botón que abre el hoyo de la lámpara | Cuenta previa y llevar algo sin apoyarlo | regla `aspira`, `botón` con `demora` |
 | 12-1 | Dos rayos que cruzan a dos alturas y un solo escudo: quien lo lleva tapa a los demás; una caja y un taco cortan el bajo, y un botón hace saltar la caja | Papeles a la vez | `escudos`, rayos, `bloque` |
 | 12-2 | Ventiladores que estorban: suben todos apilados en un ascensor de una casilla hasta la llave, y al tomarla aparece un piso para volver | Apilarse | `viento`, `ascensor`, `puente` |
 | 12-3 | Naves por un túnel que se angosta, sin tocar | Todos o ninguno | `alas` |

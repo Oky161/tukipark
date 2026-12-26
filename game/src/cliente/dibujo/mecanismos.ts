@@ -4,7 +4,7 @@ import { pintarLengua } from './piezas/jefes-finales';
 import { Cuadro, hastaElCielo } from './cuadro';
 import { pintarProhibido } from './piezas/peligros';
 import { adentro, barra, flotando, llenan, Suaves } from './marcas';
-import { altoDeTapa, pintarAscensor, pintarBase, pintarCajon, pintarCinta, pintarCompuerta, pintarMarco, pintarPiso,
+import { altoDeTapa, pintarAscensor, pintarCartel, pintarCubo, pintarBase, pintarCajon, pintarCinta, pintarCompuerta, pintarMarco, pintarPiso,
   pintarPlataforma, pintarPuente, pintarTapa, pintarTrozo, PUNTO, TAPA, trozo } from './piezas/mecanismos';
 
 /** Cada tramo seguido de casillas iguales es una sola cinta. `vel`: píxeles por paso, con signo. `techo`: se la pisa desde abajo, y va en el otro borde de la casilla. */
@@ -132,6 +132,14 @@ export function ascensores(c: Cuadro): void {
     im.pieza(`ascensor-${b.traba}-${b.trabado}`, b.w, b.h, () => pintarAscensor(b.traba, b.trabado), b.x, y);
     // Con trabas a los costados, los ojos van entre las dos.
     if (!b.trabado && b.pide > 1) adentro(c, b.x + b.w / 2, y + b.h, b.w - (b.traba ? 16 : 0), b.h, b.pide, llenan(c, b, b.pide), 'ascensor');
+    if (b.figura !== undefined) im.pieza(`cartel-${b.figura}`, 18, 18, () => pintarCartel(b.figura!), b.x + b.w / 2 - 9, y - 54);
+  });
+}
+
+export function cubos({ a, f, mezcla, im, ahora }: Cuadro): void {
+  f.cubos?.forEach((q, i) => {
+    const tiembla = q.e === 1 ? Math.floor(ahora / 40) % 2 : 0;
+    im.pieza(`cubo-${q.e > 0}`, T, T, () => pintarCubo(q.e > 0), q.x + tiembla, mezcla(a.cubos?.[i]?.y ?? q.y, q.y));
   });
 }
 

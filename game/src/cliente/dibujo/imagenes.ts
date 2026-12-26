@@ -36,6 +36,13 @@ export class Imagenes {
     return this.figura(k, x, y, espejo);
   }
 
+  /** Lo que se dibuja en `que` va adelante del manto de los niveles a oscuras. */
+  adelante(si: boolean, que: () => void): void {
+    const desde = this.usadas;
+    que();
+    if (si) for (let i = desde; i < this.usadas; i++) this.figuras[i].setDepth(1.6 + this.figuras[i].depth / 100);
+  }
+
   figura(clave: string, x: number, y: number, espejo = false): Imagen {
     const f = this.figuras[this.usadas] ??= this.escena.add.image(0, 0, clave);
     this.usadas++;

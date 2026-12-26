@@ -25,13 +25,18 @@ type Pieza =
     /** Al revés: con la carga baja esas casillas y se queda; sube cuando falta alguien, aunque sea por un salto. */ baja?: boolean;
     /** Las cajas son parte de la carga: el número va entero aunque jueguen menos, y lo que falta se completa con cajas. */ cajas?: boolean;
     /** Píxeles por paso, hasta 1. Sin esto sube a 1. */ vel?: number;
-    /** Lo mismo para cuando vuelve porque falta alguien. Sin esto, un tercio. No va con `baja`. */ regreso?: number }
+    /** Lo mismo para cuando vuelve porque falta alguien. Sin esto, un tercio. No va con `baja`. */ regreso?: number;
+    /** Con cartel: por cada piso, las figuras que pasan, en orden o al azar. Solo sube saltando con la flecha, y entre un piso y otro se esperan todos los que tienen cartel. `sube` es el total. */
+    figuras?: (NombreFigura[] | 'azar')[] }
+  /** Suelto en el aire, una pieza por casilla. `cae`: segundos desde que lo pisan hasta que se cae, y no vuelve; sin esto es firme. */
+  | { tipo: 'cubo'; cae?: number }
   /** `extiende`: en vez de aparecer entero sale de a poco hacia ese lado, y `falta`, las casillas que no llega a cubrir hasta que lo activan; si no se pone, todas. */
   | { tipo: 'puente'; canal: string; extiende?: 'izq' | 'der'; falta?: number }
   /** Sin canal se turna solo: tantos segundos no está y tantos sí. */
   | { tipo: 'puente'; canal?: undefined; prendido: number; apagado: number }
   /** `pared`: ocupa todo el alto de su zona, fina, y empuja de costado a quien encuentra. */
   | { tipo: 'plataforma'; dx?: number; dy?: number; canal?: string; pared?: boolean;
+    /** Ocupa todo el alto de su zona y sube y baja: una columna. Abajo le faltan estos píxeles, para que pase alguien chico. */ columna?: number;
     /** Es un plato de la balanza, de ese lado: no viaja, baja y sube según cuánto pesa cada uno. */ plato?: 'izq' | 'der';
     /** Píxeles por paso, hasta 1. Sin esto, un tercio. */ vel?: number }
   | { tipo: 'canon'; dir: 'izq' | 'der'; cada: number; canal?: string;
@@ -143,8 +148,8 @@ export interface Reglas {
     /** Son dos luces, azul y roja, que titilan estos segundos antes de cambiar. */ aviso?: number;
     /** Lo que dura la primera verde, si es más corta. */ primero?: number;
     /** En rojo pierde todo el que cambie de lugar, aunque no haya tocado nada: por un resorte, algo que lo lleva o una caída. */ todo?: boolean };
-  /** Casillas que ve cada uno a su alrededor. */
-  oscuro?: number;
+  /** Casillas que ve cada uno a su alrededor. Con `piezas` no hay luz: se ven enteros los personajes, la lámpara, el portal, los resortes y los cubos, y nada más. */
+  oscuro?: number | 'piezas';
   /** Multiplica la gravedad. */
   gravedad?: number;
   /** Casillas por segundo que avanza la niebla desde la izquierda. Con `persigue` se apura si quedó lejos del último y afloja cerca. */
@@ -363,7 +368,15 @@ export interface Ascensor extends Caja {
   vel?: number; resto?: number;
   /** A qué velocidad vuelve cuando falta alguien. Sin esto, un tercio de píxel por paso. */
   regreso?: number;
+  cartel?: Cartel;
 }
+export type NombreFigura = 'flecha' | 'triangulo' | 'cruz';
+/** `figura`: 0 es la raya de esperar; las demás, según `FIGURAS`. `t`: pasos que lleva. `listos`: pisos que ya subió. */
+export interface Cartel { pisos: (NombreFigura[] | 'azar')[]; figura: number; antes: number; t: number; listos: number;
+  /** Quiénes estaban parados encima en el paso anterior. */ sobre: number[];
+  /** Pasos que lleva sin nadie. */ solo: number }
+/** `cae`: pasos que aguanta desde que lo pisan; 0 si no se cae. `t`: los que pasaron. */
+export interface Cubo extends Caja { cae: number; t: number }
 export interface Boton extends Caja {
   techo: boolean; canal: string; pide: number; hay: number; fijo: boolean; activo: boolean; dura: number; queda: number;
   /** ¿En el paso anterior ya estaba apretado del todo? */
@@ -509,12 +522,15 @@ export interface Foto {
     empujan: number[];
     /** Cuánto baja o sube por cada píxel a la derecha; 0 si está derecha. */
     inclina: number }[];
-  ascensores: { x: number; y: number; w: number; h: number; pide: number; hay: number; traba: boolean; trabado: boolean }[];
+  ascensores: { x: number; y: number; w: number; h: number; pide: number; hay: number; traba: boolean; trabado: boolean;
+    /** Solo si tiene cartel: qué muestra. */ figura?: number }[];
   botones: { x: number; y: number; w: number; pide: number; hay: number; activo: boolean; queda: number; fijo: boolean; techo: boolean;
     /** Segundos que suma, si es de esos. */ suma?: number }[];
   compuertas: { x: number; y: number; w: number; h: number; abierta: boolean; queda: number }[];
   /** `e`: 0 firme, 1 por romperse, de 2 a 3 roto y volviendo. */
   pisos: { x: number; y: number; e: number }[];
+  /** Solo si el nivel los tiene. `e`: 0 firme, 1 por caerse, 2 cayendo. Los que ya no se ven siguen en la lista. */
+  cubos?: { x: number; y: number; e: number }[];
   puentes: { x: number; y: number; w: number; h: number; firme: boolean; queda: number;
     /** Se turna solo. */ solo?: boolean;
     /** Solo el que se extiende: hacia dónde y cuánto salió. */ sale?: number; largo?: number;

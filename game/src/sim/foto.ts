@@ -8,6 +8,7 @@ import { enJuego } from './sistemas/choques';
 import { alcanceDe } from './sistemas/escudos';
 import { campana } from './sistemas/farol';
 import { quedan } from './sistemas/mecanismos';
+import { fotoCubo } from './sistemas/cubos';
 import { asomo } from './sistemas/plantas';
 import { topeEnergia } from './sistemas/ruido';
 import { leToca, oculto, resta } from './sistemas/reglas';
@@ -42,7 +43,7 @@ export function sacarFoto(m: Mundo): Foto {
     }),
     ascensores: m.ascensores.map((a) => {
       const { x, y, w, h, pide, hay, traba, trabado } = a;
-      return { x, y: y + corre(a).y, w, h, pide, hay, traba, trabado };
+      return { x, y: y + corre(a).y, w, h, pide, hay, traba, trabado, ...(a.cartel ? { figura: a.cartel.figura } : {}) };
     }),
     botones: m.botones.map(({ x, y, w, pide, hay, activo, fijo, queda, techo, suma }) =>
       ({ x, y, w, pide, hay, activo, fijo, techo, queda: Math.ceil(queda / 60), ...(suma ? { suma } : {}) })),
@@ -73,6 +74,7 @@ export function sacarFoto(m: Mundo): Foto {
     ...(m.dormido ? { dormido: { x: m.dormido.x, y: m.dormido.y, w: m.dormido.w, h: m.dormido.h, ruido: Math.round(m.dormido.ruido / m.dormido.aguanta * 100) / 100, e: m.dormido.despierto ? 2 : m.dormido.tarda ? 1 : 0 } } : {}),
     ...(m.plantas.length ? { plantas: m.plantas.map((p) => ({ x: p.x, y: p.y, w: p.w, h: p.h, sale: Math.round(asomo(p, m.tick) * 100) / 100 })) } : {}),
     ...(m.lanzas.length ? { lanzas: m.lanzas.map(({ x, y, dir }) => ({ x, y, dir })), bolas: m.bolas.map(({ id, x, y, rx, ry, toques }) => ({ id, x: fino(x + rx), y: fino(y + ry), toques })) } : {}),
+    ...(m.cubos.length ? { cubos: m.cubos.map(fotoCubo) } : {}),
     ...(m.jarron ? { jarron: { ...m.jarron } } : {}),
     ...(m.vigas.length ? { balanza: { inclina: fino(m.inclina), vigas: m.vigas.map(({ x, y, w, h }) => ({ x, y, w, h })) } } : {}),
     ...(m.lanzas.length || m.reglas.fronton?.casco ? { estallidos: m.estallidos.map((e) => ({ ...e })) } : {}),

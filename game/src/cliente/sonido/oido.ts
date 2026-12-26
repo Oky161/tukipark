@@ -109,6 +109,10 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
     if (q.e === 1 && a.pisos[i]?.e === 0 && visible(q.x)) s.add('cruje');
     else if (q.e >= 2 && a.pisos[i]?.e < 2 && visible(q.x)) s.add('rompe');
   });
+  b.cubos?.forEach((q, i) => {
+    const antes = a.cubos?.[i]?.e;
+    if (antes !== undefined && q.e > antes && visible(q.x)) s.add(q.e === 1 ? 'cruje' : 'rompe');
+  });
   if (cada(9)) b.bloques.forEach((q, i) => { if (a.bloques[i] && a.bloques[i].x !== q.x && visible(q.x)) s.add('arrastra'); });
   b.rayos.forEach((q, i) => { if (q.e === 2 && a.rayos[i]?.e !== 2 && (visible(q.x) || visible(q.x + q.w))) s.add('rayo'); });
   if (b.tiros.some((t) => visible(t.x) && !a.tiros.some((q) => q.id === t.id))) s.add('tiro');

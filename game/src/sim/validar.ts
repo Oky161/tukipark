@@ -3,6 +3,7 @@ import { ANCHO_VISTA, ARCO, CARRO, LADRILLOS, MUESTRAS, PINTABLES, PODERES, SOLI
 import { cambia, conCuantos, crecer, enFase, jefeDe } from './fases';
 import { toca } from './geometria';
 import { canalesDe } from './sistemas/cuerpo';
+import { FIGURAS } from './sistemas/figuras';
 import { escalar, invertible, soportesDe } from './nivel';
 import { revisarJefe } from './validar-jefe';
 import type { Caja, Nivel, Objeto } from './tipos';
@@ -142,9 +143,13 @@ function revisarPieza({ n, rampas }: Revision, o: Objeto, z: Caja, columnas: num
     case 'bloque': return [...si(!!o.mide && (!!o.entera || !o.mide.every((v) => Number.isInteger(v) && v >= 6 && v <= 4 * T)), `necesita mide de 6 a ${4 * T} píxeles, y no va con entera`),
       ...si(!!o.corre && (!o.mide || !o.corre.every((v) => Number.isInteger(v) && Math.abs(v) <= 4 * T)), 'corre va con mide, en píxeles enteros'),
       ...si(o.peso !== undefined && !(o.peso >= 1 && o.peso <= 5), 'necesita peso de 1 a 5')];
-    case 'ascensor': return [...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1'), ...si(o.regreso !== undefined && (!!o.baja || !(o.regreso > 0 && o.regreso <= 1)), 'necesita regreso mayor que 0 y hasta 1, y no va con baja')];
+    case 'ascensor': return [...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1'), ...si(o.regreso !== undefined && (!!o.baja || !(o.regreso > 0 && o.regreso <= 1)), 'necesita regreso mayor que 0 y hasta 1, y no va con baja'),
+      ...si(o.figuras !== undefined && !(Array.isArray(o.figuras) && o.figuras.length > 0 && o.figuras.every((q) => q === 'azar' || (Array.isArray(q) && q.length > 1 && q.includes('flecha') && q.every((x) => x in FIGURAS)))), 'necesita figuras: por cada piso, azar o una lista con flecha y alguna otra'),
+      ...si(!!o.figuras && (!!o.baja || !!o.traba || !!o.cajas), 'con figuras no va con baja, traba ni cajas')];
+    case 'cubo': return si(o.cae !== undefined && !(o.cae > 0), 'necesita cae mayor que 0');
     case 'plataforma': return [...si(!o.plato && !o.dx === !o.dy, 'necesita dx o dy, uno solo'),
-      ...si(!!o.plato && (!['izq', 'der'].includes(o.plato) || !!(o.dx || o.dy || o.canal || o.pared)), 'necesita plato izq o der, sin dx, dy, canal ni pared'), ...si(!!o.pared && (!o.dx || z.w !== 1), 'con pared va de costado y en una sola columna'), ...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1')];
+      ...si(!!o.plato && (!['izq', 'der'].includes(o.plato) || !!(o.dx || o.dy || o.canal || o.pared)), 'necesita plato izq o der, sin dx, dy, canal ni pared'), ...si(!!o.pared && (!o.dx || z.w !== 1), 'con pared va de costado y en una sola columna'),
+      ...si(o.columna !== undefined && (!o.dy || !!o.pared || !!o.plato || !(o.columna >= 0 && o.columna < T)), 'con columna va de arriba abajo, y le faltan de 0 a 15 píxeles'), ...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1')];
     case 'lanza': return si(area !== 1 || !['izq', 'der', 'abajo'].includes(o.dir) || !(o.cada > 0) || (o.dir === 'abajo' ? !!(o.vel || o.arco) : !(o.vel! > 0 && o.vel! <= 12)),
       'tiene que ocupar una casilla, con dir y cada > 0; de costado, además, vel hasta 12');
     case 'viga': return si(z.h !== 1 || z.w < 3, 'tiene que ocupar una sola fila, de tres casillas o más');
@@ -173,7 +178,7 @@ function revisarPieza({ n, rampas }: Revision, o: Objeto, z: Caja, columnas: num
       return si(!['izq', 'der'].includes(o.dir) || !(o.largo >= 2 && o.largo <= 12) || !(alto >= 1 && alto <= 6) || z.h !== 1,
         'necesita dir, largo de 2 a 12, alto de 1 a 6 y una sola fila');
     }
-    case 'resorte': return si(!(o.sube >= 1 && o.sube <= 6.5) || z.h !== 1, 'necesita sube, de 1 a 6.5 casillas, y una sola fila');
+    case 'resorte': return si(!(o.sube >= 1 && o.sube <= 8) || z.h !== 1, 'necesita sube, de 1 a 8 casillas, y una sola fila');
     case 'poder': return si(!PODERES.includes(o.da) || z.h !== 1 || (o.cuantos !== undefined && !esCantidad(o.cuantos)),
       `necesita da (${PODERES.join(', ')}), una sola fila y cuantos válido`);
     case 'vehiculo': return si(z.w !== CARRO.w || z.h !== CARRO.h, `tiene que medir ${CARRO.w} por ${CARRO.h}`);
@@ -204,6 +209,7 @@ function numerosDe(regla: string, v: any): unknown[] {
     case 'campana': return [];
     case 'relevo': return [v?.saltos, ...Object.values(v?.suben ?? {})];
     case 'niebla': return [v === 'persigue' ? 1 : v];
+    case 'oscuro': return [v === 'piezas' ? 1 : v];
     default: return SI_O_NO.includes(regla) ? [] : [v];
   }
 }
@@ -239,7 +245,7 @@ function revisarCamara({ n, e }: Revision): void {
   if (Object.values(n.objetos).some((o) => o.tipo === 'bloque' && o.cae) && !n.reglas?.naves) e.push('la caja con cae es para las naves: sin ellas ya cae sola');
   if (typeof camara === 'object' && oscuro) e.push('la cámara que avanza no se combina con oscuro');
   if (camara === 'sala' && Math.max(n.mapa[0].length, n.mapa.length * 16 / 9) > SALA) e.push(`con la cámara sala el nivel entra entero en pantalla: hasta ${SALA} casillas de ancho y ${Math.floor(SALA * 9 / 16)} de alto`);
-  if (oscuro && camara) e.push('a oscuras la cámara siempre es propia');
+  if (oscuro && oscuro !== 'piezas' && camara) e.push('a oscuras la cámara siempre es propia');
   if (reaparecer && !['siempre', 'posta'].includes(String(reaparecer)) && !n.mapa[n.mapa.length - 1].includes('.'))
     e.push('con reaparecer tiene que haber algún pozo sin fondo: es la única muerte que deja volver');
 }

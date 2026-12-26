@@ -9,7 +9,7 @@ import { pintarCampana } from './campana';
 import { pintarCelda, pintarPozo, pintarTablero } from './encastrar';
 import { ARBOL, FONDO, HOJA, altoIslote, islotesDe, pintarIslote, pintarArbol, pintarBandera, pintarHoja, pintarLomas, pintarRampa, pintarTerreno } from './fondo';
 import { TONO_GRAVEDAD, flechasGravedad, pintarGiro, pintarGravedad, pintarImpulsor, pintarVentilador } from './gravedad';
-import { pintarAscensor, pintarBase, pintarSigno, pintarTapaDe, pintarTapaMedida, pintarVisor, pintarCajon, pintarCinta, pintarCompuerta, pintarHongo, pintarLosa, pintarMarco, PUNTO,
+import { pintarAscensor, pintarCubo, pintarBase, pintarSigno, pintarTapaDe, pintarTapaMedida, pintarVisor, pintarCajon, pintarCinta, pintarCompuerta, pintarHongo, pintarLosa, pintarMarco, PUNTO,
   pintarPasable, pintarPiso, pintarPlataforma, pintarPuente, pintarTapa, TAPA } from './mecanismos';
 import { pintarBicho, pintarCano, pintarCanon, pintarDormido, pintarEmisor, pintarPlanta, pintarProhibido, zigzag } from './peligros';
 import { pintarMuro, pintarOjo, pintarRodador } from './jefe';
@@ -108,6 +108,7 @@ export function pintarMiniatura(g: G, entero: Nivel, w: number, h: number): void
   for (const q of f.ascensores) en(pintarAscensor(q.traba, false), q.x, q.y, q.w, q.h);
   for (const q of f.compuertas) en(pintarCompuerta, q.x, q.y, q.w, q.h);
   for (const q of f.bloques) en(pintarCajon(q.de ? q.de - 1 : -1, !q.de && q.pide > 1), q.x, q.y, q.w, q.h);
+  for (const q of f.cubos ?? []) en(pintarCubo(false), q.x, q.y, T, T);
   for (const q of f.pisos) en(pintarPiso(false, !n.reglas?.sinVuelta), q.x, q.y, T, 6);
   for (const q of f.canones) en(pintarCanon(false), q.x, q.y, T, T, q.dir < 0);
   for (const q of f.lanzas ?? []) en(pintarLanza(!q.dir), q.x, q.y, T, T, q.dir < 0);

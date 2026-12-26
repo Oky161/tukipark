@@ -742,3 +742,81 @@ prueba('lo que no va con el lanzapelotas, el jarrón y la balanza se rechaza', (
   const n = enOrden().find((q) => q.id === 'clasico-9-2')!, { i, ...sinPlato } = n.objetos as unknown as Record<string, object>;
   assert(i && validar({ ...n, objetos: sinPlato } as never).length > 0, 'faltan los dos platos');
 });
+prueba('el cubo se cae un rato después de pisarlo y no vuelve; sin `cae` es firme', () => {
+  const n = mini(['..........LG', 'P...........', '#..c..d.....', '#...........', '############'], { c: { tipo: 'cubo', cae: 0.2 }, d: { tipo: 'cubo' } } as never);
+  assert.deepStrictEqual(validar(n), []);
+  const m = new Mundo(n, [1, 2]), [j, q] = m.jugadores, [c, d] = m.cubos;
+  Object.assign(j, { x: 3 * T + 2, y: 2 * T - j.h }); Object.assign(q, { x: 6 * T + 2, y: 2 * T - q.h });
+  correr(m, 10, nada);
+  assert(c.t > 0 && j.y === 2 * T - j.h, 'avisa y todavía aguanta');
+  assert.strictEqual(m.foto().cubos![0].e, 1);
+  correr(m, 25, nada);
+  assert(j.y > 2 * T, 'se cayó con el cubo');
+  assert(m.foto().cubos![0].y > 3 * T);
+  correr(m, 400, nada);
+  assert.strictEqual(m.foto().cubos![0].e, 2, 'no vuelve');
+  assert(!d.t && q.y === 2 * T - q.h, 'el firme aguanta');
+  assert.strictEqual(new Mundo(enOrden()[0], [1, 2]).foto().cubos, undefined, 'los niveles sin cubos no los mandan');
+});
+const conCartel = () => mini([...Array.from({ length: 12 }, () => '............'), '.P........LG', '.AA..BB.....', '############'], {
+  A: { tipo: 'ascensor', carga: 1, sube: 9, figuras: [['flecha', 'triangulo'], ['flecha', 'triangulo', 'cruz'], 'azar'] },
+  B: { tipo: 'ascensor', carga: 1, sube: 9, figuras: [['flecha', 'triangulo'], ['flecha', 'triangulo', 'cruz'], 'azar'] } } as never);
+prueba('el ascensor con cartel sube de a un piso saltando con la flecha, y se esperan', () => {
+  const n = conCartel();
+  assert.deepStrictEqual(validar(n), []);
+  const m = new Mundo(n, [1, 2]), [a, b] = m.ascensores;
+  m.jugadores.forEach((j, i) => Object.assign(j, { x: m.ascensores[i].x + 8, y: m.ascensores[i].y - j.h }));
+  assert.strictEqual(a.cartel!.figura, 0);
+  correr(m, 20, nada);
+  // Saltar con la raya no hace nada.
+  correr(m, 2, () => SALTAR); correr(m, 70, nada);
+  assert(m.tanda.corre && a.y === a.base);
+  const salta = (cual: number) => (_: unknown, j: { id: number; piso: boolean }) => (j.id === cual && j.piso && m.ascensores[cual - 1].cartel!.figura === 1 ? SALTAR : 0);
+  correr(m, 120, salta(1) as never);
+  assert.strictEqual(a.y, a.base - 3 * T);
+  assert(a.cartel!.figura === 0 && b.y === b.base, 'el primero espera');
+  for (let t = 0; t < 200 && (m.tanda.piso as number) === 0; t++) correr(m, 1, salta(2) as never);
+  assert((m.tanda.piso as number) === 1 && b.y === b.base - 3 * T, 'subieron los dos');
+  const los = (q: Mundo, j: { id: number; piso: boolean }) => (salta(1)(q, j) || salta(2)(q, j));
+  correr(m, 900, los as never);
+  assert(a.y === a.tope && b.y === b.tope && (m.tanda.piso as number) === 3, 'llegaron arriba');
+});
+prueba('con otra figura bajan todos hasta abajo y se vuelve a empezar', () => {
+  const m = new Mundo(conCartel(), [1, 2]), [a, b] = m.ascensores;
+  m.jugadores.forEach((j, i) => Object.assign(j, { x: m.ascensores[i].x + 8, y: m.ascensores[i].y - j.h }));
+  correr(m, 300, ((_: unknown, j: { id: number; piso: boolean }) => (j.piso && m.ascensores[j.id - 1].cartel!.figura === 1 && !m.tanda.piso ? SALTAR : 0)) as never);
+  assert.strictEqual(m.tanda.piso as number, 1);
+  for (let t = 0; t < 200 && !m.tanda.cae; t++) correr(m, 1, ((_: unknown, j: { id: number }) => (j.id === 2 && b.cartel!.figura === 2 && b.cartel!.antes !== 1 || (j.id === 2 && b.cartel!.figura === 3) ? SALTAR : 0)) as never);
+  assert(m.tanda.cae);
+  correr(m, 90, nada);
+  assert(a.y === a.base && b.y === b.base && (m.tanda.piso as number) === 0 && !m.tanda.cae);
+});
+prueba('a oscuras por piezas se valida con cualquier cámara, y lo que no va con cubos y carteles se rechaza', () => {
+  const n = conCartel();
+  assert.deepStrictEqual(validar({ ...n, reglas: { oscuro: 'piezas', camara: 'sala' } } as never), []);
+  assert(validar({ ...n, reglas: { oscuro: 5, camara: 'sala' } } as never).length > 0);
+  const otro = (A: object) => validar({ ...n, objetos: { ...n.objetos, A: { tipo: 'ascensor', carga: 1, sube: 9, ...A } } } as never).length;
+  assert(otro({ figuras: [] }) && otro({ figuras: [['triangulo', 'cruz']] }) && otro({ figuras: ['azar'], baja: true }));
+  assert(validar({ ...n, objetos: { ...n.objetos, A: { tipo: 'cubo', cae: 0 } } } as never).length > 0);
+});
+prueba('la columna sube con su botón, baja sola y no aplasta a quien está abajo', () => {
+  const con = (o: object) => mini(['....KK......', '....KK......', '....KK....LG', 'P...KK...B..', '############'], { K: { tipo: 'plataforma', dy: -2, canal: 'a', vel: 0.25, columna: 0, ...o }, B: { tipo: 'boton', canal: 'a', requiere: 1, modo: 'mantener' } } as never);
+  const n = con({});
+  assert.deepStrictEqual(validar(n), []);
+  for (const mal of [{ columna: 16 }, { columna: -1 }, { dy: undefined, dx: 2 }]) assert(validar(con(mal)).length > 0, JSON.stringify(mal));
+  const m = new Mundo(n, [1, 2]), k = m.plataformas[0], [j, q] = m.jugadores;
+  assert(k.y === 0 && k.h === 4 * T, 'llega de arriba al piso');
+  q.x = 7 * T;
+  for (let t = 0; t < 60; t++) correr(m, 1, (_, p) => (p.id === 1 ? DER : 0));
+  assert(j.x + j.w <= 4 * T, 'abajo cierra el paso');
+  q.x = 9 * T;
+  correr(m, 200, nada);
+  assert.strictEqual(k.y, -2 * T);
+  // Con alguien abajo se apoya y espera; cuando sale, termina de bajar.
+  j.x = 4 * T + 8; q.x = 7 * T;
+  correr(m, 300, nada);
+  assert(!j.muerto && k.y + k.h <= j.y && k.y < 0, `quedó en ${k.y}`);
+  j.x = 0;
+  correr(m, 200, nada);
+  assert.strictEqual(k.y, 0);
+});

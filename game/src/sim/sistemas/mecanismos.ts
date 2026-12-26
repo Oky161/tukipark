@@ -136,6 +136,7 @@ function correrA(w: Mundo, a: Ascensor, s: number, fin: number, vel = a.vel): vo
 }
 
 function cargar(w: Mundo, a: Ascensor): void {
+  if (a.cartel) return;
   // Las cajas cuentan como uno más, igual que en los botones.
   a.hay = pila(w, a).filter((m) => m.tipo === 'jugador' || m.tipo === 'bloque').reduce((t, m) => t + peso(m), 0);
   if (a.baja) {

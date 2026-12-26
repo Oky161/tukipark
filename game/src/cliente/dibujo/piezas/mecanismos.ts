@@ -51,6 +51,25 @@ export const pintarAscensor = (traba: boolean, trabado: boolean): Pintor => (g, 
   if (traba) for (const x of [3, w - 7]) r(g, trabado ? '#ffd76a' : '#1d625c', x, 2, 4, 3);
 };
 
+/** Los puntos de cada figura del cartel, en un cuadro de 10: raya, flecha, triángulo y cruz. */
+const DIBUJOS = [
+  ['#9fb3c8', '..........', '..........', '..........', '..........', '.xxxxxxxx.', '.xxxxxxxx.', '..........', '..........', '..........', '..........'],
+  ['#7be0a0', '....xx....', '...xxxx...', '..xxxxxx..', '.xxxxxxxx.', '....xx....', '....xx....', '....xx....', '....xx....', '....xx....', '..........'],
+  ['#ffd76a', '..........', '....xx....', '....xx....', '...x..x...', '...x..x...', '..x....x..', '..x....x..', '.x......x.', '.xxxxxxxx.', '..........'],
+  ['#ff7a8a', '..........', '.xx....xx.', '.xxx..xxx.', '..xxxxxx..', '...xxxx...', '...xxxx...', '..xxxxxx..', '.xxx..xxx.', '.xx....xx.', '..........'],
+];
+/** El cartel que va arriba de un ascensor. */
+export const pintarCartel = (n: number): Pintor => (g, w, h) => {
+  pintarVisor(n === 1 ? '#7be0a0' : '#5d7f96')(g, w, h);
+  const [color, ...filas] = DIBUJOS[n] ?? DIBUJOS[0];
+  filas.forEach((f, y) => [...f].forEach((q, x) => { if (q === 'x') r(g, color, x + 4, y + 4, 1, 1); }));
+};
+
+/** Un cubo suelto en el aire. */
+export const pintarCubo = (aviso: boolean): Pintor => (g, w, h) => {
+  bloque(g, 0, 0, w, h, aviso ? ['#ff9f43', '#ffc58a', '#d4702c'] : ['#e8eef2', '#ffffff', '#b4c2cd'], 3);
+};
+
 export const pintarPuente = (firme: boolean): Pintor => (g, w, h) => {
   if (firme) { bloque(g, 0, 0, w, h, ['#7cc6ff', '#b5dfff', '#4f98dc']); for (let x = 16; x < w; x += 16) r(g, '#4f98dc', x, 1, 1, h - 2); }
   else for (let x = 2; x < w; x += 8) r(g, '#4f98dc', x, 0, 4, 2);

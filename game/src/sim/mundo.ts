@@ -19,8 +19,10 @@ import { orientar } from './sistemas/gravedad';
 import { llevarEscudos, moverPoderes } from './sistemas/habilidades';
 import { llevarFarol, moverVidrio, pasarFarol, robarFarol } from './sistemas/farol';
 import { empezarFase } from './sistemas/cambio-fase';
+import { soltarCubos } from './sistemas/cubos';
 import { cronometrar } from './sistemas/cronometros';
 import { contarPisadas, moverJefe } from './sistemas/jefe';
+import { pasarFiguras } from './sistemas/figuras';
 import { mecanismos } from './sistemas/mecanismos';
 import { medir } from './sistemas/medidas';
 import { peligros } from './sistemas/peligros';
@@ -29,7 +31,7 @@ import { encastrar, niebla, prohibidoApretado, repartir, senal, terminar } from 
 import { revivir } from './sistemas/reaparecer';
 import { manejar } from './sistemas/vehiculo';
 import type {
-  Ascensor, Bicho, Bloque, Bola, Boton, Brote, Caja, Canon, Compuerta, Cronometro, Da, Diana, Dormido, Escudo, Estallido, Fantasma, Fase, Foto, Impulsor, Jarron, Jefe, Jugador, Ladrillo, Lanza, Medida, Nivel, Pelota, Piso, Planta,
+  Ascensor, Bicho, Bloque, Bola, Boton, Brote, Caja, Canon, Compuerta, Cronometro, Cubo, Da, Diana, Dormido, Escudo, Estallido, Fantasma, Fase, Foto, Impulsor, Jarron, Jefe, Jugador, Ladrillo, Lanza, Medida, Nivel, Pelota, Piso, Planta,
   Plataforma, Poder, Puente, Rampa, Rayo, Reglas, Roca, Tamano, Tiro, Vehiculo, Vidrio, Viento, Zona,
 } from './tipos';
 
@@ -70,6 +72,9 @@ export class Mundo {
   compuertas: Compuerta[] = [];
   puentes: Puente[] = [];
   pisos: Piso[] = [];
+  cubos: Cubo[] = [];
+  /** Los ascensores con cartel van juntos: en qué piso están, si ya pasan las figuras y si se están cayendo. */
+  tanda = { piso: 0, corre: false, cae: false, espera: 0 };
   readonly rampas: Rampa[];
   medios: Caja[] = [];
   /** Pisos que se traspasan desde abajo: solo frenan a quien cae sobre ellos. */
@@ -269,6 +274,8 @@ export class Mundo {
     avanzarCamara(this);
     aflojar(this);
     mecanismos(this);
+    pasarFiguras(this);
+    soltarCubos(this);
     balancear(this);
     cronometrar(this);
     medir(this);

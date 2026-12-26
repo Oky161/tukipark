@@ -162,8 +162,10 @@ function ponerObjeto(w: Mundo, o: Objeto, z: Caja, letra: string, ids: number[])
     }
     case 'ascensor':
       w.ascensores.push({ ...z, h: 8, tipo: 'ascensor', base: z.y, tope: z.y + (o.baja ? 1 : -1) * o.sube * T, baja: !!o.baja,
-        pide: o.cajas && typeof o.carga === 'number' ? o.carga : escalar(o.carga, n), hay: 0, traba: !!o.traba, trabado: false, vel: o.vel, ...(o.regreso ? { regreso: o.regreso } : {}) });
+        pide: o.cajas && typeof o.carga === 'number' ? o.carga : escalar(o.carga, n), hay: 0, traba: !!o.traba, trabado: false, vel: o.vel, ...(o.regreso ? { regreso: o.regreso } : {}),
+        ...(o.figuras ? { cartel: { pisos: o.figuras, figura: 0, antes: 0, t: 0, listos: 0, sobre: [], solo: 0 } } : {}) });
       break;
+    case 'cubo': for (const c of casillas(z)) w.cubos.push({ ...c, w: T, h: T, cae: o.cae ? segundos(o.cae) : 0, t: 0 }); break;
     case 'puente': {
       if (o.canal === undefined) {
         w.puentes.push({ ...z, h: 8, canal: '', firme: false, huecos: [], sale: 0, largo: 0, asoma: 0, apagado: segundos(o.apagado), prendido: segundos(o.prendido) });
@@ -175,7 +177,7 @@ function ponerObjeto(w: Mundo, o: Objeto, z: Caja, letra: string, ids: number[])
     }
     case 'plataforma': {
       const eje = o.dx ? 'x' : 'y';
-      w.plataformas.push({ ...z, ...(o.pared ? { w: PARED } : { h: 8 }), pared: !!o.pared, tipo: 'plataforma', eje, desde: z[eje], hasta: z[eje] + (o.dx || o.dy || 0) * T,
+      w.plataformas.push({ ...z, ...(o.pared ? { w: PARED } : { h: o.columna === undefined ? 8 : z.h - o.columna }), pared: !!o.pared, tipo: 'plataforma', eje, desde: z[eje], hasta: z[eje] + (o.dx || o.dy || 0) * T,
         canal: o.canal ?? '', ida: true, pausa: 0, vel: o.vel, ...(o.plato ? { plato: o.plato === 'izq' ? -1 : 1 } : {}) });
       break;
     }

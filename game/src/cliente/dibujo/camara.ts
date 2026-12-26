@@ -60,7 +60,7 @@ export class Camara {
   enfocar({ a, f, mezcla, nivel, foco, ahora }: Cuadro, lugares: ReadonlyMap<number, { x: number; y: number }>, delta: number): Encuadre {
     const { mapa, reglas } = nivel, avance = mezcla(a.camara, f.camara);
     const w = mapa[0].length * T, h = mapa.length * T;
-    const propia = reglas?.camara === 'propia' || !!reglas?.oscuro;
+    const propia = reglas?.camara === 'propia' || typeof reglas?.oscuro === 'number';
     const visibles = f.js.filter((j) => (propia ? j.id === foco?.id : !j.dentro && !j.muerto)).map((j) => lugares.get(j.id)!);
     let meta = this.vista ?? { x: w / 2, y: h / 2, w: VISTA.w };
     // Perdida la partida se queda donde estaba: tiene que verse quién murió.

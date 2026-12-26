@@ -22,9 +22,9 @@ import { Juntadas } from './juntadas';
 import { alCambiarTema, tono } from '../tema';
 import { carteles, cartelesDe } from './carteles';
 import { Suaves } from './marcas';
-import { ascensores, botones, cajas, cintas, cintasDe, compuertas, pisos, plataformas, prohibidos, prohibidosDe, puentes, tamanos } from './mecanismos';
+import { ascensores, botones, cajas, cintas, cintasDe, compuertas, cubos, pisos, plataformas, prohibidos, prohibidosDe, puentes, rojas, tamanos } from './mecanismos';
 import { banderines, escudos, poderes, portal, postasDe, relojes, semillas } from './objetos';
-import { Niebla, Oscuridad } from './oscuridad';
+import { Manto, Niebla, Oscuridad } from './oscuridad';
 import { bichos, canones, dormido, fantasmas, plantas, rayos, rocas } from './peligros';
 import { dianas, pelotas, pintadas, rompibles, lanzadas, vigas } from './pelotas';
 import { Reventadas } from './reventadas';
@@ -63,11 +63,14 @@ export class Escena extends Phaser.Scene {
   private fondo!: Fondo;
   private camara!: Camara;
   private personajes!: Personajes;
+  /** Con `parejas`, quién maneja a cada personaje, en orden. */
+  private manos = '';
   private gestos!: Gestos;
   private niebla!: Niebla;
   private lanzadores = new Lanzadores();
   private resortes: ReturnType<typeof resortesDe> = [];
   private oscuridad!: Oscuridad;
+  private manto!: Manto;
   private farol!: Farol;
   private cortina!: Cortina;
   private movil!: Phaser.GameObjects.Graphics;
@@ -89,6 +92,7 @@ export class Escena extends Phaser.Scene {
     this.niebla = new Niebla(this);
     this.farol = new Farol(this);
     this.oscuridad = new Oscuridad(this);
+    this.manto = new Manto(this);
     this.personajes = new Personajes(this);
     this.gestos = new Gestos(this);
     this.cortina = new Cortina(this);
@@ -129,6 +133,7 @@ export class Escena extends Phaser.Scene {
     this.juntadas.limpiar();
     this.reventadas.limpiar();
     this.farol.limpiar();
+    this.manto.limpiar();
     this.cortina.limpiar();
     this.gestos.limpiar();
     // Cuántos juegan se sabe recién con la primera foto: hasta ahí, los de la sala.
@@ -198,18 +203,22 @@ export class Escena extends Phaser.Scene {
 
   /** Las etapas de un cuadro. Lo que va después tapa a lo de antes. */
   private dibujar(c: Cuadro): void {
-    portal(c, this.suaves);
+    const oscuras = c.nivel.reglas?.oscuro === 'piezas';
+    this.im.adelante(oscuras, () => portal(c, this.suaves));
     carteles(c, this.carteles);
     pintadas(c);
     encastrar(c);
     cintas(c, this.cintas);
     puentes(c);
     plataformas(c);
+    rojas(c);
     jefe(c);
     canones(c);
     bichos(c);
     zonas(c);
-    this.lanzadores.dibujar(c, this.resortes);
+    // A oscuras, un resorte debajo de una tapa cerrada no se adelanta.
+    const tapado = (r: { x: number; y: number }) => c.f.compuertas.some((q) => !q.abierta && q.x === r.x && q.y + q.h === r.y);
+    this.im.adelante(oscuras, () => this.lanzadores.dibujar(c, oscuras && c.f.fase !== 'victoria' ? this.resortes.filter((r) => !tapado(r)) : this.resortes));
     giros(c);
     vientos(c);
     rayos(c);
@@ -237,7 +246,11 @@ export class Escena extends Phaser.Scene {
     cajas(c);
     ascensores(c);
     pisos(c);
+    this.im.adelante(oscuras, () => cubos(c));
     banderines(c, this.postas);
+    // Al cambiar de manos, los de antes se van y los nuevos brotan con su color.
+    const manos = c.nivel.reglas?.parejas ? c.f.js.map((j) => j.id).join() : '';
+    if (manos !== this.manos) { this.manos = manos; this.personajes.limpiar(); }
     const todos = this.personajes.caen(c);
     this.gestos.empezar();
     this.personajes.dibujar(todos, this.gente, this.camara.lejos, this.postas, this.gestos);
@@ -252,6 +265,7 @@ export class Escena extends Phaser.Scene {
     flecha(c);
     this.farol.dibujar(todos, this.personajes.tukis);
     this.niebla.acechar(c);
+    this.manto.tapar(c);
     this.oscuridad.cubrir(c, this.personajes.tukis, this.farol.imagen);
     this.gestos.dibujar(todos, this.personajes, this.camara.lejos);
     this.cortina.dibujar(c, this.personajes.lugares, encuadre);

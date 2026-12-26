@@ -17,6 +17,8 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
   // Lo que se repite mientras algo se mueve va cada tantos pasos, aunque falte alguna foto.
   const cada = (n: number) => Math.floor(b.tick / n) !== Math.floor(a.tick / n);
   const caen = new Map(a.js.map((j) => [j.id, j]));
+  // Cambiaron los que manejan a los dos personajes.
+  if (b.juegan && b.js.some((j, i) => a.js[i] && a.js[i].id !== j.id)) s.add('turno');
   for (const j of b.js) {
     const p = caen.get(j.id);
     if (!p) continue;
@@ -49,6 +51,10 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
   });
   if (cada(8) && b.js.some((j) => j.resbala && visible(j.x))) s.add('resbala');
   if (b.brotes?.some((q) => !a.brotes?.some((p) => p.de === q.de))) s.add('brota');
+  if (b.disparos?.some((q) => !a.disparos?.some((p) => p.de === q.de))) s.add('brota');
+  if (b.soplos?.some((q) => q.trae && !a.soplos?.some((p) => p.de === q.de && p.trae))) s.add('atrae');
+  // El botón que cuenta antes de activarse.
+  if (b.botones.some((q, i) => q.espera && a.botones[i]?.queda !== q.queda)) s.add('tic');
   if (b.farol.de !== a.farol.de && b.farol.de > 0) s.add(a.farol.de > 0 ? 'pase' : 'lampara');
   if (b.abierto && !a.abierto) s.add('portal');
   if (b.semillas.length < a.semillas.length || (b.semillas.length > 0 && b.marcador.some((m, i) => m.p > (a.marcador[i]?.p ?? 0)))) s.add('semilla');
@@ -108,6 +114,10 @@ export function escuchar(a: Foto, b: Foto, vuelo: boolean, visible: (x: number) 
   b.pisos.forEach((q, i) => {
     if (q.e === 1 && a.pisos[i]?.e === 0 && visible(q.x)) s.add('cruje');
     else if (q.e >= 2 && a.pisos[i]?.e < 2 && visible(q.x)) s.add('rompe');
+  });
+  b.cubos?.forEach((q, i) => {
+    const antes = a.cubos?.[i]?.e;
+    if (antes !== undefined && q.e > antes && visible(q.x)) s.add(q.e === 1 ? 'cruje' : 'rompe');
   });
   if (cada(9)) b.bloques.forEach((q, i) => { if (a.bloques[i] && a.bloques[i].x !== q.x && visible(q.x)) s.add('arrastra'); });
   b.rayos.forEach((q, i) => { if (q.e === 2 && a.rayos[i]?.e !== 2 && (visible(q.x) || visible(q.x + q.w))) s.add('rayo'); });

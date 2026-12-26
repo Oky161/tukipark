@@ -1,5 +1,5 @@
 // Botones y lo que activan: paredes, puentes, plataformas y ascensores. También los pisos frágiles.
-import { BAJA, LENTO, PISO_AUSENTE, PISO_AVISO, T } from '../constantes';
+import { BAJA, LAMPARA, LENTO, PISO_AUSENTE, PISO_AVISO, T } from '../constantes';
 import { peso, solapeX, toca } from '../geometria';
 import { cuerpos, libre, moviles } from './choques';
 import { prende } from './cuerpo';
@@ -42,6 +42,7 @@ const ocupa = (w: Mundo, c: Caja): boolean => [...cuerpos(w), ...w.pelotas].some
 
 export function activo(w: Mundo, canal: string): boolean {
   if (!canal) return false;
+  if (canal === LAMPARA) return w.farol.de >= 0 || w.abierto;
   return w.botones.some((b) => b.canal === canal && b.activo) || w.dianas.some((d) => d.canal === canal && d.activo)
     || w.muros.some((m) => m.canal === canal && !w.ladrillos.some((l) => l.grupo === m.grupo))
     || (w.jefe !== null && prende(w.jefe, canal));
@@ -66,7 +67,11 @@ function apretar(w: Mundo, b: Boton): void {
   b.hay = b.canal === w.reglas.campana ? [...pesan].filter((m) => m.tipo === 'jugador').length : [...pesan].reduce((t, m) => t + peso(m), 0);
   const lleno = b.hay >= b.pide;
   // El tiempo corre desde que se aprieta. Mientras corre no se estira, ni quedándose encima ni volviendo a pisar: hay que esperar a que termine.
-  b.queda = lleno && !b.lleno && !b.queda ? b.dura : Math.max(0, b.queda - 1);
+  const toque = lleno && !b.lleno && !b.queda && !b.espera;
+  // Con demora, primero cuenta: recién al terminar se activa.
+  const sale = b.demora ? b.espera === 1 : toque;
+  if (b.demora) b.espera = toque ? b.demora : Math.max(0, (b.espera ?? 0) - 1);
+  b.queda = sale ? b.dura : Math.max(0, b.queda - 1);
   b.lleno = lleno;
   // El que suma tiempo lo hace una sola vez: después queda apretado.
   if (b.suma && lleno && !b.activo) w.extra += b.suma;
@@ -136,6 +141,7 @@ function correrA(w: Mundo, a: Ascensor, s: number, fin: number, vel = a.vel): vo
 }
 
 function cargar(w: Mundo, a: Ascensor): void {
+  if (a.cartel) return;
   // Las cajas cuentan como uno más, igual que en los botones.
   a.hay = pila(w, a).filter((m) => m.tipo === 'jugador' || m.tipo === 'bloque').reduce((t, m) => t + peso(m), 0);
   if (a.baja) {

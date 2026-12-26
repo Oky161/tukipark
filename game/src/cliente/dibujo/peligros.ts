@@ -32,7 +32,7 @@ export function rayos({ f, g, im, ahora, nivel }: Cuadro): void {
       if (ac) e.setAngle(punta ? 90 : -90).setPosition(r.x + d, medio); else e.setAngle(punta ? 180 : 0).setPosition(medio, r.y + d);
     }
     // Las puntas que no tocan el suelo, el techo o la pared se agarran con un caño. Al que llega al cielo no le hace falta.
-    soportesDe(nivel, { x: q.x / T, y: q.y / T, w: q.w / T, h: q.h / T }).forEach((s, punta) => {
+    soportesDe(nivel, { x: q.x / T, y: Math.round(q.y / T), w: q.w / T, h: q.h / T }).forEach((s, punta) => {
       if (!s || !s.w || !s.h) return;
       const costado = ac ? s.h < 1 : s.w < 1, x = s.x * T, y = s.y * T, w = s.w * T, h = s.h * T, d = punta ? largo - 3.5 : 3.5;
       g.fillStyle(0x414e6b);

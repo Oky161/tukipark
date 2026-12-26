@@ -137,7 +137,7 @@ function techosDe(m: Mundo): Set<Mundo['rojas'][number]> {
   return van;
 }
 /** Dónde empieza y termina cada pared roja, de izquierda a derecha. */
-function tramosDe(m: Mundo): [number, number][] {
+export function tramosDe(m: Mundo): [number, number][] {
   const van: [number, number][] = [];
   for (const q of [...m.rojas].sort((a, b) => a.x - b.x)) { const u = van[van.length - 1]; if (u && q.x <= u[1]) u[1] = Math.max(u[1], q.x + q.w); else van.push([q.x, q.x + q.w]); }
   return van;
@@ -145,7 +145,7 @@ function tramosDe(m: Mundo): [number, number][] {
 /** El lugar de cada uno en la pantalla, repartido por orden. Se rehace solo cuando nadie está adentro de un túnel: ahí no se pueden cruzar. */
 interface Fila { tick: number; x: Map<number, number> }
 const filas = new WeakMap<Mundo, Fila>();
-const LUGAR = 24;
+export const LUGAR = 24;
 function lugares(m: Mundo, r: Reparto, tuneles: [number, number][]): Map<number, number> {
   const p = filas.get(m) ?? { tick: -1, x: new Map() };
   if (p.tick === m.tick) return p.x;

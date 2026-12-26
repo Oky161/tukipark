@@ -63,10 +63,10 @@ Acá no hay video de seis. Lo que pide a todos con 2 y con 4 se toma como "todos
 | 9-2 | Laberinto de tres rampas; uno en cada balanza | Igual; dos y dos | No cambia; se reparten |
 | 9-3 | Paredes y pisos de cuatro colores, pelotas de reserva arriba | Igual: los mismos cuatro colores | Los colores no son uno por persona |
 | 9-4 | Un cañón tira pelotas en arco, que se llevan de cabeza hasta el jarrón de abajo a la izquierda | Igual, pasándosela en fila | No cambia |
-| 11-1 | Mano que agarra y lanza; pozo de 3 | Lo mismo; pozo de 3,5 (?). Se lanza desde arriba de una torre; cruza uno con la llave y trae al resto | El pozo crece muy poco |
-| 11-2 | Pegados en fila sobre un pozo de 1, bajo un techo bajo | Igual, los cuatro pegados | No cambia |
-| 11-3 | Tres cubos que se fijan con un disparo, una caja, columna alta y llave colgada | Igual; uno se queda arriba ayudando | No cambia |
-| 11-4 | Botón con cuenta que cambia el piso; llave en un hoyo; caja de 1 y repisa chica | Igual; en la repisa entran dos y dos encima | No cambia: se apilan |
+| 11-1 | Pistola que guarda y suelta; pozo de 3 | Lo mismo; pozo de 3,5 (?). Se dispara desde arriba de una torre; cruza uno con la llave y trae al resto | El pozo crece muy poco, sin confirmar. Acá queda en 3 |
+| 11-2 | Se aspiran para pasar las púas y un pozo de 1, bajo un techo bajo | Igual, los cuatro pegados | No cambia |
+| 11-3 | Tres cubos que se caen al pisarlos, una caja, columna alta y llave colgada | Igual; uno se queda arriba ayudando | No cambia |
+| 11-4 | Botón con cuenta que demora la plataforma; llave en un hoyo que abre la caja; caja de 1 y repisa chica | Igual; en la repisa entran dos y dos encima | No cambia: se apilan. Con 5 a 8, la nuestra pasa de 2 a 4 casillas |
 | 12-1 | Dos filas de púas, un escudo y una caja de 1 | Igual: un solo escudo, los otros pasan por detrás | Un escudo, siempre |
 | 12-2 | Ventiladores; ascensor de una casilla para 2; llave a 8 del piso | Lo mismo; para 4, que suben apilados; llave a 8 | Todos; la altura no cambia |
 | 12-3 | Una nave por persona; llave en el medio | Igual, los cuatro | Una nave por persona |

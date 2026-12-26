@@ -47,8 +47,8 @@ export class Farol {
     const dt = Math.min(100, ahora - this.antes.t), nueva = this.de !== j.id;
     if (nueva && this.de !== -2) { const c = imagen.getCenter(); this.viene = { x: c.x, y: c.y, t: ahora }; }
     this.de = j.id;
-    // El escudo va adelante: con él puesto, la lámpara va atrás.
-    const hacia = j.dir * (f.escudos.some((e) => e.de === j.id && !e.arriba) ? -1 : 1);
+    // El escudo va adelante: con él puesto, la lámpara va atrás. La nave no se da vuelta, así que la lámpara tampoco cambia de lado.
+    const hacia = (c.nivel.reglas?.naves ? 1 : j.dir) * (f.escudos.some((e) => e.de === j.id && !e.arriba) ? -1 : 1);
     this.lado = nueva ? hacia : Math.max(-1, Math.min(1, this.lado + hacia * dt * 2 / VUELTA));
     const k = j.en ? 0.6 : j.w / ANCHO, tam = Math.max(0.75, Math.min(1.35, k)), { lado } = this;
     // Colgado de la soga va inclinado: la cabeza se corre con él.

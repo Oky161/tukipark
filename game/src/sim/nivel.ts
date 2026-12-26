@@ -24,7 +24,7 @@ export function escalar(c: Cantidad, n: number): number {
 /** ¿Van uno después del otro? La campaña, los pilotos y cada colección son grupos aparte. */
 export const delMismoGrupo = (a: Nivel, b?: Nivel): boolean => !!b && !a.piloto === !b.piloto && a.coleccion === b.coleccion;
 /** ¿La tecla Acción hace algo en este nivel? */
-export const usaAccion = (r?: Reglas): boolean => !!r?.mano || !!r?.girar;
+export const usaAccion = (r?: Reglas): boolean => !!r?.mano || !!r?.girar || !!r?.pistola || !!r?.aspira;
 
 /** Reparte las teclas de un personaje o un vehículo para todos: parejo, y distinto con cada `azar`. Si sobran jugadores, se repiten. */
 export function repartirTeclas(ids: number[], reglas: Reglas, vehiculo: boolean, azar: number): Map<number, number> {
@@ -48,7 +48,7 @@ export function repartirTeclas(ids: number[], reglas: Reglas, vehiculo: boolean,
 }
 
 /** ¿El grupo tiene que ir junto? Es lo normal en la campaña. No si el nivel elige otra cámara, si hay jefe o si entra entero en la pantalla. */
-export const vaJunto = (n: Nivel): boolean => !n.modo && !n.reglas?.camara && !n.reglas?.oscuro && !n.reglas?.encastre
+export const vaJunto = (n: Nivel): boolean => !n.modo && !n.reglas?.camara && (!n.reglas?.oscuro || n.reglas.oscuro === 'piezas') && !n.reglas?.encastre
   && n.mapa[0].length * T > ANCHO_VISTA && !Object.values(n.objetos).some((o) => o.tipo === 'jefe');
 
 /** En qué tramo de suelo está cada columna: los separan los pozos sin fondo, que valen -1. */
@@ -139,9 +139,11 @@ export function luzDe(s: NonNullable<Reglas['semaforo']>, tick: number): { rojo:
 }
 
 /** Lo que muestra el tallo: la habilidad que da el nivel a todos. */
-export type Tallo = 'nada' | 'mano' | 'girar' | 'mano-girar' | 'vuelo';
+export type Tallo = 'nada' | 'mano' | 'girar' | 'mano-girar' | 'vuelo' | 'pistola' | 'aspira';
 export function talloDe(r?: Reglas): Tallo {
   if (r?.vuelo) return 'vuelo';
+  if (r?.pistola) return 'pistola';
+  if (r?.aspira) return 'aspira';
   if (r?.mano) return r.girar ? 'mano-girar' : 'mano';
   return r?.girar ? 'girar' : 'nada';
 }

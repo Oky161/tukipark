@@ -23,6 +23,9 @@
     { "nombre": "Mundo 6", "coleccion": "clasicos", "niveles": ["clasico-6-1", "clasico-6-2", "clasico-6-3", "clasico-6-4"] },
     { "nombre": "Mundo 7", "coleccion": "clasicos", "niveles": ["clasico-7-1", "clasico-7-2", "clasico-7-3", "clasico-7-4"] },
     { "nombre": "Mundo 8", "coleccion": "clasicos", "niveles": ["clasico-8-1", "clasico-8-2", "clasico-8-3", "clasico-8-4"] },
-    { "nombre": "Mundo 9", "coleccion": "clasicos", "niveles": ["clasico-9-1", "clasico-9-2", "clasico-9-3", "clasico-9-4"] }
+    { "nombre": "Mundo 9", "coleccion": "clasicos", "niveles": ["clasico-9-1", "clasico-9-2", "clasico-9-3", "clasico-9-4"] },
+    { "nombre": "Mundo 10", "coleccion": "clasicos", "niveles": ["clasico-10-1", "clasico-10-2", "clasico-10-3", "clasico-10-4"] },
+    { "nombre": "Mundo 11", "coleccion": "clasicos", "niveles": ["clasico-11-1", "clasico-11-2", "clasico-11-3", "clasico-11-4"] },
+    { "nombre": "Mundo 12", "coleccion": "clasicos", "niveles": ["clasico-12-1", "clasico-12-2", "clasico-12-3", "clasico-12-4"] }
   ]
 }

@@ -10,6 +10,7 @@ import { lugarDelPortal, postasDe } from './objetos';
 import type { Gestos } from './gestos';
 import { barra, parados, ROJO, VERDE } from './marcas';
 import { colorNombre, subir, TONOS } from './sprites';
+import { carga, hondo, manos } from './manos';
 import { Brillo, brillar, brotar, esAire } from './vueltas';
 import { pintarNave } from './piezas/vehiculo';
 
@@ -95,7 +96,7 @@ export class Personajes {
       if (!s) { this.tukis.set(j.id, s = this.escena.add.image(0, 0, 'farol').setOrigin(0).setDepth(2)); this.entran.set(j.id, ahora); }
       const p = a.js.find((q) => q.id === j.id) ?? j;
       const dormido = !j.activo && (j.piso || !!c.nivel.reglas?.naves);
-      // En el hielo mueve los pies en el lugar: se ve que quiere y no puede.
+      // En el hielo mueve los pies en el lugar: se ve que quiere y no puede. En la nave mira siempre a la derecha.
       const nave = !!c.nivel.reglas?.naves, pose = dormido ? 'dormido' : j.resbala && j.piso ? (Math.floor(ahora / 70) % 2 ? 'paso' : 'aire') : nave ? 'quieto' : !j.piso ? 'aire' : j.andando && Math.floor(ahora / 110) % 2 ? 'paso' : 'quieto';
       const v = vienen.get(j.id), ropa = cuerpo(j.id);
       // Parpadea quien no camina ni salta, aunque algo lo lleve. Los bots no.
@@ -106,7 +107,7 @@ export class Personajes {
       // En vuelo, la hélice gira.
       const vuela = pose === 'aire' && !!c.nivel.reglas?.vuelo && Math.floor(ahora / 60) % 2 > 0;
       // Con el ojo cerrado del todo es el mismo dibujo que dormido.
-      s.setOrigin(0).setAngle(0).setTexture(`${ropa}-${ojo === 'cerrado' ? 'dormido' : ojo || (vuela ? 'gira' : pose)}`).setFlip(j.dir < 0, j.s < 0).setVisible(!j.dentro && !j.muerto);
+      s.setOrigin(0).setAngle(0).setTexture(`${ropa}-${ojo === 'cerrado' ? 'dormido' : ojo || (vuela ? 'gira' : pose)}`).setFlip(!nave && j.dir < 0, j.s < 0).setVisible(!j.dentro && !j.muerto);
       // Quien va guardado por otro se ve chiquito arriba de su cabeza.
       const mide = f.medidas ? { w: mezcla(p.w, j.w), h: mezcla(p.h, j.h) } : j;
       const k = j.en ? 0.6 : mide.w / ANCHO, x = mezcla(p.x, j.x), real = mezcla(p.y, j.y);
@@ -116,10 +117,10 @@ export class Personajes {
       if (va >= 1 || j.muerto) this.llegadas.delete(j.id);
       const y = ll && va < 1 ? real - ll.alto * (1 - va) : real, asoma = ll && !ll.alto && va < 1 ? va : 1;
       s.setScale(k, (j.en ? k : mide.h / ALTO) * asoma).setAlpha(j.activo ? 1 : 0.75)
-        .setPosition(j.en ? x + 2 : x, j.en ? y - 12 : j.s > 0 ? y - 3 * mide.h / ALTO : y);
+        .setPosition(j.en ? x + 2 : x, j.en ? y - 12 - 9 * (c.nivel.reglas?.pistola ? hondo(c, j.id) - 1 : 0) : j.s > 0 ? y - 3 * mide.h / ALTO : y);
       if (!v && !j.en) { this.crecer(c, j, s, x, y); this.llegar(c, j, s); }
       if (j.w > ANCHO && !j.en && !v) this.aplastar(c, j, p.piso, s, x);
-      if (v) traer(s, v); else if (j.en && j.id === c.yo) this.avisar(x + ANCHO / 2, y - 27, lejos);
+      if (v) traer(s, v); else if (j.en && j.id === c.yo && !c.nivel.reglas?.pistola) this.avisar(x + ANCHO / 2, y - 27, lejos);
       if (j.muerto && !this.caidas.has(j.id)) {
         this.caidas.set(j.id, { t: ahora, x: p.x + j.w / 2, y: Math.max(8, Math.min(p.y, c.nivel.mapa.length * T - 4)), dir: j.dir });
       }
@@ -134,6 +135,7 @@ export class Personajes {
       // Los saltos que quedan, arriba del nombre.
       if (f.relevo && !j.dentro && !j.muerto) c.im.numero(x + j.w / 2, y - 18, f.relevo.quedan, f.relevo.quedan ? 'ocre' : 'rojo', 1);
     });
+    manos(c);
     this.caidas.forEach((q, id) => {
       caer(c, q, color(id), cuerpo(id));
       const j = f.js.find((p) => p.id === id);
@@ -247,7 +249,7 @@ export class Personajes {
     if (!t) this.nombres.set(j.id, t = this.escena.add.image(0, 0, 'farol').setOrigin(0.5, 1).setDepth(5));
     const tapado = f.js.some((q) => q !== j && !q.dentro && !q.muerto && !q.en && q.s === j.s
       && Math.abs(j.s > 0 ? q.y + q.h - j.y : j.y + j.h - q.y) < 3 && q.x < j.x + j.w && j.x < q.x + q.w);
-    const guarda = f.js.some((q) => q.en === j.id);
+    const guarda = nivel.reglas?.pistola ? carga({ f }, j.id) : Number(f.js.some((q) => q.en === j.id));
     t.setVisible(!j.dentro && !j.muerto && !j.en && !!quien && !quien.bot && (!!f.relevo || !nivel.reglas?.compartido) && (!j.auto || j.id === yo));
     t.setData('va', false);
     if (!t.visible || !quien) return;
@@ -259,7 +261,7 @@ export class Personajes {
     const apretado = puesto % 2 > 0;
     // En el vehículo, arriba de todos: solo se ve el propio.
     if (j.auto) y = Math.min(y, ...f.js.filter((q) => q.auto).map((q) => q.y + y - j.y));
-    const aire = 3 + (apretado && !j.auto ? 5 : 0) + (guarda ? 9 : 0);
+    const aire = 3 + (apretado && !j.auto ? 5 : 0) + 9 * guarda;
     const clave = `nombre-${quien.color}-${quien.nombre}`;
     if (!textures.exists(clave)) {
       subir(textures.addCanvas(clave, lienzoTexto(quien.nombre, colorNombre(quien.color), '#1b1730', FINO))!).setFilter(Phaser.Textures.FilterMode.LINEAR);

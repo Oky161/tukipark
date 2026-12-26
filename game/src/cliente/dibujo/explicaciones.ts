@@ -97,6 +97,29 @@ const agarrar: Pintor = ({ t: hora, tuki, bloque }) => {
   else tuki(yo, 15, 'quieto', { otro: true, izq: true, k: 0.6 });
   return [(t > 450 && t < 800) || (t > 2200 && t < 2550)];
 };
+/** El caño que se lleva adelante, con la punta del color de quien va guardado. */
+const cano = (e: Escena, x: number, y: number) => { e.bloque(x + 3, y + 5, 8, 4, 0x5a6b8c, 1); e.bloque(x + 9, y + 5, 2, 4, 0x9fb0c8, 1); };
+/** El primer tiro guarda al compañero; el segundo lo deja donde choca. */
+const dispararA: Pintor = (e) => {
+  const t = e.t % 4200, va = entre(t, 500, 850), guarda = t >= 850, sale = entre(t, 2300, 2800), suelta = t >= 2800, yo = -24;
+  suelo(e, 26, 0, 8, 26);
+  e.tuki(yo, 0, 'quieto'); cano(e, yo, 0);
+  if (suelta) e.tuki(19, 0, 'quieto', { otro: true, izq: true });
+  else if (guarda) e.tuki(yo, 15, 'quieto', { otro: true, k: 0.6 });
+  else e.tuki(8, 0, 'quieto', { otro: true, izq: true });
+  if (anda(va)) e.bloque(yo + 10 + 18 * va, 5, 5, 5, 0x9fb0c8, 1);
+  if (anda(sale)) e.bloque(yo + 10 + 34 * sale, 5, 6, 6, OCRE, 1);
+  return [(t > 450 && t < 750) || (t > 2250 && t < 2550)];
+};
+/** Mientras se aprieta lo trae y lo sostiene arriba del pozo; al soltar, cae. */
+const aspirarA: Pintor = (e) => {
+  const t = e.t % 3800, trae = entre(t, 600, 1300), cae = entre(t, 2600, 3000), yo = -22, aprieta = t > 500 && t < 2600, x = 24 - 33 * trae;
+  suelo(e, -25, 12, 22, 12); suelo(e, 25, 12, 14, 12);
+  e.tuki(yo, 12, 'quieto'); cano(e, yo, 12);
+  if (aprieta) for (let i = 0; i < 3; i++) { const k = 1 - ((t / 400 + i / 3) % 1); if (k * 34 < x - yo - 14) e.bloque(yo + 13 + k * 34, 17 + (i - 1) * 4, 4, 2, 0x7cc6ff, 0.8); }
+  if (cae < 1) e.tuki(x, 12 - 24 * cae * cae, trae ? 'aire' : 'quieto', { otro: true, izq: true });
+  return [aprieta];
+};
 const girar = (todos: boolean): Pintor => ({ t: hora, tuki, bloque }) => {
   const t = hora % 3200, alto = ESCENA - 3, sube = entre(t, 500, 900), baja = entre(t, 2100, 2500), k = sube * sube - baja * baja;
   bloque(-28, alto, 56, 3);
@@ -113,6 +136,8 @@ export function escenaDeTecla(tecla: string, { reglas, mapa, objetos }: Nivel): 
     const poder = Object.values(objetos).find((o) => o.tipo === 'poder');
     return poder?.tipo === 'poder' && !mapa.some((f) => f.includes('-')) ? soltar(poder.da) : bajar;
   }
+  if (reglas?.pistola) return dispararA;
+  if (reglas?.aspira) return aspirarA;
   const gira = girar(reglas?.girar === 'todos');
   if (!reglas?.girar) return agarrar;
   // Las dos cosas: una vez cada una.

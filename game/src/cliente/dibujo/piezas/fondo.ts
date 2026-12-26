@@ -26,11 +26,20 @@ export function pintarTerreno(g: G, mapa: string[], arriba = 0, objetos: Nivel['
 
 /** Las paredes que matan (`+`): rojas, con el borde claro y dientes hacia el aire. Las que llegan al borde de arriba también siguen: no se ve nada vacío encima. */
 function pintarRojas(g: G, dado: string[], arriba: number): void {
-  const mapa = [...Array<string>(arriba).fill(dado[0].replace(/[^+]/g, '.')), ...dado];
+  rojas(g, [...Array<string>(arriba).fill(dado[0].replace(/[^+]/g, '.')), ...dado], 0, arriba);
+}
+
+/** Una pared roja suelta, de las que se mueven, con aire alrededor. */
+export const pintarRoja: Pintor = (g, w, h) => {
+  const ancho = w / T, vacia = '.'.repeat(ancho + 2);
+  rojas(g, [vacia, ...Array<string>(h / T).fill(`.${'+'.repeat(ancho)}.`), vacia], 1, 1);
+};
+
+function rojas(g: G, mapa: string[], izq: number, arriba: number): void {
   const es = (f: number, c: number) => mapa[f]?.[c] === '+', aire = (f: number, c: number) => !!mapa[f]?.[c] && !es(f, c) && !SOLIDOS.includes(mapa[f][c]);
   mapa.forEach((fila, f) => [...fila].forEach((q, c) => {
     if (q !== '+') return;
-    const x = c * T, y = (f - arriba) * T;
+    const x = (c - izq) * T, y = (f - arriba) * T;
     r(g, '#c93350', x, y, T, T);
     if (aire(f - 1, c)) r(g, '#ff4d6d', x, y, T, 3);
     if (aire(f + 1, c)) r(g, '#ff4d6d', x, y + T - 3, T, 3);

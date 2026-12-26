@@ -19,6 +19,7 @@ export function arrastrar(w: Mundo): void {
   for (const z of w.gravedades) z.activo = !z.canal || activo(w, z.canal);
   for (const v of w.vientos) {
     v.activo = !v.canal || activo(w, v.canal);
+    if (v.sobre) v.y = v.sobre.y - v.h;
     if (!v.activo || v.dir === 'arriba' || w.tick % 2 === 0) continue;
     const s = v.dir === 'der' ? 1 : -1;
     w.presentes().filter((j) => toca(j, v)).sort((a, b) => (b.x - a.x) * s)

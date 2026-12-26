@@ -115,6 +115,7 @@ export function leerPaquete(p: unknown, niveles: number): Paquete | null {
     && (f.relevo === undefined || num(f.relevo?.de, f.relevo?.quedan))
     && (f.dormido === undefined || num(f.dormido?.x, f.dormido?.y, f.dormido?.w, f.dormido?.h, f.dormido?.ruido, f.dormido?.e))
     && (f.plantas === undefined || lista(f.plantas, 20, (o) => num(o.x, o.y, o.w, o.h, o.sale)))
+    && (f.rojas === undefined || lista(f.rojas, 40, (o) => num(o.x, o.y, o.w, o.h)))
     && (f.cubos === undefined || lista(f.cubos, 300, (o) => num(o.x, o.y, o.e)))
     && (f.lanzas === undefined || lista(f.lanzas, 20, (o) => num(o.x, o.y, o.dir)))
     && (f.bolas === undefined || lista(f.bolas, 100, (o) => num(o.id, o.x, o.y, o.toques)))

@@ -22,6 +22,8 @@ import { empezarFase } from './sistemas/cambio-fase';
 import { soltarCubos } from './sistemas/cubos';
 import { cronometrar } from './sistemas/cronometros';
 import { contarPisadas, moverJefe } from './sistemas/jefe';
+import { saltarCajas } from './sistemas/saltitos';
+import { moverRojas } from './sistemas/rojas';
 import { pasarFiguras } from './sistemas/figuras';
 import { cambiarMando } from './sistemas/parejas';
 import { mecanismos } from './sistemas/mecanismos';
@@ -33,7 +35,7 @@ import { revivir } from './sistemas/reaparecer';
 import { manejar } from './sistemas/vehiculo';
 import type {
   Ascensor, Bicho, Bloque, Bola, Boton, Brote, Caja, Canon, Compuerta, Cronometro, Cubo, Da, Diana, Dormido, Escudo, Estallido, Fantasma, Fase, Foto, Impulsor, Jarron, Jefe, Jugador, Ladrillo, Lanza, Medida, Nivel, Pelota, Piso, Planta,
-  Plataforma, Poder, Puente, Rampa, Rayo, Reglas, Resorte, Roca, Tamano, Tiro, Vehiculo, Vidrio, Viento, Zona,
+  Plataforma, Poder, Puente, Rampa, Rayo, Reglas, Resorte, Roca, Roja, Tamano, Tiro, Vehiculo, Vidrio, Viento, Zona,
 } from './tipos';
 
 export { ACCION, BAJAR, DER, IZQ, SALTAR, TECLAS } from './teclas';
@@ -106,7 +108,7 @@ export class Mundo {
   rayos: Rayo[] = [];
   rocas: Roca[] = [];
   /** Paredes rojas: matan a quien las toca y frenan a las cajas. */
-  rojas: Caja[] = [];
+  rojas: Roja[] = [];
   jefe: Jefe | null = null;
   /** Paso en el que sale el próximo obstáculo de la oleada. */
   lanzadas = 0;
@@ -279,8 +281,10 @@ export class Mundo {
     if (this.reglas.semaforo?.todo) for (const j of this.jugadores) this.antes.set(j.id, { x: j.x, y: j.y });
     revivir(this);
     avanzarCamara(this);
+    moverRojas(this);
     aflojar(this);
     mecanismos(this);
+    saltarCajas(this);
     pasarFiguras(this);
     soltarCubos(this);
     balancear(this);

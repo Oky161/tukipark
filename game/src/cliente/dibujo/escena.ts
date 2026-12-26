@@ -22,7 +22,7 @@ import { Juntadas } from './juntadas';
 import { alCambiarTema, tono } from '../tema';
 import { carteles, cartelesDe } from './carteles';
 import { Suaves } from './marcas';
-import { ascensores, botones, cajas, cintas, cintasDe, compuertas, cubos, pisos, plataformas, prohibidos, prohibidosDe, puentes, tamanos } from './mecanismos';
+import { ascensores, botones, cajas, cintas, cintasDe, compuertas, cubos, pisos, plataformas, prohibidos, prohibidosDe, puentes, rojas, tamanos } from './mecanismos';
 import { banderines, escudos, poderes, portal, postasDe, relojes, semillas } from './objetos';
 import { Manto, Niebla, Oscuridad } from './oscuridad';
 import { bichos, canones, dormido, fantasmas, plantas, rayos, rocas } from './peligros';
@@ -211,6 +211,7 @@ export class Escena extends Phaser.Scene {
     cintas(c, this.cintas);
     puentes(c);
     plataformas(c);
+    rojas(c);
     jefe(c);
     canones(c);
     bichos(c);

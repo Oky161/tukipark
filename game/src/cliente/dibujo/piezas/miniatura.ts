@@ -7,7 +7,7 @@ import { SUELTOS, hex, pintarEn, tinte } from '../sprites';
 import { G, Pintor, r } from './comun';
 import { pintarCampana } from './campana';
 import { pintarCelda, pintarPozo, pintarTablero } from './encastrar';
-import { ARBOL, FONDO, HOJA, altoIslote, islotesDe, pintarIslote, pintarArbol, pintarBandera, pintarHoja, pintarLomas, pintarRampa, pintarTerreno } from './fondo';
+import { ARBOL, FONDO, HOJA, altoIslote, islotesDe, pintarIslote, pintarArbol, pintarBandera, pintarHoja, pintarLomas, pintarRampa, pintarRoja, pintarTerreno } from './fondo';
 import { TONO_GRAVEDAD, flechasGravedad, pintarGiro, pintarGravedad, pintarImpulsor, pintarVentilador } from './gravedad';
 import { pintarAscensor, pintarCubo, pintarBase, pintarSigno, pintarTapaDe, pintarTapaMedida, pintarVisor, pintarCajon, pintarCinta, pintarCompuerta, pintarTramo, pintarHongo, pintarLosa, pintarMarco, PUNTO,
   pintarPasable, pintarPiso, pintarPlataforma, pintarPuente, pintarTapa, TAPA } from './mecanismos';
@@ -86,6 +86,13 @@ export function pintarMiniatura(g: G, entero: Nivel, w: number, h: number): void
     else if (c === '-') en(pintarPasable, x, y, T, 8);
     else if (c === '!' && mapa[a + 1]?.[b] !== '!') en(pintarBandera(-1, 0), x, y - 6, T, 22);
   }));
+  // De costado se ven los que hay que saltar o que viajan.
+  const seVe = Object.values(n.objetos).some((o) => o.tipo === 'viento' && (o.macizo || o.viaja));
+  for (const v of f.vientos) if (seVe && v.dir !== 'arriba') {
+    g.save(); g.translate(v.dir === 'izq' ? v.x + v.w - 8 : v.x + 8, v.dir === 'izq' ? v.y + v.h : v.y); g.rotate(v.dir === 'izq' ? -Math.PI / 2 : Math.PI / 2);
+    en(pintarVentilador(true, 0), 0, 0, v.h, 8);
+    g.restore();
+  }
   for (const v of f.vientos) if (v.dir === 'arriba') en(pintarVentilador(true, 0), v.x, v.y + v.h - 8, v.w, 8);
   for (const q of f.rayos) {
     const ac = acostado(q), largo = ac ? q.w : q.h;
@@ -108,6 +115,7 @@ export function pintarMiniatura(g: G, entero: Nivel, w: number, h: number): void
   for (const q of f.ascensores) en(pintarAscensor(q.traba, false), q.x, q.y, q.w, q.h);
   for (const q of f.compuertas) en(n.reglas?.ocultas ? pintarTramo : pintarCompuerta, q.x, q.y, q.w, q.h);
   for (const q of f.bloques) en(pintarCajon(q.de ? q.de - 1 : -1, !q.de && q.pide > 1), q.x, q.y, q.w, q.h);
+  for (const q of f.rojas ?? []) en(pintarRoja, q.x, q.y, q.w, q.h);
   for (const q of f.cubos ?? []) en(pintarCubo(false), q.x, q.y, T, T);
   for (const q of f.pisos) en(pintarPiso(false, !n.reglas?.sinVuelta), q.x, q.y, T, 6);
   for (const q of f.canones) en(pintarCanon(false), q.x, q.y, T, T, q.dir < 0);

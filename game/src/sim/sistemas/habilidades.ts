@@ -64,7 +64,7 @@ export function llevarEscudos(w: Mundo): void {
   for (const x of w.escudos) {
     const j = w.jugadores.find((q) => q.id === x.de);
     if (!j) { if (x.suelto) { if (asentar(w, x)) x.suelto = false; alLado(w, x); } continue; }
-    Object.assign(x, puesto(j, x));
+    Object.assign(x, puesto(j, x, w.reglas.escudos?.lado));
   }
 }
 

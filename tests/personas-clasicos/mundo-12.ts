@@ -13,11 +13,26 @@ const atenta = (p: Persona): Persona => (m, j, i, bots) => {
   if (!j.piso || (j.x > 59 * T && j.x < 70 * T) || BORDES.some((x) => j.x > x - 20 && j.x < x + 4) || m.prohibidos.some((b) => Math.abs(b.x - j.x) < 30)) sinPausa.set(j, m.tick);
   return p(m, j, i, bots);
 };
-const CUIDAN: Record<string, (p: Persona) => Persona> = { 'clasico-12-3': alerta, 'clasico-12-4': atenta };
-const nave = sabe('clasico-12-3'), paseo = sabe('clasico-12-4');
+/** En 12-2, del resorte en adelante: en el aire, o apilados contra el viento, soltar todo es caerse. */
+const aferrada = (p: Persona): Persona => (m, j, i, bots) => {
+  if (j.x > m.resortes[0].x - 14 && !m.puentes[0].firme) sinPausa.set(j, m.tick);
+  return p(m, j, i, bots);
+};
+const CUIDAN: Record<string, (p: Persona) => Persona> = { 'clasico-12-2': aferrada, 'clasico-12-3': alerta, 'clasico-12-4': atenta };
+const tapado = sabe('clasico-12-1'), ventoso = sabe('clasico-12-2'), nave = sabe('clasico-12-3'), paseo = sabe('clasico-12-4');
 const cuidadas = (id: string, formas: Record<string, Persona>) => Object.fromEntries(Object.entries(formas).map(([como, p]) => [como, CUIDAN[id](p)]));
 
 const deciden: DelMundo['deciden'] = {
+  'clasico-12-1': {
+    'toma los papeles enseguida': tapado,
+    'los toma tarde': con('clasico-12-1', 1),
+  },
+  'clasico-12-2': cuidadas('clasico-12-2', {
+    'toma los papeles enseguida': ventoso,
+    'los toma tarde': con('clasico-12-2', 1),
+    // Sube al ascensor y, si no quedó solo arriba, deja que la lámpara la agarre otro.
+    'deja la lámpara': (m, j, i, bots) => { const b = ventoso(m, j, i, bots), a = m.ascensores[0]; return m.farol.de < 0 && j.piso && a.y === a.tope && m.jugadores.some((q) => q !== j && q.y <= j.y) ? b & ~SALTAR : b; },
+  }),
   'clasico-12-3': cuidadas('clasico-12-3', {
     'sigue la fila': nave,
     // Se mueve un poco de más en los huecos, sin pasarse.

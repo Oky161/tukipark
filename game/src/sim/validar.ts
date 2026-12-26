@@ -1,5 +1,5 @@
 // Revisa el formato de un nivel. Cada función mira una familia y anota los problemas que encuentra.
-import { ANCHO_VISTA, ARCO, CARRO, LADRILLOS, MUESTRAS, PINTABLES, PODERES, SOLIDOS, T, TAMANOS } from './constantes';
+import { ANCHO_VISTA, ARCO, CARRO, LADRILLOS, LAMPARA, MUESTRAS, PINTABLES, PODERES, SOLIDOS, T, TAMANOS } from './constantes';
 import { cambia, conCuantos, crecer, enFase, jefeDe } from './fases';
 import { toca } from './geometria';
 import { canalesDe } from './sistemas/cuerpo';
@@ -113,7 +113,7 @@ function revisarObjetos(r: Revision): void {
       const problema = revisarPieza(r, o, { x, y, w: new Set(xs).size, h: new Set(ys).size }, [...new Set(xs)], z.w * z.h);
       for (const p of problema) e.push(`${letra} ${p}`);
     }
-    if (!activa(o) && 'canal' in o && !enCiclo(o) && !r.objetos.some((b) => activa(b) && (('canal' in b && b.canal === o.canal) || (b.tipo === 'jefe' && (b.calma === o.canal || canalesDe(b).includes(o.canal)))))) e.push(`${letra} no tiene botón en su canal`);
+    if (!activa(o) && 'canal' in o && !(o.canal === LAMPARA && n.mapa.some((f) => f.includes('L'))) && !enCiclo(o) && !r.objetos.some((b) => activa(b) && (('canal' in b && b.canal === o.canal) || (b.tipo === 'jefe' && (b.calma === o.canal || canalesDe(b).includes(o.canal)))))) e.push(`${letra} no tiene botón en su canal`);
   }
 }
 
@@ -142,10 +142,13 @@ function revisarPieza({ n, rampas }: Revision, o: Objeto, z: Caja, columnas: num
       return [...si(z.h !== 1, 'tiene que ir en una sola fila'), ...si(o.falta !== undefined && (!o.extiende || !(o.falta > 0 && o.falta <= z.w)), 'necesita extiende, y falta mayor que 0 y no más que su ancho')];
     case 'bloque': return [...si(!!o.mide && (!!o.entera || !o.mide.every((v) => Number.isInteger(v) && v >= 6 && v <= 4 * T)), `necesita mide de 6 a ${4 * T} píxeles, y no va con entera`),
       ...si(!!o.corre && (!o.mide || !o.corre.every((v) => Number.isInteger(v) && Math.abs(v) <= 4 * T)), 'corre va con mide, en píxeles enteros'),
-      ...si(o.peso !== undefined && !(o.peso >= 1 && o.peso <= 5), 'necesita peso de 1 a 5')];
+      ...si(o.peso !== undefined && !(o.peso >= 1 && o.peso <= 5), 'necesita peso de 1 a 5'),
+      ...si(o.salta !== undefined && !Object.values(n.objetos).some((q) => activa(q) && 'canal' in q && q.canal === o.salta), 'no tiene botón en el canal que la hace saltar')];
     case 'ascensor': return [...si(o.vel !== undefined && !(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1'), ...si(o.regreso !== undefined && (!!o.baja || !(o.regreso > 0 && o.regreso <= 1)), 'necesita regreso mayor que 0 y hasta 1, y no va con baja'),
       ...si(o.figuras !== undefined && !(Array.isArray(o.figuras) && o.figuras.length > 0 && o.figuras.every((q) => q === 'azar' || (Array.isArray(q) && q.length > 1 && q.includes('flecha') && q.every((x) => x in FIGURAS)))), 'necesita figuras: por cada piso, azar o una lista con flecha y alguna otra'),
       ...si(!!o.figuras && (!!o.baja || !!o.traba || !!o.cajas), 'con figuras no va con baja, traba ni cajas')];
+    case 'roja': return [...si(!Number.isInteger(o.dy) || !o.dy, 'necesita dy, en casillas enteras'), ...si(!(o.vel > 0 && o.vel <= 1), 'necesita vel mayor que 0 y hasta 1'),
+      ...si(!n.reglas?.naves || typeof n.reglas.camara !== 'object' || !n.reglas.camara.parejo, 'se mueve solo con la regla naves y una cámara pareja')];
     case 'cubo': return si(o.cae !== undefined && !(o.cae > 0), 'necesita cae mayor que 0');
     case 'plataforma': return [...si(!o.plato && !o.dx === !o.dy, 'necesita dx o dy, uno solo'),
       ...si(!!o.plato && (!['izq', 'der'].includes(o.plato) || !!(o.dx || o.dy || o.canal || o.pared)), 'necesita plato izq o der, sin dx, dy, canal ni pared'), ...si(!!o.pared && (!o.dx || z.w !== 1), 'con pared va de costado y en una sola columna'),
@@ -155,9 +158,15 @@ function revisarPieza({ n, rampas }: Revision, o: Objeto, z: Caja, columnas: num
     case 'viga': return si(z.h !== 1 || z.w < 3, 'tiene que ocupar una sola fila, de tres casillas o más');
     case 'canon': return [...si(area !== 1 || !(o.cada > 0), 'tiene que ocupar una casilla y tener cada > 0'),
       ...si(o.vel !== undefined && !(o.vel >= 0.5 && o.vel <= 3), 'necesita vel de 0.5 a 3')];
+    case 'viento': { // el ventilador, en la punta de donde sale el aire
+      const x = o.dir === 'izq' ? z.x + z.w - 1 : z.x, p = n.objetos[n.mapa[z.y + z.h]?.[x] ?? ''];
+      return [...si((!!o.macizo || !!o.viaja) && o.dir === 'arriba', 'con macizo o viaja sopla de costado'), ...si(!!o.macizo && !!o.viaja, 'lleva macizo o viaja, no los dos'),
+        ...si(!!o.viaja && !(p?.tipo === 'plataforma' && p.dy), 'para viajar necesita, justo abajo del ventilador, una plataforma que suba o baje')];
+    }
     case 'rayo': return [
       ...si(o.cada !== undefined && !(Number.isInteger(o.cada) && o.cada >= 1 && !!n.reglas?.escudos), 'necesita cada entero, desde 1, y la regla escudos'),
       ...si(o.desde !== undefined && !['izq', 'der'].includes(o.desde), 'necesita desde: izq o der'),
+      ...si(o.alza !== undefined && !(Number.isInteger(o.alza) && o.alza >= 1 && o.alza <= 4 && z.h < z.w), 'necesita alza de 1 a 4, y va acostado'),
       ...si(!o.canal && !o.apagado && z.h >= z.w && !n.reglas?.escudos, 'necesita apagado o canal: si no, nunca se puede cruzar'),
       ...si((o.cada ? columnas.filter((x) => (x - z.x) % o.cada! === 0).map((x) => ({ ...z, x, w: 1 })) : [z]).some((q) => soportesDe(n, q).includes(null)), 'tiene una punta en el aire: tiene que llegar al suelo, al techo o a una pared')];
     case 'tamano': return si(!TAMANOS[o.a], 'tiene un tamaño desconocido');
@@ -202,7 +211,7 @@ function numerosDe(regla: string, v: any): unknown[] {
     case 'oleada': return [v.cada, v.vel, v.hueco ?? 1];
     case 'encastre': return [v?.cada, v?.meta ?? 1, v?.apura || 1];
     // Puede no haber de un lado, pero alguno tiene que haber.
-    case 'escudos': return [v?.frente, v?.arriba].every((x) => Number.isInteger(x) && x >= 0) ? [v.frente + v.arriba] : [0];
+    case 'escudos': return [v?.frente, v?.arriba].every((x) => Number.isInteger(x) && x >= 0) && [undefined, 'izq'].includes(v.lado) ? [v.frente + v.arriba] : [0];
     case 'fronton': return [v?.vel];
     case 'jarron': return [Number.isInteger(v?.golpes) ? v.golpes : 0];
     case 'cronometros': return [v?.desde, v?.margen];

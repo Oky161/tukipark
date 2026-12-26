@@ -49,6 +49,7 @@ export function paredEn(w: Mundo, c: Caja, firme = false): boolean {
     || w.grietas.some((l) => toca(c, l))
     || w.puentes.some((p) => p.firme && sobrePuente(p, c))
     || (w.vidrio !== null && tocaVidrio(w.vidrio, c))
+    || w.vientos.some((v) => v.macizo !== undefined && toca(c, v.macizo))
     || w.canones.some((k) => toca(c, k))
     || w.lanzas.some((k) => toca(c, k))
     || w.pisos.some((p) => p.t < PISO_AVISO && toca(c, p))

@@ -3,9 +3,9 @@ import type { Jugador, Mundo } from '../../sim/mundo';
 import { ANCHO_VISTA, GRAVEDAD, LENTO, SALTO } from '../../sim/constantes';
 import { toca } from '../../sim/geometria';
 import { alcanza } from '../../sim/sistemas/camara';
-import { hacia, montar, pasar, pulso } from '../andar';
+import { alPortal, hacia, montar, pasar, pulso } from '../andar';
 import { BAJAR, DER, IZQ, SALTAR, T } from '../equipo';
-import { alFinal, andar, encimaDe, enFila, Hace, pies, quieto, toma, vivos } from './comun';
+import { alFinal, andar, encimaDe, encimaDeAlguien, enFila, enLift, Hace, memoria, pies, punta, quieto, sobre, toma, vivos } from './comun';
 import { LUGAR, tramosDe } from './mundo-4';
 
 // ---------- 12-3: las naves, a toda velocidad ----------
@@ -22,6 +22,16 @@ function aberturasDe(m: Mundo): [number, number][] {
   }
   return van;
 }
+/** La abertura de esa columna dentro de tantos pasos, contando las paredes que se mueven: arrancan al entrar en el cuadro. */
+function abertura(m: Mundo, x: number, pasos: number): [number, number] {
+  const huecos = aberturasDe(m), ritmo = (m.reglas.camara as { avance: number }).avance * T / 60;
+  let [a, b] = huecos[Math.max(0, Math.min(huecos.length - 1, Math.floor(x / T)))];
+  for (const q of m.rojas) if (q.va && x >= q.x && x < q.x + q.w) {
+    const moviendo = Math.max(0, pasos - Math.max(0, (q.x - ANCHO_VISTA - m.camara()) / ritmo)), y = q.y + Math.sign(q.va.falta) * Math.min(Math.abs(q.va.falta), q.va.vel * moviendo);
+    if (y < 0) a = Math.max(a, y + q.h); else b = Math.min(b, y);
+  }
+  return [a, b];
+}
 /** Dónde vuela en la pantalla: donde está, separado del de adelante y del de atrás. A esta velocidad no hay tiempo de cruzarse, así que nadie cambia de orden. */
 function sitio(m: Mundo, j: Jugador): number {
   const fila = vivos(m).sort((p, q) => p.x - q.x || p.id - q.id), k = fila.indexOf(j), cam = m.camara();
@@ -31,17 +41,16 @@ function sitio(m: Mundo, j: Jugador): number {
 }
 /** "A toda nave": cada uno conserva su lugar en la pantalla y, apenas sale de un túnel, ya va a la altura del que sigue. */
 const nave: Hace = (m, j, r) => {
-  const tuneles = tramosDe(m), van = vivos(m), cam = m.camara(), quietoTodo = cam >= m.ancho - ANCHO_VISTA, huecos = aberturasDe(m), puerta = m.portal, luz = van.find((q) => q.id === m.farol.de);
-  const col = (x: number) => huecos[Math.max(0, Math.min(huecos.length - 1, Math.floor(x / T)))];
+  const tuneles = tramosDe(m), van = vivos(m), cam = m.camara(), quietoTodo = cam >= m.ancho - ANCHO_VISTA, ritmo = (m.reglas.camara as { avance: number }).avance * T / 60, puerta = m.portal, luz = van.find((q) => q.id === m.farol.de);
   /** ¿Entra a esa altura entre dos x? */
-  const entra = (x0: number, x1: number, y: number) => { for (let x = x0; x < x1 + T; x += T) { const [a, b] = col(Math.min(x, x1)); if (y < a + 1 || y + j.h > b - 1) return false; } return true; };
+  const entra = (x0: number, x1: number, y: number) => { for (let x = x0; x < x1 + T; x += T) { const [a, b] = abertura(m, Math.min(x, x1), 1); if (y < a + 1 || y + j.h > b - 1) return false; } return true; };
   /** El medio de lo que tienen en común la abertura de ahora y las que siguen, hasta la primera que ya no coincide. */
   const altura = (libre: number) => {
     // Desde la salida ya se acomoda para el primer túnel.
     let a = 0, b = m.alto, angosto = false;
     const hasta = j.x < tuneles[0][0] ? tuneles[0][0] + T : j.x + 15 * T;
     for (let x = j.x - 2; x < hasta; x += T / 2) {
-      const [p, q] = col(x);
+      const [p, q] = abertura(m, x, Math.max(0, x - j.x) / ritmo);
       if (Math.min(b, q) - Math.max(a, p) < j.h + 6) break;
       a = Math.max(a, p); b = Math.min(b, q); angosto ||= p > 0;
     }
@@ -207,5 +216,131 @@ const paseo: Hace = (m, j, r) => {
   return pasar(m, j, puerta + p.get(j.id)!);
 };
 
+// ---------- 12-1: el escudo que tapa siempre la izquierda ----------
+/** Las alturas del piso bajo, del escalón y de arriba del taco; dónde empieza el escalón, y el taco. */
+const HONDO = 10 * T, REPISA = 8 * T, FILO = 16 * T, TACO = 22 * T;
+/** Contra el escalón: de quien hace de escalera y de quien espera arriba de la caja. */
+const PEGADO = FILO - 12;
+/** Esperan pasando la puerta, el primero al fondo: así nadie queda entre la lámpara y la salida. */
+const LUGARES = [96, 83, 70, 57, 44, 31, 18];
+const tapado: Hace = (m, j, r) => {
+  const van = vivos(m), s = van.find((q) => m.escudos.some((e) => e.de === q.id)), caja = m.bloques[0], puerta = m.portal.x + 2;
+  if (!s) return alPortal(m, j) || hacia(j, puerta);
+  const cajaAbajo = caja.y >= REPISA, alto = cajaAbajo ? caja.y : HONDO - T;
+  const arriba = (q: Jugador) => pies(q) <= REPISA && q.x > FILO - 12, enCaja = (q: Jugador) => cajaAbajo && q.piso && pies(q) === alto && sobre(q, caja);
+  const otros = van.filter((q) => q !== s), abajo = otros.filter((q) => !arriba(q)), fila = abajo.filter((q) => !enCaja(q)).sort((p, q) => q.x - p.x || p.id - q.id);
+  const enTaco = otros.find((q) => q.piso && pies(q) === REPISA - T && q.x > TACO - 6 && q.x < TACO + 14);
+  if (j === s) {
+    if (!arriba(j)) {
+      if (!cajaAbajo) {
+        if (!j.piso) return (j.vy < 0 && pies(j) < HONDO - 14 ? SALTAR : 0) | (pies(j) < HONDO - 14 && j.x > PEGADO - 14 ? hacia(j, FILO + 1) : hacia(j, fila[0]?.x ?? j.x));
+        const pie = fila[0];
+        if (!pie) return pasar(m, j, PEGADO - 14);
+        if (!encimaDe(j, pie)) return montar(m, j, pie);
+        return pie.x > PEGADO - 8 ? DER | pulso(m, SALTAR) : 0;
+      }
+      const lista = abajo.find((q) => enCaja(q) && q.x > caja.x);
+      // Tapa parado en la caja hasta que el otro sube y se corre.
+      if (lista) return pies(j) > alto && j.piso ? hacia(j, caja.x - 12) | (j.x > caja.x - 16 ? pulso(m, SALTAR) : 0) : hacia(j, caja.x - 8, 0);
+      if (!j.piso && otros.some((q) => !q.piso && q.x > j.x && q.x < FILO + 6)) return 0;
+      if (otros.some((q) => q.x < FILO + 16 && q.x > j.x && pies(q) <= REPISA)) return 0;
+      return j.x < caja.x - 14 ? pasar(m, j, FILO + 6) : DER | (j.piso ? pulso(m, SALTAR) : SALTAR);
+    }
+    if (!cajaAbajo) {
+      if (j.x < caja.x + caja.w - 1 || (j.piso && pies(j) < REPISA)) return DER | (j.piso && pies(j) === REPISA ? pulso(m, SALTAR) : j.vy < 0 && pies(j) > REPISA - T - 4 ? SALTAR : 0);
+      // Empuja la caja cuando ya no queda nadie abajo.
+      return otros.some((q) => pies(q) > REPISA && q.x > PEGADO - 30) ? (j.x < caja.x + caja.w + 4 ? 0 : IZQ) : IZQ;
+    }
+    if (m.farol.de >= 0) return m.abierto || m.farol.de === j.id ? alFinal(m, j) : j.x < puerta - 30 ? pasar(m, j, puerta - 30) : 0;
+    if (abajo.length) return abajo.some((q) => enCaja(q) && q.x > PEGADO - 4 && quieto(m, q) > 6) && !otros.some((q) => q.x < TACO && arriba(q)) ? hacia(j, caja.x - 8, 0) : hacia(j, FILO + 4, 2);
+    // Los dos arriba del taco, y desde su cabeza.
+    const luz = m.farol.x + 5 - j.w / 2;
+    if (!enTaco) return j.x > TACO - 20 ? (j.x > TACO ? pasar(m, j, TACO - 30) : hacia(j, TACO - 30)) : otros.some((q) => q.x < TACO - 4) ? hacia(j, FILO + 4, 2) : hacia(j, TACO - 30);
+    if (encimaDe(j, enTaco)) return hacia(j, luz, 2) | (Math.abs(j.x - luz) < 5 ? pulso(m, SALTAR) : 0);
+    if (!j.piso) return (j.vy < 0 ? SALTAR : 0) | (pies(j) <= enTaco.y + 1 ? hacia(j, luz) : j.x < TACO - 8 ? DER : 0);
+    return j.x < TACO - 16 ? DER : DER | pulso(m, SALTAR);
+  }
+  const k = fila.indexOf(j);
+  // Abajo, saltar es tocar el rayo: se camina, y a la caja se sube con un saltito.
+  if (!arriba(j)) {
+    if (enCaja(j)) return j.x < PEGADO - 1 ? DER : s.piso && pies(s) === alto && s.x < j.x - 10 && quieto(m, s) > 3 ? DER | SALTAR : 0;
+    // Ya saltó, a la caja o al escalón.
+    if (!j.piso) return pies(j) < alto && j.x > PEGADO - 4 && s.x < j.x ? DER | (j.vy < 0 ? SALTAR : 0) : j.x > FILO - 34 && j.x < PEGADO ? DER : 0;
+    // Sin querer quedó en la cabeza de otro: se baja caminando.
+    if (pies(j) < HONDO - 2) return IZQ;
+    const topa = (x: number) => hacia(j, x - 13 * k, 2);
+    if (!cajaAbajo) return arriba(s) || !j.piso ? topa(PEGADO - 32) : k === 0 ? (punta(m, r, 'pie', fila) === j.id ? hacia(j, PEGADO) : 0) : topa(PEGADO - 14);
+    const libre = arriba(s) && s.piso && !van.some((q) => q !== j && pies(q) > REPISA && q.x > caja.x - 12 && (enCaja(q) || !q.piso));
+    if (k > 0 || !libre || punta(m, r, 'caja', fila) !== j.id) return topa(caja.x - 14);
+    return j.x < caja.x - 13 ? DER : DER | (m.tick % 40 === 0 ? SALTAR : 0);
+  }
+  // La lámpara pasa de mano al tocarse: puede quedarle a cualquiera.
+  if (m.abierto || m.farol.de === j.id) return alPortal(m, j) || hacia(j, puerta);
+  const delOtro = [...otros].filter(arriba).sort((p, q) => q.x - p.x || p.id - q.id);
+  // Todos arriba: uno hace de escalón sobre el taco.
+  if (!abajo.length && m.farol.de < 0 && arriba(s)) {
+    const base = toma(m, r, 'taco', enTaco ? [enTaco] : [...delOtro].reverse());
+    if (base === j.id) {
+      if (pies(j) === REPISA - T && j.piso) return hacia(j, TACO + 6);
+      return j.x > TACO + 6 ? IZQ | (j.x < TACO + 24 && (j.piso ? m.tick % 2 : j.vy < 0) ? SALTAR : 0) : DER | (j.x > TACO - 20 && (j.piso ? m.tick % 2 : j.vy < 0) ? SALTAR : 0);
+    }
+  }
+  if (j.x < TACO + 15) return DER | (pies(j) > REPISA - T && j.x > TACO - 20 && (j.piso ? m.tick % 2 : j.vy < 0) ? SALTAR : 0);
+  const p = lugares.get(m) ?? new Map<number, number>();
+  lugares.set(m, p);
+  if (!p.has(j.id)) p.set(j.id, LUGARES.find((q) => ![...p.values()].includes(q)) ?? 18);
+  return hacia(j, puerta + p.get(j.id)!, 2);
+};
+const lugares = new WeakMap<Mundo, Map<number, number>>();
+
+// ---------- 12-2: un ventilador que se salta, el resorte, y todos en un ascensor de una casilla ----------
+/** Dónde va cada uno en el ascensor, en orden: de a dos por piso, los dos asomados, y siempre alguien arriba de otro. */
+const EN_CASILLA = [-4, 8];
+/** Contra el aire hay que caminar todo el tiempo: se acomoda al píxel. */
+const firme = (j: Jugador, x: number) => (j.x < x ? DER : j.x > x + 1 ? IZQ : 0);
+/** Los que salieron volando del resorte, hasta que hacen pie. */
+const vuela = new WeakSet<Jugador>();
+const ventoso: Hace = (m, j, r) => {
+  const van = vivos(m), n = van.length, a = m.ascensores[0], res = m.resortes[0], puerta = m.portal.x + 2, luz = van.find((q) => q.id === m.farol.de);
+  if (j.piso) vuela.delete(j); else if (j.vy < -SALTO - 0.5) vuela.add(j);
+  const fijo = m.vientos.find((v) => v.macizo)!.macizo!;
+  /** El ventilador del piso se salta; el resorte de la vuelta, también. */
+  const salvar = (s: 1 | -1) => (j.piso ? (s > 0 ? j.x + j.w > fijo.x - 10 && j.x < fijo.x : j.x < fijo.x + fijo.w + 10 && j.x > fijo.x) ? pulso(m, SALTAR) : 0 : j.vy < 0 && Math.abs(j.x - fijo.x) < 40 ? SALTAR : 0);
+  if (m.abierto) return alPortal(m, j) || pasar(m, j, puerta) | salvar(-1);
+  if (luz) {
+    // Vuelve quien la trae; los de adelante esperan cerca de la puerta, y si los toca se la lleva el otro.
+    if (luz === j) return pasar(m, j, puerta) | salvar(-1);
+    const x = puerta + 26 + 13 * van.filter((q) => q !== luz && (q.x < j.x || (q.x === j.x && q.id < j.id))).length;
+    // Arriba de otro le taparía el paso: se baja hacia la puerta.
+    if (j.piso && encimaDeAlguien(m, j) && j.x < fijo.x - 10) return j.x > puerta - 14 ? IZQ : DER;
+    return j.x > x + 2 ? pasar(m, j, x) | salvar(-1) : 0;
+  }
+  const puesto = (q: Jugador) => enLift(m, q, a) && q.piso, listos = van.filter(puesto), v = memoria(m, { ...r, son: TODOS }), orden = (q: Jugador) => v.quien.get(`lugar-${q.id}`) ?? -1;
+  /** El lugar de cada uno: el primero libre cuando le toca saltar. */
+  const lugar = (k: number) => a.x + (n > 2 ? EN_CASILLA[k % 2] : 2);
+  const luzX = m.farol.x + 5 - j.w / 2;
+  if (puesto(j)) {
+    if (orden(j) < 0) v.quien.set(`lugar-${j.id}`, [...Array(n).keys()].find((k) => !van.some((q) => orden(q) === k)) ?? 0);
+    const alto = Math.min(...listos.map(pies));
+    // Arriba de todo, y con alguien abajo: el que está en el medio salta.
+    if (a.y === a.tope && listos.length === n && pies(j) === alto && punta(m, r, 'luz', listos.filter((q) => pies(q) === alto).sort((p, q) => Math.abs(p.x - luzX) - Math.abs(q.x - luzX) || p.id - q.id)) === j.id)
+      return Math.abs(j.x - luzX) < 8 ? SALTAR : firme(j, luzX);
+    return firme(j, lugar(orden(j)));
+  }
+  if (!j.piso && pies(j) <= a.y && a.y <= a.tope + 24 && Math.abs(j.x - luzX) < 14) return (j.vy < 0 ? SALTAR : 0) | firme(j, luzX);
+  // En el aire desde el resorte.
+  const libre = [...Array(n).keys()].find((k) => !van.some((q) => q !== j && orden(q) === k))!;
+  // Ya está sobre el ascensor, aunque todavía no haga pie firme.
+  if (vuela.has(j) || j.x > a.x - 20) { v.quien.set(`lugar-${j.id}`, libre); return firme(j, lugar(libre)); }
+  v.quien.delete(`lugar-${j.id}`);
+  const fila = van.filter((q) => !puesto(q) && pies(q) > a.base - 2 && q.x < res.x + 12).sort((p, q) => q.x - p.x || p.id - q.id), k = fila.indexOf(j);
+  const volando = van.some((q) => q !== j && vuela.has(q));
+  // Primero el de adelante; si es una persona que no se anima, después de un rato pasa el que sigue.
+  if (j === fila.find(r.son) && !volando && listos.every((q) => quieto(m, q) > 10 || Math.abs(q.x - lugar(orden(q))) < 3) && punta(m, r, 'resorte', k ? [fila[0], j] : [j]) === j.id) return k ? pasar(m, j, res.x + 1) : DER | salvar(1);
+  const x = res.x - 40 - 14 * Math.max(0, k);
+  return Math.abs(j.x - x) < 3 ? 0 : pasar(m, j, x) | (j.x < x ? salvar(1) : 0);
+};
+const TODOS = () => true;
+
 /** Por nivel, 'clasico-12-1' a 'clasico-12-4'. */
-export const MUNDO_12: Record<string, Hace> = { 'clasico-12-3': nave, 'clasico-12-4': paseo };
+export const MUNDO_12: Record<string, Hace> = { 'clasico-12-1': tapado, 'clasico-12-2': ventoso, 'clasico-12-3': nave, 'clasico-12-4': paseo };

@@ -7,6 +7,7 @@ import { pintarProhibido } from './piezas/peligros';
 import { adentro, barra, flotando, llenan, Suaves } from './marcas';
 import { altoDeTapa, pintarAscensor, pintarCartel, pintarCubo, pintarBase, pintarCajon, pintarCinta, pintarCompuerta, pintarTramo, pintarMarco, pintarPiso,
   pintarPlataforma, pintarPuente, pintarTapa, pintarTrozo, PUNTO, TAPA, trozo } from './piezas/mecanismos';
+import { pintarRoja } from './piezas/fondo';
 
 /** Cada tramo seguido de casillas iguales es una sola cinta. `vel`: píxeles por paso, con signo. `techo`: se la pisa desde abajo, y va en el otro borde de la casilla. */
 export const cintasDe = (nivel: Nivel) => nivel.mapa.flatMap((fila, f) => {
@@ -136,6 +137,10 @@ export function ascensores(c: Cuadro): void {
     if (!b.trabado && b.pide > 1) adentro(c, b.x + b.w / 2, y + b.h, b.w - (b.traba ? 16 : 0), b.h, b.pide, llenan(c, b, b.pide), 'ascensor');
     if (b.figura !== undefined) im.pieza(`cartel-${b.figura}`, 18, 18, () => pintarCartel(b.figura!), b.x + b.w / 2 - 9, y - 50 - Math.round(5 * Math.sin(Math.PI * (b.pum ?? 0) / PUM)));
   });
+}
+
+export function rojas({ a, f, mezcla, im }: Cuadro): void {
+  f.rojas?.forEach((q, i) => im.pieza('roja', q.w, q.h, () => pintarRoja, q.x, mezcla(a.rojas?.[i]?.y ?? q.y, q.y)));
 }
 
 export function cubos({ a, f, mezcla, im, ahora }: Cuadro): void {

@@ -1,10 +1,12 @@
 # "Clásicos", mundo 12
 
-En construcción: 12-3 y 12-4 armados, probados una vez por el usuario y corregidos; 12-1 y 12-2 esperan el motor. El selector deja su lugar con "Próximamente". Antes de seguir, leer `como-hacer-un-mundo.md`.
+Los cuatro niveles armados, con bots, encima de la rama del mundo 10. El usuario probó una vez 12-3 y 12-4, ya corregidos; 12-1, 12-2 y los túneles que se mueven de 12-3 están sin probar.
 
 | Nivel | Cómo se resuelve | Qué cambia según cuántos juegan | Distinto de la referencia |
 |---|---|---|---|
-| 12-3 "A toda nave" | Volar en fila por siete túneles rojos a 7 casillas por segundo, juntar la lámpara entre el tercero y el cuarto y entrar al portal | Nada en el mapa: una nave por persona, y un choque reinicia a todos | Los dos túneles que en el original se mueven están quietos: no hay pieza que mueva paredes rojas. Los escalones de los túneles son de una casilla y no de ≈0,2 |
+| 12-1 "De a uno y tapados" | Quien lleva el escudo, fijo a la izquierda, tapa los dos rayos; la caja y el taco también cortan el bajo. Se avanza pegado a su derecha y la lámpara se toma saltando desde la cabeza de otro o desde la caja, que salta con el botón rojo | Nada en el mapa: siempre un escudo y una caja | El rayo alto va 4 px más arriba del medio de su casilla, para que el escudo lo tape justo |
+| 12-2 "Contra el viento" | Saltar el ventilador del piso, tomar el resorte, subir todos apilados al ascensor y que el de arriba tome la lámpara. Aparece un piso sobre el pozo y se vuelve caminando contra el aire del ventilador que sube y baja | Nada en el mapa: el ascensor los pide a todos, de a dos por piso | El resorte lanza 5,5 y la plataforma del ventilador sube 4 y no 5: con más, uno solo llegaba a la lámpara. El piso que aparece al tomar la lámpara es deducido |
+| 12-3 "A toda nave" | Volar en fila por siete túneles rojos a 7 casillas por segundo, juntar la lámpara entre el tercero y el cuarto y entrar al portal | Nada en el mapa: una nave por persona, y un choque reinicia a todos | El segundo y el tercer túnel se mueven, y miden 3 de alto en vez de los ≈1,8 a 2,5 del original. Los escalones de los otros son de una casilla y no de ≈0,2 |
 | 12-4 "El último paseo" | Saltar las púas, subir la escalera y cruzar el pozo saltando desde la cabeza de otro; quien cruza pisa el botón que saca el puente. Resorte y lámpara, un escalón donde juntarse, dos slimes, los cubos sobre púas, saltar el botón de la calavera y a la puerta | Nada en el mapa | El pozo mide 4 y no ≈3,7, para que nadie lo pase sin ayuda. Un escalón de una casilla antes de los slimes, que los encierra y deja un lugar seguro. Sin cartel de agradecimiento |
 
 ## Decidido por el usuario
@@ -20,7 +22,7 @@ Del 2026-12-26.
 - 12-4: los enemigos del final son slimes.
 - Naves (4-2 y 12-3): más velocidad hacia la izquierda, para que parezca la misma para todos lados contando que el nivel avanza.
 - Naves: el sprite mira siempre a la derecha.
-- Selector: 12-3 y 12-4 van en su número, con "Próximamente" en 12-1 y 12-2.
+- Selector: los cuatro van en su número.
 
 ## Qué se ve en las capturas
 "≈" son medidas sobre las capturas.
@@ -33,7 +35,7 @@ Del 2026-12-26.
 
 **12-2**
 - Un ventilador fijo cerca del inicio, un resorte, un ascensor de una casilla y la lámpara a ≈8. El segundo ventilador va sobre una plataforma que sube y baja, y sopla a la izquierda.
-- Suben apilados, el de arriba toma la lámpara, aparece un piso sobre el pozo y vuelven todos. Que el piso aparezca por tomar la lámpara es deducido.
+- Suben apilados, el de arriba toma la lámpara, aparece un piso sobre el pozo y vuelven todos. Que el piso aparezca por tomar la lámpara es deducido. Quien cae al pozo vuelve al último suelo firme, como en todo "Clásicos"; las púas reinician.
 
 **12-3**
 - Siete túneles rojos de ≈1,8 a 2,5 de alto. El segundo se mueve hacia arriba y el tercero hacia abajo, a ≈0,58 casillas por segundo. El cuarto sube y el quinto baja, en escaloncitos de ≈0,2. La lámpara está entre el tercero y el cuarto. No hay caja.
@@ -44,44 +46,38 @@ Del 2026-12-26.
 - En los dos videos nadie aprieta el botón final.
 
 ## Para construir
-**Sin tocar el motor**, ya armados
-- 12-3: regla `naves` y cámara `parejo`, como `levels/clasico-4-2.json`. Lo rojo va por casilla entera (`armar.ts`): escalones de 1, con el túnel más alto ahí. Los bots de 4-2 (`vuelo`, en `bots/clasicos/mundo-4.ts`) sirven de base, pero nadie puede cruzarse: no hay tiempo. La nave vuela a 3,75 casillas por segundo: por cada casilla que sube o baja, el nivel avanza casi dos, y de eso sale cuánto pueden correrse los túneles entre sí.
-- 12-4: `puente` con `extiende`, resorte, bichos y botón prohibido `_`, que ya trae la calavera.
-
-**Con el motor**, que hoy tiene el mundo 10: cuando se junte, avisa el chat director
-- 12-1: escudo de lado fijo (hoy gira, `puesto` en `escudos.ts`); cajas que corten rayos (hoy solo los escudos, `alcanceDe`); botón que hace saltar una caja.
-- 12-3: paredes rojas que suban y bajen, para los túneles 2 y 3.
-- 4-2 y 12-3: más velocidad hacia la izquierda mientras la cámara avanza, en `navegar` (`sistemas/naves.ts`): `VEL` más la mitad de lo que avanza la cámara por paso. Hoy, medido en el nivel, 30 pasos a la izquierda dan −14 px en 4-2 y +26 en 12-3. Quedaría en ≈1,27 px por paso en 4-2 y ≈1,93 en 12-3, y sin sumar nada cuando la cámara frenó; permite más de un píxel por paso. Cambia a propósito la huella de `clasico-4-2`, y quizás su tiempo; hay que mirar que los bots de los dos no oscilen. Pedido del usuario: "dale un poco mas de velocidad para la izquierda, al estar moviendo se el nivel casi que ni se mueve el personaje, la idea es que parezca que se mueve a la misma velocidad para todos lados o sea teniendo en cuenta el movimiento del mismo nivel (aplicalo a todos los niveles de nave)".
-- 12-2: ventilador sólido que viaje en una plataforma (el viento es una zona fija, `cintas.ts`); piso que aparezca al tomar la lámpara.
-- Dibujo que tocan: `gravedad.ts` y `escena.ts`.
-
-**Documentos de otro frente**
-- `docs/referencia-coop.md` lo tiene reservado el mundo 9. Falta corregir ahí:
-  - 12-1: son dos rayos y no púas; nadie se agacha; un botón hace saltar la caja.
-  - 12-2: nadie planea y el viento estorba; suben apilados y al volver hay un piso nuevo.
+- 12-3: regla `naves` y cámara `parejo`. La nave vuela a 3,75 casillas por segundo: por cada casilla que sube o baja, el nivel avanza casi dos, y de eso sale cuánto pueden correrse los túneles entre sí. Nadie puede cruzarse: no hay tiempo.
+- Paredes rojas que se mueven: `sistemas/rojas.ts`. Caja que salta: `sistemas/saltitos.ts`. Escudo de lado fijo: `sistemas/escudos.ts`. Ventilador que viaja y ventilador sólido: `armar.ts`, `cintas.ts` y `choques.ts`. Todo documentado en `docs/mecanicas.md`.
+- Naves hacia la izquierda: `VEL` más la mitad de lo que avanza la cámara por paso, solo mientras avanza. Cambió a propósito la huella de `clasico-4-2`; su tiempo quedó igual.
 
 ## Qué se supuso
 Con 3 y de 5 a 8 no hay video; la referencia de 4 está en `docs/escalado.md`.
-- 12-1: siempre un escudo y la caja de 1.
-- 12-2: el ascensor pide a todos, apilados; la lámpara sigue a 8.
+- 12-1: siempre un escudo y la caja de 1. No se encontró forma de ganar solo ni con uno quieto en el inicio.
+- 12-2: el ascensor pide a todos, apilados; la lámpara sigue a 8. Tampoco se gana solo ni con uno quieto.
 - 12-3: una nave por persona.
 - 12-4: sin cambios. Con uno quieto en el inicio no se encontró forma de ganar (`node tools/sin-uno.js`).
 
 ## Los bots
+- 12-1: cada uno se queda a la derecha de algo que corte el rayo (escudo, caja o taco) y avanza cuando el de adelante deja lugar.
+- 12-2: van en fila al resorte y saltan de a uno. En el ascensor se acomodan de a dos por piso. Si el primero es una persona que no se anima, pasa el que sigue. La lámpara la toma el que esté bien ubicado arriba.
 - 12-3: cada uno conserva su orden en la fila y solo se separa del vecino. Miran 15 casillas adelante y se ponen a la altura que sirve para lo que viene. La lámpara la busca el último que todavía llega, así la persona puede tomarla antes.
 - 12-4: uno hace de escalón al borde del pozo y otro corre por su cabeza; ceden el papel que la persona tome. Se juntan antes del escalón y cruzan de a uno entre los slimes, rebotando si hace falta. El botón de la calavera lo saltan de a uno, y a quien se queda parado adelante lo pasan por arriba.
-- Las personas simuladas no se distraen en 12-3, ni en 12-4 al borde de las púas, entre los slimes o al lado de la calavera: ahí soltar todo reinicia, y ningún bot lo arregla.
+- Las personas simuladas no se distraen en 12-3, ni en 12-2 del resorte hasta que aparece el piso, ni en 12-4 al borde de las púas, entre los slimes o al lado de la calavera: ahí soltar todo reinicia, y ningún bot lo arregla.
 - Medido: en llano se cruzan unos 35 px, y con 3 casillas de caída, 63 solo y 78 desde la cabeza de otro. Un pozo de 4 (64 px) es el más chico que obliga a ayudarse.
 
 ## Para los niveles originales
 Lo que convendría llevarles cuando se revisen.
 - Un pozo de 4 casillas con caída del otro lado obliga a saltar desde la cabeza de otro, sin paredes con `crece`: quien cruza les acerca el piso a los demás.
 - Un botón prohibido a pasos de la puerta, cuando ya se da por ganado.
+- El canal `lampara`: el camino de vuelta cambia al tomarla, sin un botón de por medio.
+- El ventilador que viaja: hay que elegir cuándo pasar, en vez de esperar un reloj.
+- La caja que salta: quien pisa el botón ayuda desde lejos al que está encima.
+- Un solo escudo para todos obliga a ir juntos y pegados sin ningún botón.
 - En los niveles de naves, los bots no tienen que cruzarse entre sí.
 
 ## Para publicar
 Se pasa a su lugar al publicar, y esta sección se borra.
-- Changelog: 12-3 y 12-4 en "Clásicos".
-- Hasta que estén 12-1 y 12-2 falla la prueba de los tiempos (`node tools/tiempos.js`), que genera quien junta. No juntar esta rama antes.
+- Changelog: el mundo 12 entero en "Clásicos", y las naves de 4-2: más rápidas hacia la izquierda y siempre mirando a la derecha.
+- Tiempos (`node tools/tiempos.js`) y huellas de los cuatro niveles: los genera quien junta. Hasta entonces falla la prueba de los tiempos.
 - Decisiones: las de "Decidido por el usuario".
-- Roadmap: marcar el mundo 12 y juntar "Para los niveles originales" de los mundos 3 a 12 en la sección que ya existe.
+- Roadmap: marcar el mundo 12. "Para los niveles originales" de los mundos 3 a 10 y 12 ya está junto en su sección; falta sumar el 11.

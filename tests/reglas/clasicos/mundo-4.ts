@@ -1,6 +1,6 @@
 // "Clásicos", mundo 4: lo que se le pide a sus niveles.
 import assert from 'assert';
-import { ANCHO_VISTA, BAJAR, DER, Mundo, T } from '../../../game/src/sim/mundo';
+import { ANCHO_VISTA, BAJAR, DER, IZQ, Mundo, T } from '../../../game/src/sim/mundo';
 import { nada } from '../../bots';
 import { mini } from '../../escenas';
 import { MUNDO_4 } from '../../personas-clasicos/mundo-4';
@@ -34,6 +34,21 @@ prueba('4-2: el nivel pasa solo, quien no toca nada queda fijo en la pantalla y 
   assert(m.fase === 'jugando' && m.jugadores[0].x === x, 'al final se queda quieto');
   correr(m, 600, () => DER | BAJAR);
   assert(m.jugadores.every((j) => j.x + j.w <= m.ancho && j.y + j.h <= m.alto), 'dentro de la pantalla');
+});
+prueba('4-2: hacia la izquierda vuela más rápido mientras el nivel avanza, y al frenar lo mismo que para el otro lado', () => {
+  const m = new Mundo(cielo({ '4,6': '.', '14,6': 'P' }), [1]), j = m.jugadores[0];
+  const cuanto = (tecla: number) => { const x = j.x; correr(m, 60, () => tecla); return Math.abs(j.x - x); };
+  correr(m, 30, nada);
+  // Entre lo que vuela y lo que lo lleva el cuadro, contra el nivel recorre la mitad de lo que avanza el cuadro menos que hacia adelante.
+  const va = cuanto(DER), vuelve = cuanto(IZQ), avance = 2 * T;
+  assert(Math.abs(va - 60 - avance) < 3, `va: ${va}`);
+  assert(Math.abs(vuelve - 60 + avance / 2) < 3, `vuelve: ${vuelve}`);
+  correr(m, 600, nada);
+  cuanto(IZQ);
+  assert.strictEqual(cuanto(DER), 60);
+  assert.strictEqual(cuanto(IZQ), 60);
+  correr(m, 900, () => IZQ);
+  assert(j.x >= m.camara(), 'no sale del cuadro');
 });
 prueba('4-2: la lámpara que queda atrás hace empezar de nuevo', () => {
   const m = new Mundo(cielo({ '36,3': '.', '10,1': 'L' }), [1, 2]);

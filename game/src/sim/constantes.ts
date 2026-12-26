@@ -8,6 +8,8 @@ export const ALTO = 14;
 export const VEL = 1;
 export const GRAVEDAD = 0.165;
 export const SALTO = 2.95;
+/** El canal que se prende mientras alguien tiene la lámpara, sin botón. */
+export const LAMPARA = 'lampara';
 /** Bichos y plataformas: cada cuántos pasos avanzan un píxel. */
 export const LENTO = 3;
 /** Lo ancho de una pared que va y viene. */

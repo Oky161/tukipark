@@ -22,7 +22,8 @@ type Pieza =
     /** Con `parejas`: la primera vez que la corren esas casillas cambia quiénes juegan. */ cambia?: number;
     /** Ancho y alto en píxeles, para cajas que no miden casillas enteras: van al medio de su zona y apoyadas abajo. No va con `entera`. */ mide?: [number, number];
     /** Con `mide`, cuántos píxeles empieza corrida, para la derecha y para abajo: así se arman pilas inclinadas. */ corre?: [number, number];
-    /** Cuántas veces más lento que caminando se la empuja, a toda velocidad: arranca de a poco, y cae más lejos cuanto más impulso lleva. Sin esto, la que tiene dueño no pesa. */ peso?: number }
+    /** Cuántas veces más lento que caminando se la empuja, a toda velocidad: arranca de a poco, y cae más lejos cuanto más impulso lleva. Sin esto, la que tiene dueño no pesa. */ peso?: number;
+    /** Canal: cada pisada nueva de su botón le da un saltito de una casilla, con quien tenga encima. */ salta?: string }
   | { tipo: 'ascensor'; carga: Cantidad; sube: number; traba?: boolean;
     /** Al revés: con la carga baja esas casillas y se queda; sube cuando falta alguien, aunque sea por un salto. */ baja?: boolean;
     /** Las cajas son parte de la carga: el número va entero aunque jueguen menos, y lo que falta se completa con cajas. */ cajas?: boolean;
@@ -32,6 +33,8 @@ type Pieza =
     figuras?: (NombreFigura[] | 'azar')[] }
   /** Suelto en el aire, una pieza por casilla. `cae`: segundos desde que lo pisan hasta que se cae, y no vuelve; sin esto es firme. */
   | { tipo: 'cubo'; cae?: number }
+  /** Pared roja que sube o baja `dy` casillas, a `vel` píxeles por paso, desde que entra en el cuadro. Pide la regla `naves` y una cámara pareja. */
+  | { tipo: 'roja'; dy: number; vel: number }
   /** `extiende`: en vez de aparecer entero sale de a poco hacia ese lado, y `falta`, las casillas que no llega a cubrir hasta que lo activan; si no se pone, todas. */
   | { tipo: 'puente'; canal: string; extiende?: 'izq' | 'der'; falta?: number }
   /** Sin canal se turna solo: tantos segundos no está y tantos sí. */
@@ -51,9 +54,12 @@ type Pieza =
   | { tipo: 'lanza'; dir: 'izq' | 'der' | 'abajo'; cada: number; vel?: number; arco?: boolean }
   /** Se inclina con la balanza, por el medio. Solo la tocan las pelotas del lanzapelotas. */
   | { tipo: 'viga' }
-  | { tipo: 'viento'; dir: 'arriba' | 'izq' | 'der'; canal?: string }
+  | { tipo: 'viento'; dir: 'arriba' | 'izq' | 'der'; canal?: string;
+    /** De costado: el ventilador es sólido y hay que saltarlo. */ macizo?: boolean;
+    /** De costado: va parado en la plataforma que tiene justo abajo, y sube y baja con ella. */ viaja?: boolean }
   | { tipo: 'rayo'; prendido?: number; apagado?: number; canal?: string;
     /** Acostado y con la regla `escudos`: de qué lado sale. Si falta, de la derecha. */ desde?: 'izq' | 'der';
+    /** Acostado: cuántos píxeles va más alto que el medio de su casilla, hasta 4. */ alza?: number;
     /** Su zona se llena de rayos parados, uno cada tantas casillas. */ cada?: number }
   /** Con la regla `cronometros`: el botón que frena el de ese jugador. Si no juega, no está. */
   | { tipo: 'cronometro'; dueno: number }
@@ -213,7 +219,8 @@ export interface Reglas {
   /** Cada uno va en una nave: vuela para los cuatro lados y nada cae. */
   naves?: boolean;
   /** Cuántos salen con un escudo puesto, que corta los rayos y no se suelta: de `frente`, los acostados; de `arriba`, los que bajan del techo. */
-  escudos?: { frente: number; arriba: number };
+  escudos?: { frente: number; arriba: number;
+    /** El de frente queda siempre de ese lado, aunque se dé vuelta, y es más alto. Las cajas también cortan los rayos. */ lado?: 'izq' };
   /** Cada uno frena su cuenta, que baja `desde` tantos segundos: la lámpara aparece si lo que quedó suma menos que `margen`. Si no, vuelven a empezar. */
   cronometros?: { desde: number; margen: number };
   /** Lo que cambia según cuántos juegan, como en los objetos: `{"3": {"cuerda": 4}}`. */
@@ -367,6 +374,7 @@ export interface Bloque extends Cuerpo { tipo: 'bloque'; lado: number; de: numbe
   /** Con naves: la que se va al vacío cuando nada la sostiene, y si ya se está yendo. */
   pesa?: boolean; cayendo?: boolean;
   /** Cuántas veces más lento que caminando se la empuja, y a cuánto va, con signo. */ peso?: number; va?: number;
+  /** El canal que la hace saltar, y si ya estaba activo en el paso anterior. */ salta?: { canal: string; antes: boolean };
   /** Quiénes la empujan; quien vale por dos va dos veces. */
   empujan: number[] }
 export interface Ascensor extends Caja {
@@ -431,7 +439,9 @@ export interface Bicho extends Caja { id: number; dir: number; clase: number;
 export interface Brote { de: number; dir: number; largo: number; trae: number; vuelve: boolean; rojo: boolean }
 /** Un salto de un lugar a otro, en arco. `t`: pasos que van. */
 export interface Viaje { x0: number; y0: number; x1: number; y1: number; t: number }
-export interface Viento extends Caja { dir: 'arriba' | 'izq' | 'der'; canal: string; activo: boolean }
+/** `va`: a la que se mueve, cuánto le falta, con signo, y a cuánto. */
+export interface Roja extends Caja { va?: { falta: number; vel: number } }
+export interface Viento extends Caja { dir: 'arriba' | 'izq' | 'der'; canal: string; activo: boolean; macizo?: Caja; sobre?: Plataforma }
 export interface Zona extends Caja { fuerza: number; canal: string; activo: boolean }
 /** `vx` y `vy`: el envión que da. `s`: a quién lanza, a los derechos (1) o a los que van por el techo (-1). */
 export interface Impulsor extends Caja { vx: number; vy: number; s: number }
@@ -542,6 +552,8 @@ export interface Foto {
   compuertas: { x: number; y: number; w: number; h: number; abierta: boolean; queda: number }[];
   /** `e`: 0 firme, 1 por romperse, de 2 a 3 roto y volviendo. */
   pisos: { x: number; y: number; e: number }[];
+  /** Solo las que se mueven, si el nivel las tiene. */
+  rojas?: Caja[];
   /** Solo si el nivel los tiene. `e`: 0 firme, 1 por caerse, 2 cayendo. Los que ya no se ven siguen en la lista. */
   cubos?: { x: number; y: number; e: number }[];
   puentes: { x: number; y: number; w: number; h: number; firme: boolean; queda: number;

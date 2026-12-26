@@ -12,7 +12,7 @@ Del 2026-12-26.
 - 12-1: el botón rojo hace saltar la caja, como en el original.
 - 12-1: el escudo queda siempre a la izquierda, no gira.
 - 12-3: van todos en fila y un choque reinicia a todos, también con 7 y 8.
-- 12-3: 7 casillas por segundo, como el original.
+- 12-3: 7 casillas por segundo, como el original. Confirmado el 2026-12-26 con el nivel ya armado: queda en 7.
 - 12-3: los túneles miden lo mismo para todos, sean cuantos sean.
 - 12-4: el botón final reinicia el nivel.
 - 12-4: sin cartel de agradecimiento.

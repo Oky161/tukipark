@@ -1,7 +1,7 @@
 // Red de seguridad: resume partidas enteras en un número. Si la física, la foto o los sonidos cambian en algo, la huella cambia.
 import fs from 'fs';
 import path from 'path';
-import { escuchar } from '../game/src/cliente/sonido/oido';
+import { escuchar, olvidar } from '../game/src/cliente/sonido/oido';
 import type { Foto, Mundo, Nivel } from '../game/src/sim/mundo';
 
 const archivo = path.join(__dirname, '../../tests/huellas.json');
@@ -49,8 +49,8 @@ export class Huella {
   /** Un paso de la partida: la foto, la cámara y lo que suena. */
   mirar(m: Mundo): void {
     const f = m.foto();
-    // El oído recuerda cómo venía cada uno: se arranca siempre con todos quietos en el piso.
-    if (!this.antes) { const quietos = { ...f, js: f.js.map((j) => ({ ...j, piso: true })) }; escuchar(quietos, quietos, false, () => true); }
+    // El oído recuerda cómo venía cada uno, también a quien entra después: se arranca siempre de cero.
+    if (!this.antes) olvidar();
     this.sumar(f);
     this.sumar(m.camara());
     this.sumar(escuchar(this.antes ?? f, f, !!m.reglas.vuelo, () => true));

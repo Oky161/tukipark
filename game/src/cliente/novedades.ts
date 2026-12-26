@@ -6,6 +6,13 @@ export interface Version { v: string; cambios: [Tipo, string][] }
 
 export const NOVEDADES: Version[] = [
   { v: '1.16.0', cambios: [
+    ['nuevo', '"Mundo 9" de "Clásicos": cañones, un jarrón para romper, vigas que se inclinan con el peso y paredes que se abren a cabezazos.'],
+    ['nuevo', '"Mundo 10" de "Clásicos": cubos que se caen al pisarlos, cajas con figuras que hay que golpear a tiempo y dos niveles a oscuras. Siempre son dos personajes: si juegan más, van cambiando de manos.'],
+    ['nuevo', '"Mundo 11" de "Clásicos": una pistola que guarda compañeros y los dispara, y una aspiradora que los sostiene en el aire.'],
+    ['nuevo', '"Mundo 12" de "Clásicos": un escudo contra los rayos, ventiladores en contra, naves por túneles que se mueven y el paseo final.'],
+    ['nuevo', 'Los bots juegan los dieciséis niveles nuevos.'],
+    ['cambio', 'En "Clásicos" 8-2 ahora llevan casco: si la pelota les toca el cuerpo, revienta.'],
+    ['cambio', 'Las naves de "Clásicos" 4-2 van más rápido hacia la izquierda y miran siempre a la derecha.'],
     ['ui', 'Configuración más compacta: las teclas van de a dos por renglón y los personajes ya no tapan Volver.'],
   ] },
   { v: '1.15.0', cambios: [

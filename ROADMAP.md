@@ -52,10 +52,11 @@ Las reglas están en `docs/decisiones.md` y lo que se supuso para 3 a 8, en `doc
 - [x] Mundo 8 de "Clásicos", con las correcciones de probarlo (1.14.5)
 - [x] Tercera ronda de observaciones, mundos 5 a 8, y la cámara que llega hasta el borde de la pantalla en todos los niveles (1.15.0)
 - [ ] Que el usuario pruebe de nuevo lo último corregido: 5-1, 5-3, 6-1, 6-2, 7-1 a 7-4, 8-2 a 8-4 y el borde de la cámara
-- [ ] Mundos 9 a 12 de "Clásicos"
+- [x] Mundos 9 a 12 de "Clásicos", con bots (1.16.0)
+- [ ] Que el usuario pruebe los mundos 9 a 12: el 9 y el 10, ya corregidos; el 11 y el 12, por primera vez enteros
 - [x] Mecánica nueva de 4-3, sumar cronómetros (1.14.3); se prueba con los mundos 1 a 5
-- [ ] Las dos mecánicas nuevas que faltan, con sus niveles: 9-2 y 10-2
-- [ ] Gran parte de "Clásicos 2"
+- [x] Las dos mecánicas nuevas que faltaban, con sus niveles: 9-2 y 10-2 (1.16.0). El análisis sumó otras, también hechas: cañón y jarrón (9-1 y 9-4), cubos que caen y oscuridad por piezas (10), dos manos distintas (11) y las chicas del 12
+- [ ] Gran parte de "Clásicos 2". Arrancó el 2026-12-26: capturas de seis videos (dos jugadores y grupo) y un chat por mundo. Los quince análisis están terminados en la copia `clasicos-2`. El usuario aprobó el orden de construcción, en seis lotes; los mundos 11 y 12 de "Clásicos" ya terminaron, así que el lote 1 puede arrancar. Estado: `docs/clasicos-2/estado.md` de esa copia
 
 ## Trabajo en paralelo
 
@@ -68,7 +69,7 @@ Cada frente es un chat con su copia y sus archivos reservados. Uno solo toca el 
 | 0. Cierre | Juntar los mundos 6, 7 y 8, de a uno | El usuario prueba los mundos 1 a 5 |
 | 1 | Piezas que falten para los mundos 9 a 12, con las nuevas de 9-2 y 10-2 | Círculos, mouse y onda de la 1.15; fichas de "Clásicos 2" y capturas que faltan |
 | 2 | Correcciones que salgan de probar | Mundos 9 y 10, después 11 y 12; rueda de gestos de la 1.15 |
-| 3 | Piezas de "Clásicos 2" | Logros y prueba de cosméticos de la 1.16; revisión de los originales, por mundo |
+| 3 | Piezas de "Clásicos 2" | Logros y prueba de cosméticos de la 1.17; revisión de los originales, por mundo |
 
 - Los cosméticos van después de la rueda: los dos tocan el dibujo de los personajes.
 - Los bots que faltan en la campaña van junto con la revisión de los originales, para no hacerlos dos veces.
@@ -100,6 +101,26 @@ El motor es uno solo. Hasta terminar "Clásicos" los originales no se tocan; est
 | Barra que baja por cada uno que se mueve y se recarga | Regla `recarga`, junto con `energia` |
 | Bichos que se dan vuelta al chocar entre ellos | Regla `chocan`, solo en 7-4 |
 | Bots que miran qué hace la persona y no se traban si se adelanta | Solo en `bots/clasicos/` |
+| Botón que suma segundos, en vez del reloj fijo de 15 s, y puente que se turna solo, donde hoy hace falta un botón con tiempo | `"modo": "suma"` y `puente` con `prendido` y `apagado`, del mundo 3 |
+| Tamaño que cambia de a poco, para elegir la altura justa, con un grande de escalón | Botones de tamaño del mundo 4 |
+| Escudos puestos desde el arranque, uno por cada lado del peligro; o uno solo para todos, que obliga a ir pegados sin ningún botón | Regla `escudos`, del mundo 4, y su `lado`, del mundo 12 |
+| Turnarse para jugar y formas de reaparecer | `relevo` y `reaparecer` con `siempre` o `posta`, de los mundos 5 y 7 |
+| Que muchos saltando amontonados no se levanten entre ellos, y ascensor que da tiempo a que suban todos | `frena` y `regreso`, del mundo 6 |
+| Ladrón, y luces que avisan y eligen con cuál empezar | `ladron`, `aviso` y `primero`, del mundo 7 |
+| Tablero de piezas con bocas y apuro; pelota que se devuelve con la cabeza y ladrillos de color | `bocas` y `apura` en `encastre`, y `fronton`, del mundo 8 |
+| Lanzapelotas, jarrón y balanza, sueltos en cualquier nivel | Del mundo 9. La balanza pide a todos solo si el peso que hace falta es el de todos |
+| Cubo que se cae, para repartirse un camino que se gasta, y columna que uno sostiene mientras pasa otro | Del mundo 10 |
+| Ascensor con cartel: pide a todos sin que se apilen y se entiende de un golpe | Del mundo 10 |
+| Cambiar de mano en cada tramo, con dos personajes para ocho | Del mundo 10. Los demás miran: tramos cortos, y a menos de 23 casillas si uno espera y otro actúa |
+| Camino de vuelta que cambia al tomar la lámpara, sin botón | Canal `lampara`, del mundo 12 |
+| Ventilador que viaja en una plataforma: hay que elegir cuándo pasar | `viento` con `viaja`, del mundo 12 |
+| Caja que salta: quien pisa el botón ayuda desde lejos al que está encima | `bloque` con `salta`, del mundo 12 |
+| Pozo de 4 casillas con caída del otro lado: se cruza solo desde la cabeza de otro, sin paredes con `crece` | Diseño, de 12-4 |
+| Botón prohibido a pasos de la puerta, cuando ya se da por ganado | Diseño, de 12-4 |
+| Bots de naves que no tienen que cruzarse entre sí | Los de 12-3 |
+| Guardar a todos y que cruce uno solo un camino que se gasta | Regla `pistola`, del mundo 11 |
+| Sostener a un compañero en el aire sobre el peligro, o llevar una caja sin apoyarla y soltarla justo | Regla `aspira`, del mundo 11 |
+| Botón que tarda en actuar: da tiempo a acomodarse, sin nadie quieto encima | `demora` en el botón, del mundo 11 |
 
 - [ ] Revisar las paredes con `crece` de la campaña: `altoDeEscalera` supone una torre ancha, y una escalera corrida, cada uno asomado sobre el de abajo, llega más alto con la misma gente
 - [ ] Rehacer "Primeros pasos" con lo aprendido: niveles largos, con todos haciendo falta en el medio
@@ -138,10 +159,11 @@ El motor es uno solo. Hasta terminar "Clásicos" los originales no se tocan; est
 - La cara vuelve a la normal si el personaje camina; el globo sigue.
 
 **Falta**
+- [x] Configuración reordenada, con las teclas de a dos por renglón: los personajes tapaban Volver. En la rama `integrador`, sale con los mundos 9 a 12
 - [ ] Que el usuario pruebe la rueda nueva, las caras, los emotes redibujados y el modo oscuro
 - [x] Silenciar a otros, solo desde la sala, y botón de Configuración en la sala
 
-## 1.16: personalización
+## 1.17: personalización
 
 > **Más adelante** · Logros individuales que dan lentes, gorros y tipos de piel.
 
@@ -206,7 +228,7 @@ El motor es uno solo. Hasta terminar "Clásicos" los originales no se tocan; est
 - Si lo ya conseguido entrega su recompensa al actualizar.
 - Dónde se elige: en la sala, en el inicio o en una pantalla propia.
 
-## 1.17: editor de niveles
+## 1.18: editor de niveles
 
 > **Más adelante** · Que los jugadores armen niveles desde el navegador. Sin analizar todavía.
 
@@ -292,6 +314,8 @@ Números al 2026-12-25, con la 1.14.5.
 | 1.14.3 | 25/12 | Mundos 3, 4 y 5 de "Clásicos", correcciones de los cinco, siete niveles ajustados para cuatro y personajes de cabeza más cuadrada |
 | 1.14.4 | 25/12 | Peso en la soga, islote en "Vuelo en fila", personajes con volumen y arreglos de "Clásicos" |
 | 1.14.5 | 25/12 | Mundos 6, 7 y 8 de "Clásicos", con bots, y personajes más lisos |
+| 1.15.0 | 26/12 | Rueda de gestos y textos, onda para señalar, modo oscuro y tercera ronda de correcciones de "Clásicos" |
+| 1.16.0 | 26/12 | Mundos 9 a 12 de "Clásicos", con bots, y configuración más compacta |
 
 ## Lo que hoy está descartado
 

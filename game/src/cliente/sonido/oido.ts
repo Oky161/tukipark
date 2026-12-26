@@ -6,6 +6,8 @@ import type { Nombre } from './sonidos';
 const subia = new Set<number>();
 /** Lo más rápido que cayó cada uno desde que dejó el suelo. */
 const bajaba = new Map<number, number>();
+/** Olvida cómo venía cada uno. Lo usan las pruebas: una partida no depende de la anterior. */
+export function olvidar(): void { subia.clear(); bajaba.clear(); }
 /**
  * Qué cambió entre dos fotos. Se deduce acá, y no en el host, porque alguna foto puede perderse.
  * `visible` dice si algo está en pantalla: lo que pasa lejos no suena.

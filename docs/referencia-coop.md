@@ -47,7 +47,7 @@ Las capturas están en `referencia-local/`, solo en la PC del proyecto: una plan
 | 9-2 | Tres rampas que se inclinan juntas según cuánto pesa cada lado de abajo; la bolita baja hasta un botón y aparece la llave | Los dos lados de la balanza | balanza; es idea nueva |
 | 9-3 | Abrirse paso entre columnas de ladrillos de cuatro colores, con una fila de pelotas quietas; cualquier pelota rompe cualquier color | Varias pelotas de reserva | `fronton`, ladrillos con `color` |
 | 9-4 | Sala grande con el cañón arriba: la pelota cae y la llevan a cabezazos hasta el jarrón, que deja la llave | Pasársela en fila | `pelota`, cañón y jarrón de 9-1 |
-| 10-1 | Cada botón cambia el camino o el tamaño del compañero, y él no lo ve venir | Uno aprieta para el otro | `tamano`, `puente` |
+| 10-1 | Unos botones le abren el camino al compañero; los de tamaño cambian a quien los pisa | Uno aprieta para el otro | `tamano`, `puente` |
 | 10-2 | Dos ascensores que se mandan según la forma que muestra cada uno: hay que coincidir | Elegir a la vez | es idea nueva |
 | 10-3, 10-4 | A oscuras: solo se ven las cosas sueltas y los compañeros; el piso se adivina | Información repartida | `luz` |
 | 11-1 | Un tiro guarda al compañero y otro lo deja del otro lado de un hueco bajo, donde el cuerpo no entra; desde ahí trae al resto | Guardar y soltar | regla `pistola` |

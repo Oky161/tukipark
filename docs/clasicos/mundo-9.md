@@ -47,9 +47,3 @@ Pelotas otra vez, de cuatro maneras: saltarlas, hacerlas rodar con el peso, romp
 ## Para los niveles originales
 - El lanzapelotas, el jarrón y la balanza sirven sueltos en cualquier nivel.
 - La balanza pide a todos si el peso que hace falta es el de todos: acá no, porque manda el original.
-
-## Para publicar
-Se pasa a su lugar al publicar, y esta sección se borra.
-- Changelog: "Mundo 9" de "Clásicos": cañones, un jarrón, vigas que se inclinan con el peso y paredes para romper de cabeza. En "De cabeza" ahora llevan casco: si la pelota les toca el cuerpo, revienta.
-- Decisiones: lo de "Decidido por el usuario", y el casco en 8-2.
-- Roadmap: mundo 9 hecho, y las mecánicas de 9-1, 9-2 y 9-4.

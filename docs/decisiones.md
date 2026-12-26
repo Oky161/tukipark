@@ -627,3 +627,64 @@ Segunda versión, después de probarla. Donde difiere, reemplaza a lo de arriba:
 - Las cajas también se empujan cayendo.
 - 8-3 va más rápido; 8-4 queda igual. La lámpara de 8-2 y 8-4 aparece al costado del portal.
 - La 1.15 se publica con todo junto, sin otra prueba del usuario: lo pidió así.
+
+### "Clásicos": mundos 9 a 12 (2026-12-26)
+
+- Orden: el 12, después el 11, y recién ahí se juntan y publican los cuatro.
+
+Mundo 9:
+
+- 9-1: la pelota que toca a alguien revienta, con la animación que ya había, y el cañón sigue tirando. No reinicia.
+- 9-4: la que toca el piso revienta y sale otra. No reinicia.
+- El jarrón aguanta tres golpes en 9-1, con grietas, y uno en 9-4.
+- 9-2: la inclinación es proporcional a la diferencia de gente, con tope de 6,5° y un segundo para girar. La bolita que se pierde vuelve a salir al segundo.
+- 9-3: si se pierden las ocho pelotas sin haber abierto el camino, el nivel se reinicia.
+- Casco en 9-3 y también en 8-2: solo se le pega a la pelota con el casco. Si toca el cuerpo, revienta.
+- Al probarlo (2026-12-26):
+  - 9-1: un poco más rápido, y con el jarrón roto el cañón deja de tirar.
+  - 9-2: la diana es siempre un círculo, aunque quede más chica.
+  - 9-3: las pelotas van más lentas y a velocidad constante, sin sumar el envión de quien les pega. El casco vale de la mitad del cuerpo para arriba; de ahí para abajo, la pelota revienta.
+  - 9-4: hasta que no revienta la pelota, el cañón no tira otra. La sala es más ancha. Sin saltar, la pelota apenas rebota: el envión lo da el salto.
+
+Mundo 10:
+
+- **Siempre dos personajes:** "el diseno de estos niveles esta hecho para que sea solo para dos personas. entonces no escalan, lo que si sucede es que si hay mas de 2 jugadores, hay ciertos botones que al presionarlos cambia el control de ambos personajes. la idea es que esto sea random y que lleguen a jugar una parte cada uno".
+  - En 10-1 y 10-2, "los que cierran un tramo, igual revisa que cambia de jugador cuando los personajes cambian de color". En 10-3 y 10-4, momentos del nivel: el resorte, la caja y la lámpara.
+- **Tamaños:** "los bloques/botones/etc son siempre de tamaño fijo nunca se achican para que escale bien, en todo caso se mueve se agranda el vacio".
+- **10-1:** el botón final de las plataformas del medio no es permanente: si se suelta, desaparece el puente. Las plataformas no se ven transparentes antes de apretarlas.
+- **10-2:** al segundo botón se llega saltando los dos, y el de arriba salta de nuevo en el aire apoyado en el otro. El bloque del resorte va más alto, para llegar justo, y no es blanco.
+- **Ascensores de 10-2:**
+  - Las cajas arrancan cambiando de figura. Se las golpea con la cabeza, dan un saltito y, si tienen la flecha, recién ahí suben la plataforma y la caja.
+  - Primer piso: ↑ y △. Segundo: ↑, △ y ✕, en ese orden. Tercero: las tres, al azar.
+  - Se esperan entre piso y piso: el que ya subió queda en "−" y el piso siguiente arranca cuando subieron los dos.
+  - Con otra figura, bajan los dos hasta abajo.
+- **Cubos blancos:** no vuelven. La pregunta decía que los de 10-4 también se caían, y en el original son firmes: quedan firmes, confirmado por el usuario.
+- **A oscuras (10-3 y 10-4):** se ven personajes, lámpara, portal, resorte y cubos blancos sueltos. Piso, paredes, cajas y sus números, no. Al ganar aparece el mapa entero.
+
+Mundo 11:
+
+- **Van las dos manos**, como en el original. La `mano` de siempre y sus niveles no cambian.
+- **Pistola (11-1 y 11-3):**
+  - Dispara un proyectil, y a quien impacta lo guarda.
+  - Con alguien guardado también dispara un proyectil, no al jugador. Al impactar con algo, ahí aparece el que estaba guardado.
+  - Si el proyectil se va de cámara sin impactar, se puede volver a disparar. No hay alcance fijo: las 9 casillas del análisis no corren.
+  - Se puede guardar a quien ya guarda a otro, sin límite.
+  - El guardado no sale por su cuenta: solo si lo disparan.
+- **Aspiradora (11-2 y 11-4):** sostiene a un compañero en el aire mientras se mantiene Acción. Al soltar, cae.
+- **Plataforma de 11-4 con 5 a 8:** más ancha, de unas 2,3 a unas 4 casillas, en pilas de dos.
+- **Cubos blancos de 11-3:** la pieza `cubo` que hace el mundo 10. Acá, unos 0,2 s y sin vuelta.
+
+Mundo 12:
+
+- 12-1: el botón rojo hace saltar la caja, como en el original.
+- 12-1: el escudo queda siempre a la izquierda, no gira.
+- 12-3: van todos en fila y un choque reinicia a todos, también con 7 y 8.
+- 12-3: 7 casillas por segundo, como el original. Confirmado el 2026-12-26 con el nivel ya armado: queda en 7.
+- 12-3: los túneles miden lo mismo para todos, sean cuantos sean.
+- 12-4: el botón final reinicia el nivel.
+- 12-4: sin cartel de agradecimiento.
+- 12-4: el aviso del botón final es la calavera de siempre, sin texto.
+- 12-4: los enemigos del final son slimes.
+- Naves (4-2 y 12-3): más velocidad hacia la izquierda, para que parezca la misma para todos lados contando que el nivel avanza.
+- Naves: el sprite mira siempre a la derecha.
+- Selector: los cuatro van en su número.

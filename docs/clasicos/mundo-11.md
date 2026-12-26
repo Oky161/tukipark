@@ -68,10 +68,7 @@ Lo que convendría llevarles cuando se revisen.
 - Sostener al compañero sobre las púas: se lo ayuda con una tecla apretada, y soltarla sin querer es el accidente gracioso.
 
 ## Para publicar
-Se pasa a su lugar al publicar, y esta sección se borra.
-- Changelog: "Clásicos" suma el "Mundo 11", con la pistola que guarda compañeros y la aspiradora que los sostiene en el aire.
-- Tiempos (`node tools/tiempos.js`) y huellas de los cuatro niveles: los genera quien junta. Hasta entonces falla la prueba de los tiempos.
-- Decisiones: las de "Decidido por el usuario", del 2026-12-26.
-- `integrador` ya juntó una versión anterior de este mundo: hay que juntar de nuevo y rehacer huellas y tiempos de los cuatro niveles.
-- Roadmap: marcar el mundo 11 como hecho.
-- La falla de la huella de 10-3 con 5 y con 8 ya está arreglada en `integrador`.
+Las correcciones van sobre la 1.16.0, que salió con la versión anterior del mundo. Esta sección se borra al publicar.
+- Changelog: "Mundo 11" corregido: pistola y aspiradora con dibujo nuevo, sin salto en el aire, vacío en 11-3, y en 11-4 plataforma más rápida y botón que tarda.
+- Tiempos (`node tools/tiempos.js`) y huellas de los cuatro niveles: rehacerlos al publicar. Hasta entonces fallan esas huellas.
+- Decisiones: las de "Correcciones después de probarlo", del 2026-12-26.

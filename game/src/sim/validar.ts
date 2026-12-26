@@ -137,7 +137,7 @@ function revisarPieza({ n, rampas }: Revision, o: Objeto, z: Caja, columnas: num
       ? [...si(z.h !== 1, 'tiene que ir en una sola fila'), ...si(!(o.segundos > 0), 'necesita segundos mayor que 0'),
         ...si(o.cuantos !== undefined && !(esCantidad(o.cuantos) && [2, 8].every((k) => escalar(o.cuantos!, k) <= z.w)), 'necesita cuantos, hasta uno por casilla'),
         ...si(!n.reglas?.tiempo, 'suma segundos, pero falta la regla tiempo')]
-      : si(o.demora !== undefined && !(o.modo === 'tiempo' && o.demora > 0), 'la demora es mayor que 0 y va con el modo tiempo');
+      : si(o.demora !== undefined && !(o.modo !== 'mantener' && o.demora > 0), 'la demora es mayor que 0 y va con los modos tiempo y fijo');
     case 'puente': if (enCiclo(o)) return [...si(z.h !== 1, 'tiene que ir en una sola fila'), ...si(!(o.prendido > 0 && o.apagado > 0), 'necesita canal, o prendido y apagado mayores que 0')];
       return [...si(z.h !== 1, 'tiene que ir en una sola fila'), ...si(o.falta !== undefined && (!o.extiende || !(o.falta > 0 && o.falta <= z.w)), 'necesita extiende, y falta mayor que 0 y no más que su ancho')];
     case 'bloque': return [...si(!!o.mide && (!!o.entera || !o.mide.every((v) => Number.isInteger(v) && v >= 6 && v <= 4 * T)), `necesita mide de 6 a ${4 * T} píxeles, y no va con entera`),

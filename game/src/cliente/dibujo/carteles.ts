@@ -35,7 +35,7 @@ export function carteles(c: Cuadro, cuales: Cartel[]): void {
       q.setOrigin(0.5, centro ? 0.5 : dado ? 1 - pie : pie).setFlipY(dado).setScale(k).setAngle(giro).setAlpha(SUAVE * alfa).setDepth(HONDO);
     if (!hueco) detras.fillStyle(deNoche(0x9fd6b9), 0.7).fillRect(x0 - 30, piso, 60, 2);
     const apretadas = pintor({
-      t: ahora,
+      t: ahora, mio, otro,
       tuki: (x, y, pose, q = {}) => {
         const tono = q.color ?? (q.otro ? otro : mio);
         como(im.figura(`tuki${tono}-${tallo}-${pose}`, x0 + x, piso - y + (q.techo ? -14 * (q.k ?? 1) : 0), q.izq), { ...q, dado: q.techo }, 1);

@@ -1,7 +1,7 @@
 {
   "nombre": "Aire de familia",
   "pista": "Mantengan la tecla Acción para aspirar: lo que tienen adelante viene y queda en el aire hasta que sueltan.",
-  "reglas": {"pesa": true, "aspira": 4},
+  "reglas": {"pesa": true, "aspira": 3},
   "mapa": [
     "#########.............#########.................#",
     "#########.............#########.................#",

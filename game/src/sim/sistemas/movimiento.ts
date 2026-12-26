@@ -33,10 +33,18 @@ export function moverX(w: Mundo, m: Movil, s: number): boolean {
   if (apoyado && aplasta(w, m, s)) return false;
   const carga = ('s' in m ? encima(w, m) : [...encima(w, m, 1), ...encima(w, m, -1)]).sort((a, b) => (b.x - a.x) * s);
   m.x += s;
-  for (const r of carga) moverX(w, r, s);
+  for (const r of carga) { if (w.reglas.aspira) llevarPresa(w, r, s, [...carga, m]); moverX(w, r, s); }
   // Cuesta abajo se sigue pegado al suelo.
   if (apoyado && libre(w, m, 0, 1) && w.rampas.some((r) => entra({ x: m.x, y: m.y + 2, w: m.w, h: m.h }, r))) moverY(w, m, 1);
   return true;
+}
+
+/** A quien viaja con algo aspirado pegado adelante, eso no lo frena: va un píxel antes que él. Lo que viaja en lo mismo ya se movió solo. */
+function llevarPresa(w: Mundo, r: Movil, s: number, vistos: Movil[]): void {
+  const m = w.aspirados.find((a) => a.j === r && a.m && w.sostenidos.has(a.m))?.m;
+  if (!m || vistos.includes(m) || !toca({ x: r.x + s, y: r.y, w: r.w, h: r.h }, m)) return;
+  llevarPresa(w, m, s, [...vistos, m]);
+  moverX(w, m, s);
 }
 
 /** ¿Bajar por la rampa hacia `s` dejaría a alguien metido en el hueco de abajo? Si le queda justo debajo no: ahí se para encima. */

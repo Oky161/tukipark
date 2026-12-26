@@ -55,6 +55,8 @@ function ordenar(m: Mundo, j: Jugador, r: Reparto, van: Jugador[], quedan: 1 | 2
     const blanco = [...van].sort((a, b) => largo(b) - largo(a) || a.id - b.id)[0];
     const quien = toma(m, r, 'guarda', vacios.filter((q) => q !== blanco && !van.some((o) => o !== q && o !== blanco && (o.x - q.x) * (o.x - blanco.x) < 0)).sort((a, b) => b.id - a.id));
     if (quien !== j.id) return 0;
+    // Parado encima, el tiro le pasa por arriba: baja primero.
+    if (pies(j) <= blanco.y + 4 && Math.abs(j.x - blanco.x) < 14) return IZQ;
     // Muy pegados no tiene adónde darse vuelta: se separa un poco.
     return j.piso ? tirar(m, j, blanco.x >= j.x ? 1 : -1) : 0;
   }
@@ -109,7 +111,7 @@ const hueco: Hace = (m, j, r) => {
   if (m.farol.de >= 0 && j.piso && pies(j) >= PISO1 && j.x > abajo.x && j.x < x - 43) return DER;
   if (encimaDe(j, abajo) && j.piso) {
     if (!cerca(abajo, x, 2)) return 0;
-    if (j.x < abajo.x + (m.farol.de < 0 ? 0 : 10)) return DER;
+    if (j.x < abajo.x + (m.farol.de < 0 ? 0 : 6)) return DER;
     salta.add(j);
     return DER | SALTAR;
   }
@@ -160,8 +162,8 @@ const chupar = (j: Jugador, s: 1 | -1): number => (j.dir !== s ? lados[s] : ACCI
 const turno = (m: Mundo, r: Reparto, que: string, fila: Jugador[], x: number) => (fila[0] ? punta(m, r, `${que}${fila[0].id}`, fila, (q) => trae(q, x)) : null);
 /** ¿Está en `x`, mirando atrás? */
 const trae = (q: Jugador, x: number): boolean => q.dir < 0 && listo(q, x, -1);
-/** El que trae se para en `x`, mira atrás y aspira. */
-const traer = (m: Mundo, j: Jugador, x: number): number => (!listo(j, x, -1) ? (Math.abs(j.x - x) > 8 ? pasar(m, j, x) : hacia(j, x)) : chupar(j, -1));
+/** El que trae se para en `x`, en el borde, mira atrás y aspira. Con el otro ya pegado retrocede sin soltarlo, hasta que tenga piso abajo. */
+const traer = (m: Mundo, j: Jugador, x: number): number => (j.dir < 0 && m.aspirados.some((a) => a.j === j && a.m && j.x - a.m.x - a.m.w <= 1 && pies(j) === a.m.y + a.m.h) ? ACCION | (j.x < x + 20 ? DER : 0) : !listo(j, x, -1) ? (Math.abs(j.x - x) > 8 ? pasar(m, j, x) : hacia(j, x)) : chupar(j, -1));
 
 /** 11-2: los traen de a uno por arriba de las púas, después el escalón y el pozo del pasillo. */
 const PUAS2 = [5 * T, 8 * T], ESCALON = 16 * T, BOCA = 26 * T, SIGUE = 27 * T, ALTO2 = 11 * T;
@@ -169,7 +171,7 @@ const aire: Hace = (m, j, r) => {
   const van = vivos(m).sort(orden), repisa = van.filter((q) => q.x < PUAS2[1] - 11), piso = van.filter((q) => q.x >= PUAS2[1] - 11 && pies(q) > ALTO2 && q.x < ESCALON), alto = van.filter((q) => pies(q) <= ALTO2 && q.x > ESCALON - 12 && q.x < SIGUE - 11), pasaron = van.filter((q) => q.x >= SIGUE - 11);
   if (repisa.includes(j)) return j.x >= PUAS2[0] - 4 ? 0 : hacia(j, PUAS2[0] - 3 - 13 * repisa.filter((q) => q.x > j.x).length, 1);
   if (piso.includes(j)) {
-    if (repisa.length && turno(m, r, 'puas', piso, PUAS2[1] + 15) === j.id) return traer(m, j, PUAS2[1] + 15);
+    if (repisa.length && turno(m, r, 'puas', piso, PUAS2[1] - 2) === j.id) return traer(m, j, PUAS2[1] - 2);
     if (repisa.length) return pasar(m, j, PUAS2[1] + 40 + 14 * (piso.filter((q) => q.x < j.x).length - 1));
     if (alto.length || pasaron.length) {
       // De a uno al pie del escalón: salta y lo suben.
@@ -188,7 +190,7 @@ const aire: Hace = (m, j, r) => {
     return !j.piso && pies(j) < base.y ? DER | (j.vy < 0 ? SALTAR : 0) : base.x >= ESCALON - 13 ? montar(m, j, base) : 0;
   }
   if (alto.includes(j)) {
-    if ((piso.length || repisa.length) && turno(m, r, 'alza', alto, ESCALON + 15) === j.id) return traer(m, j, ESCALON + 15);
+    if ((piso.length || repisa.length) && turno(m, r, 'alza', alto, ESCALON + 8) === j.id) return traer(m, j, ESCALON + 8);
     if (piso.length || repisa.length) return hacia(j, ESCALON + 44 + 13 * (alto.filter((q) => q.x < j.x).length - 1), 3);
     const primero = alto[alto.length - 1], segundo = alto[alto.length - 2];
     if (j === primero) return j.x < BOCA - 3 - (pasaron.length ? 0 : 10) ? DER : 0;
@@ -196,12 +198,12 @@ const aire: Hace = (m, j, r) => {
     if (!pasaron.length && j === segundo) return primero.x < BOCA - 14 || j.x < primero.x - 40 ? enFila(m, j, primero.x - 14) : j.dir < 0 ? DER : ACCION | (m.sostenidos.has(primero) ? DER : 0);
     return j.x < primero.x - 14 * (alto.length - 1 - alto.indexOf(j)) - 2 ? DER : 0;
   }
-  if (alto.length || piso.length || repisa.length) return turno(m, r, 'pozo', pasaron, SIGUE + 15) === j.id ? traer(m, j, SIGUE + 15) : hacia(j, SIGUE + 44 + 13 * (pasaron.filter((q) => q.x < j.x).length - 1), 3);
+  if (alto.length || piso.length || repisa.length) return turno(m, r, 'pozo', pasaron, SIGUE + 8) === j.id ? traer(m, j, SIGUE + 8) : hacia(j, SIGUE + 44 + 13 * (pasaron.filter((q) => q.x < j.x).length - 1), 3);
   return alFinal(m, j);
 };
 
 /** 11-4: uno lleva la caja por el aire y otro aprieta desde abajo. Después sube, y viajan todos. */
-const SALIENTE = 26, FILO = 4 * T, REPISA4 = 10 * T, FINAL = 34 * T, REPISA_FIN = 13 * T, BOTON = 13 * T + 2;
+const SALIENTE = 26, FILO = 4 * T, REPISA4 = 10 * T, FINAL = 34 * T, REPISA_FIN = 13 * T, BOTON = 12 * T + 2;
 const paquete: Hace = (m, j, r) => {
   const nave = m.plataformas[0], caja = m.bloques[0], rojo = m.botones.find((b) => b.canal === 'va')!, hoyo = m.botones.find((b) => b.canal === 'hoyo')!.activo;
   const van = vivos(m), enNave = (q: Jugador) => pies(q) <= nave.y && sobre(q, nave), corre = !!rojo.espera || !!rojo.queda, quieta = nave.x === nave.desde;
@@ -250,7 +252,8 @@ const paquete: Hace = (m, j, r) => {
   const ayuda = toma(m, r, 'ayuda', arriba.filter((q) => q !== luz).sort(orden), r.espera, (q) => trae(q, FILO + 4));
   // Si queda alguien abajo, bajan todos de la plataforma para la izquierda: si no, el que ayuda no puede pasar.
   if (abajo.length && j.x > REPISA_FIN - 14) return IZQ | (j.x < nave.x + 4 || !j.piso ? pulso(m, SALTAR) : 0);
-  if (!rojo.espera && !abajo.length) return ayuda === j.id ? IZQ : esperar4(j, arriba);
+  // Baja el de más atrás: los otros le taparían el paso.
+  if (!rojo.espera && !abajo.length) return punta(m, r, 'baja', [...arriba].sort(orden)) === j.id ? pasar(m, j, T) : esperar4(j, arriba);
   if (abajo.length && ayuda === j.id) return traer(m, j, FILO + 4);
   // Nadie se sube hasta que terminaron de ayudar: arriba de la plataforma no podría volver.
   if ((!rojo.espera || abajo.length) && !enNave(j)) return esperar4(j, arriba);

@@ -1,7 +1,7 @@
 {
   "nombre": "Paquete frágil",
   "pista": "El botón rojo tarda en mover la plataforma. La caja también viaja por el aire: la aspira la tecla Acción.",
-  "reglas": {"pesa": true, "aspira": 4},
+  "reglas": {"pesa": true, "aspira": 3},
   "mapa": [
     "################################################",
     "#..............................................#",
@@ -15,17 +15,17 @@
     "#...........b............................G.....#",
     "#...#########.ppmm................##############",
     "#.....................ff..........##############",
-    "###.P........r........##..........##############",
-    "######tttt####........##..........##############",
-    "#######L.#####^^^^^^^^##^^^^^^^^^^##############",
+    "###.P.......r.........##..........##############",
+    "######tttt###.........##..........##############",
+    "#######L.####^^^^^^^^^##^^^^^^^^^^##############",
     "################################################"
   ],
   "objetos": {
     "b": {"tipo": "bloque", "empuje": 1},
     "t": {"tipo": "compuerta", "canal": "hoyo"},
-    "f": {"tipo": "boton", "canal": "hoyo", "requiere": 1, "modo": "fijo"},
+    "f": {"tipo": "boton", "canal": "hoyo", "requiere": 1, "modo": "fijo", "demora": 3},
     "r": {"tipo": "boton", "canal": "va", "requiere": 1, "modo": "tiempo", "segundos": 10, "demora": 10},
-    "p": {"tipo": "plataforma", "dx": 18, "canal": "va", "vel": 0.7, "con": {"5": {"dx": 16}}},
+    "p": {"tipo": "plataforma", "dx": 18, "canal": "va", "vel": 1, "con": {"5": {"dx": 16}}},
     "m": {"tipo": "simbolo", "es": ".", "con": {"5": {"es": "p"}}}
   }
 }

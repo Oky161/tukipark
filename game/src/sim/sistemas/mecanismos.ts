@@ -67,7 +67,7 @@ function apretar(w: Mundo, b: Boton): void {
   b.hay = b.canal === w.reglas.campana ? [...pesan].filter((m) => m.tipo === 'jugador').length : [...pesan].reduce((t, m) => t + peso(m), 0);
   const lleno = b.hay >= b.pide;
   // El tiempo corre desde que se aprieta. Mientras corre no se estira, ni quedándose encima ni volviendo a pisar: hay que esperar a que termine.
-  const toque = lleno && !b.lleno && !b.queda && !b.espera;
+  const toque = lleno && !b.lleno && !b.queda && !b.espera && !(b.fijo && b.activo);
   // Con demora, primero cuenta: recién al terminar se activa.
   const sale = b.demora ? b.espera === 1 : toque;
   if (b.demora) b.espera = toque ? b.demora : Math.max(0, (b.espera ?? 0) - 1);
@@ -75,7 +75,7 @@ function apretar(w: Mundo, b: Boton): void {
   b.lleno = lleno;
   // El que suma tiempo lo hace una sola vez: después queda apretado.
   if (b.suma && lleno && !b.activo) w.extra += b.suma;
-  b.activo = b.dura ? b.queda > 0 : lleno || (b.fijo && b.activo);
+  b.activo = b.dura ? b.queda > 0 : b.demora ? sale || b.activo : lleno || (b.fijo && b.activo);
 }
 
 /** Con velocidad propia: junta la fracción de cada paso, y dice si ya completó un píxel para `s`. */

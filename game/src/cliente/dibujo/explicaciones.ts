@@ -1,5 +1,6 @@
 // Cada mecánica explicada con un dibujo en movimiento, para el cielo del primer nivel donde aparece. Sin texto.
 import type { Muestra, Nivel } from '../../sim/mundo';
+import { aspiradora, pistola, tonosDe } from './manos';
 import { pintarCampana } from './piezas/campana';
 import type { Pintor as Pieza } from './piezas/comun';
 import { ARBOL, pintarBandera, pintarPuerta, pintarRampa, pintarSuelo } from './piezas/fondo';
@@ -8,6 +9,7 @@ import * as M from './piezas/mecanismos';
 import { pintarBicho, pintarCanon, pintarEmisor, pintarProhibido, pintarTiro, zigzag } from './piezas/peligros';
 import { pintarGrieta, pintarLadrillo } from './piezas/pelotas';
 import { pintarCarro } from './piezas/vehiculo';
+import { TONOS } from './sprites';
 
 /** Alto de una escena, en píxeles del juego. */
 export const ESCENA = 42;
@@ -15,6 +17,7 @@ export interface Como { izq?: boolean; techo?: boolean; otro?: boolean; k?: numb
 /** Con qué se dibuja una escena: `x` desde el medio, `y` desde el piso, siempre el pie de la pieza; `t`, en milisegundos. */
 export interface Escena {
   t: number;
+  /** De qué color es cada uno, por su número. */ mio: number; otro: number;
   tuki(x: number, y: number, pose: string, como?: Como): void;
   cosa(clave: string, x: number, y: number, como?: Como): void;
   pieza(clave: string, w: number, h: number, pintor: () => Pieza, x: number, y: number, como?: Como): void;
@@ -97,25 +100,24 @@ const agarrar: Pintor = ({ t: hora, tuki, bloque }) => {
   else tuki(yo, 15, 'quieto', { otro: true, izq: true, k: 0.6 });
   return [(t > 450 && t < 800) || (t > 2200 && t < 2550)];
 };
-/** El caño que se lleva adelante, con la punta del color de quien va guardado. */
-const cano = (e: Escena, x: number, y: number) => { e.bloque(x + 3, y + 5, 8, 4, 0x5a6b8c, 1); e.bloque(x + 9, y + 5, 2, 4, 0x9fb0c8, 1); };
+/** La misma arma del juego, en la mano de quien está parado en `x`: acá la altura crece para arriba. */
+const enMano = (e: Escena, x: number, y: number) => (tono: number, dx: number, dy: number, w: number, h: number) => e.bloque(x + 6 + dx, y + 14 - dy - h, w, h, tono, 1);
 /** El primer tiro guarda al compañero; el segundo lo deja donde choca. */
 const dispararA: Pintor = (e) => {
   const t = e.t % 4200, va = entre(t, 500, 850), guarda = t >= 850, sale = entre(t, 2300, 2800), suelta = t >= 2800, yo = -24;
   suelo(e, 26, 0, 8, 26);
-  e.tuki(yo, 0, 'quieto'); cano(e, yo, 0);
+  e.tuki(yo, 0, 'quieto'); pistola(enMano(e, yo, 0), e.mio, guarda && !suelta ? e.otro : undefined);
   if (suelta) e.tuki(19, 0, 'quieto', { otro: true, izq: true });
-  else if (guarda) e.tuki(yo, 15, 'quieto', { otro: true, k: 0.6 });
-  else e.tuki(8, 0, 'quieto', { otro: true, izq: true });
-  if (anda(va)) e.bloque(yo + 10 + 18 * va, 5, 5, 5, 0x9fb0c8, 1);
-  if (anda(sale)) e.bloque(yo + 10 + 34 * sale, 5, 6, 6, OCRE, 1);
+  else if (!guarda) e.tuki(8, 0, 'quieto', { otro: true, izq: true });
+  if (anda(va)) e.bloque(yo + 10 + 18 * va, 6, 3, 3, tonosDe(e.mio).base, 1);
+  if (anda(sale)) e.bloque(yo + 10 + 34 * sale, 6, 3, 3, TONOS[e.otro], 1);
   return [(t > 450 && t < 750) || (t > 2250 && t < 2550)];
 };
 /** Mientras se aprieta lo trae y lo sostiene arriba del pozo; al soltar, cae. */
 const aspirarA: Pintor = (e) => {
   const t = e.t % 3800, trae = entre(t, 600, 1300), cae = entre(t, 2600, 3000), yo = -22, aprieta = t > 500 && t < 2600, x = 24 - 33 * trae;
   suelo(e, -25, 12, 22, 12); suelo(e, 25, 12, 14, 12);
-  e.tuki(yo, 12, 'quieto'); cano(e, yo, 12);
+  e.tuki(yo, 12, 'quieto'); aspiradora(enMano(e, yo, 12), e.mio);
   if (aprieta) for (let i = 0; i < 3; i++) { const k = 1 - ((t / 400 + i / 3) % 1); if (k * 34 < x - yo - 14) e.bloque(yo + 13 + k * 34, 17 + (i - 1) * 4, 4, 2, 0x7cc6ff, 0.8); }
   if (cae < 1) e.tuki(x, 12 - 24 * cae * cae, trae ? 'aire' : 'quieto', { otro: true, izq: true });
   return [aprieta];

@@ -12,7 +12,7 @@ export type Cantidad = number | 'todos' | 'mitad' | 'doble' | 'resto' | 'cuarto'
 
 type Pieza =
   | { tipo: 'boton'; canal: string; requiere: Cantidad; modo: 'mantener' | 'fijo' | 'tiempo'; segundos?: number;
-    /** Con `tiempo`: segundos que cuenta antes de activarse. */ demora?: number;
+    /** Con `tiempo` o `fijo`: segundos que cuenta antes de activarse. */ demora?: number;
     /** Con `parejas`: la primera vez que se activa cambia quiénes juegan. */ cambia?: boolean;
     /** Con pocos no ocupa toda su zona: se queda de este lado. Si falta, a la izquierda. `todo`, si es la repisa entera; `centro`, chico y en el medio de su zona, para poner varios cerca sin que una caja o alguien pise dos. */ lado?: 'der' | 'todo' | 'centro' }
   /** El mismo botón, sin canal: se pisa una vez, queda apretado y suma `segundos` al reloj del nivel. `cuantos`: los que hay, repartidos en la zona y nunca más de uno por casilla, para que midan todos lo mismo; si no se pone, uno por casilla. */

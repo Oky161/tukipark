@@ -218,7 +218,8 @@ function apoyarse(w: Mundo, j: Jugador, yaSeSabe: boolean): void {
   if (w.cintas && (j.piso || j.cuelga)) j.inercia = j.cuelga ? 0 : impulso(w, j);
   // Recién apoyado en la resbalosa todavía no se sabe si algo lo frena: tampoco puede saltar.
   if (!yaSeSabe && w.rampas.length && resbalon(w, j)) j.resbala = true;
-  j.coyote = j.resbala ? 0 : j.piso ? COYOTE : Math.max(0, j.coyote - 1);
+  // Con la pistola no hay salto de gracia al dejar el borde: alcanzaba para cruzar los pozos sin ayuda.
+  j.coyote = j.resbala || (w.reglas.pistola && !j.piso) ? 0 : j.piso ? COYOTE : Math.max(0, j.coyote - 1);
 }
 
 /** Baja a través del piso traspasable donde está parado, uno por toque. No si además lo sostiene otra cosa. Devuelve si bajó. */

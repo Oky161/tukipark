@@ -8,6 +8,12 @@ import { TONOS } from './sprites';
 /** Cuánto tarda en llegar a otras manos y en pasar de un lado al otro cuando quien la lleva se da vuelta, en ms. */
 const PASE = 440, VUELTA = 130;
 
+/** Guardado en la pistola no se lo ve: la lámpara cuelga de quien lo lleva. */
+function aLaVista({ f, nivel }: Cuadro, j: Cuadro['f']['js'][number]): Cuadro['f']['js'][number] {
+  while (nivel.reglas?.pistola && j.en) { const lleva = f.js.find((q) => q.id === j.en); if (!lleva) break; j = lleva; }
+  return j;
+}
+
 export class Farol {
   readonly imagen: Phaser.GameObjects.Image;
   /** Quién la tenía en el cuadro anterior; -2 si no se veía. */
@@ -35,7 +41,7 @@ export class Farol {
   dibujar(c: Cuadro, tukis: ReadonlyMap<number, Phaser.GameObjects.Image>): void {
     const { a, f, mezcla, ahora, frente: g, cuerpo, color } = c;
     this.campana(c);
-    const { imagen } = this, j = f.js.find((q) => q.id === f.farol.de), s = j && tukis.get(j.id);
+    const { imagen } = this, s0 = f.js.find((q) => q.id === f.farol.de), j = s0 && aLaVista(c, s0), s = j && tukis.get(j.id);
     const oculta = f.abierto || f.farol.oculto || !!j?.muerto;
     imagen.setVisible(!oculta);
     if (oculta) { this.de = -2; return; }
